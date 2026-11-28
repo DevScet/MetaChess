@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.20</title>
+<title>MetaChess v2.21</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -485,7 +485,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.20</small></h1>
+<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.21</small></h1>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
 <main>
@@ -584,11 +584,12 @@ const save=()=>{try{
   const game={b:enc(B),turn,ep,last,over,note,cap:CAPT,duck,duckPend,moves:MOVES,rec:REC,cur,fogged};
   localStorage.setItem('cp3',JSON.stringify({C,start,S,specials,game}));
   try{
+    const roomId=isValidRoomId(NET.room)?NET.room:'';
     localStorage.setItem('mc_net',JSON.stringify({
-      room:NET.room||'',role:NET.role||'',chat:(NET.chat||[]).slice(-80),
+      room:roomId,role:NET.role||'',chat:(NET.chat||[]).slice(-80),
       seats:NET.seats||{},lobby:!!NET.lobby,myName:NET.myName||'Игрок',
       myColor:NET.myColor,dockOpen:!!NET.dockOpen,status:NET.status||'',
-      keep:!!NET.keepOpen
+      keep:!!(NET.keepOpen && isValidRoomId(NET.room))
     }));
   }catch(e2){}
 }catch(e){}};
@@ -2838,6 +2839,47 @@ function netBind(conn,asHost){
  }
  render();
 }
+
+function isValidRoomId(id){
+ if(!id||typeof id!=='string')return false;
+ id=id.trim();
+ /* PeerJS ids are short; never accept #g= packs or full URLs */
+ if(id.length<2||id.length>64)return false;
+ if(/#g=|https?:|\/MetaChess|#g=|eyJ|cp1:|bd1:|pos1:|z\./i.test(id))return false;
+ if(/github\.io|localhost|\//i.test(id))return false;
+ if(!/^[A-Za-z0-9_-]+$/.test(id))return false;
+ return true;
+}
+function sanitizeRoomId(id){
+ if(!isValidRoomId(id))return null;
+ return String(id).trim();
+}
+function purgeBadRoomStorage(){
+ try{
+  const a=sessionStorage.getItem('netRoom');
+  if(a&&!isValidRoomId(a))sessionStorage.removeItem('netRoom');
+ }catch(e){}
+ try{
+  const n=JSON.parse(localStorage.getItem('mc_net')||'{}');
+  if(n.room&&!isValidRoomId(n.room)){
+   n.room='';n.keep=0;
+   localStorage.setItem('mc_net',JSON.stringify(n));
+  }
+ }catch(e){}
+}
+function getStoredRoomId(){
+ try{
+  const a=sessionStorage.getItem('netRoom');
+  if(isValidRoomId(a))return a.trim();
+  if(a)sessionStorage.removeItem('netRoom');
+ }catch(e){}
+ try{
+  const n=JSON.parse(localStorage.getItem('mc_net')||'{}');
+  if(isValidRoomId(n.room))return String(n.room).trim();
+ }catch(e){}
+ return null;
+}
+
 function netCreatePeer(serverIdx,onReady,preferId){
  if(typeof Peer==='undefined'){NET.status='PeerJS не в файле';render();return}
  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
@@ -2864,23 +2906,42 @@ function netCreatePeer(serverIdx,onReady,preferId){
   }
  };
  p.on('error',fail);
- p.on('open',id=>{NET.room=id;try{sessionStorage.setItem('netRoom',id)}catch(e){}NET.status='Комната готова';onReady&&onReady(id);render()});
+ p.on('open',id=>{NET.room=id;if(isValidRoomId(id)){try{sessionStorage.setItem('netRoom',id)}catch(e){}}else{try{sessionStorage.removeItem('netRoom')}catch(e){}}NET.status='Комната готова';onReady&&onReady(id);render()});
 }
-function netHost(){
+function netHost(opts){
+ opts=opts||{};
  NET.role='host';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.dockOpen=1;NET.unread=0;NET.keepOpen=1;
  let prefer=null;
- try{prefer=sessionStorage.getItem('netRoom')||null}catch(e){}
- if(prefer&&!confirm('Попробовать снова открыть комнату с прошлым кодом?\n\n'+prefer+'\n\nОк — тот же код (если свободен). Отмена — новый код.'))prefer=null;
+ if(opts.prefer && isValidRoomId(opts.prefer))prefer=opts.prefer.trim();
+ else if(opts.silent)prefer=getStoredRoomId();
+ else {
+  const prev=getStoredRoomId();
+  if(prev&&isValidRoomId(prev)){
+   if(confirm('Открыть комнату с кодом «'+prev+'»?\n\nОк — тот же код. Отмена — новый.'))prefer=prev;
+   else {try{sessionStorage.removeItem('netRoom')}catch(e){}}
+  }else if(prev){
+   try{sessionStorage.removeItem('netRoom')}catch(e){}
+  }
+ }
  netCreatePeer(0,id=>{
+  NET.room=id;
+  try{sessionStorage.setItem('netRoom',id)}catch(e){}
   NET.status='Код: '+id+' — отправь друзьям. Выбери цвет и «Начать игру».';
+  try{save()}catch(e){}
   NET.peer.on('connection',c=>{
    c.on('open',()=>netBind(c,true));
   });
  },prefer);
 }
 function netJoin(code){
- code=(code||'').trim();if(!code){alert('Введи код комнаты');return}
+ code=(code||'').trim();
+ /* вытащить код из полной ссылки, если вставили url */
+ const m=code.match(/[?&#]room=([A-Za-z0-9._-]+)/)||code.match(/\b([A-Za-z0-9]{6,32})\b/);
+ if(!isValidRoomId(code)&&m)code=m[1];
+ code=sanitizeRoomId(code);
+ if(!code){alert('Нужен короткий код комнаты (не ссылка на партию #g=…). Скопируй код из «Код: …» у хоста.');return}
  NET.role='guest';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.room=code;NET.dockOpen=1;NET.unread=0;NET.keepOpen=1;
+ try{sessionStorage.setItem('netRoom',code)}catch(e){}
  netCreatePeer(0,()=>{
   const c=NET.peer.connect(code,{reliable:true});
   c.on('open',()=>netBind(c,false));
@@ -2933,7 +2994,7 @@ function netDisconnect(hard){
  NET={peer:null,role:null,room:hard?'':keepRoom,status:hard?'':'Вышли из комнаты. Код сохранён — можно войти снова.',conns:[],seats:{},myName:keepName,myColor:null,lobby:1,chat:keepChat,dock:NET.dock,avatars:{}};
  playersList().forEach(c=>{if(S.ctl[c]==='net'||S.ctl[c]==='lock')S.ctl[c]='h'});
  linkPlay=0;
- try{sessionStorage.setItem('netName',keepName);if(keepRoom&&!hard)sessionStorage.setItem('netRoom',keepRoom)}catch(e){}
+ try{sessionStorage.setItem('netName',keepName);const kr=sanitizeRoomId(keepRoom||'');if(kr&&!hard)sessionStorage.setItem('netRoom',kr);else if(hard)sessionStorage.removeItem('netRoom')}catch(e){}
  render();
 }
 function syncNetName(){
@@ -3788,26 +3849,30 @@ try{
   }
 }catch(e){}
 /* восстановить комнату/чат */
+try{purgeBadRoomStorage()}catch(e){}
 try{
   const n=JSON.parse(localStorage.getItem('mc_net')||'{}');
   if(n.chat)NET.chat=n.chat;
   if(n.myName)NET.myName=n.myName;
-  if(n.keep)NET.keepOpen=1;
-  if(n.room&&n.role&&n.keep){
-    NET.room=n.room;NET.role=n.role;NET.lobby=n.lobby!=null?n.lobby:1;
+  const rid=sanitizeRoomId(n.room)||getStoredRoomId();
+  if(rid&&n.role&&n.keep){
+    NET.room=rid;NET.role=n.role;NET.lobby=n.lobby!=null?n.lobby:1;
     NET.seats=n.seats||{};NET.myColor=n.myColor||null;NET.dockOpen=1;NET.status=n.status||'Восстановление…';
+    NET.keepOpen=1;
     setTimeout(()=>{
       try{
         if(NET.role==='host'){
-          try{sessionStorage.setItem('netRoom',n.room)}catch(e){}
+          try{sessionStorage.setItem('netRoom',rid)}catch(e){}
           NET.status='Восстанавливаем комнату…';
-          netHost();
-        }else if(NET.role==='guest'&&n.room){
-          netJoin(n.room);
+          netHost({prefer:rid,silent:1});
+        }else if(NET.role==='guest'){
+          netJoin(rid);
         }
       }catch(e){NET.status='Не удалось восстановить комнату'}
       render();
     },500);
+  }else if(n.room&&!sanitizeRoomId(n.room)){
+    try{localStorage.removeItem('mc_net')}catch(e){}
   }
 }catch(e){}
 if(location.hash.startsWith('#g='))unpackAny(location.hash.slice(3)).then(()=>render()).catch(()=>{});
