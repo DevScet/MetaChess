@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.19</title>
+<title>MetaChess v2.20</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -137,6 +137,17 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
  border-radius:8px;background:rgba(0,0,0,.28);font-size:14px;font-weight:700;line-height:1;
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);flex-shrink:0}
 #netdock .net-x:hover{background:rgba(0,0,0,.42)}
+
+#netdock .nb.me .av{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+#netdock .nb .bubble .reply-q{
+ display:block;font-size:11px;opacity:.85;border-left:3px solid rgba(167,139,250,.7);
+ padding:2px 0 2px 8px;margin:0 0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#netdock .nb.me .bubble .reply-q{border-left-color:rgba(255,255,255,.55);color:rgba(255,255,255,.9)}
+#netdock .reply-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(99,102,241,.15);border-top:1px solid var(--line);font-size:12px}
+#netdock .reply-bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#netdock .reply-bar button{border:none;background:transparent;color:var(--fg);font-size:16px;cursor:pointer;padding:2px 6px}
+#netdock .nb .bubble{cursor:pointer}
+
 
 .lm{background-image:linear-gradient(rgba(240,200,30,.5),rgba(240,200,30,.5))}
 .chk{background-image:radial-gradient(circle,#ff2a2a 0%,rgba(230,20,20,.7) 40%,rgba(230,20,20,0) 75%)}
@@ -474,7 +485,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.19</small></h1>
+<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.20</small></h1>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
 <main>
@@ -569,7 +580,19 @@ const std=()=>{
  return b};
 
 const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
-const save=()=>{try{localStorage.setItem('cp3',JSON.stringify({C,start,S,specials}))}catch(e){}};
+const save=()=>{try{
+  const game={b:enc(B),turn,ep,last,over,note,cap:CAPT,duck,duckPend,moves:MOVES,rec:REC,cur,fogged};
+  localStorage.setItem('cp3',JSON.stringify({C,start,S,specials,game}));
+  try{
+    localStorage.setItem('mc_net',JSON.stringify({
+      room:NET.room||'',role:NET.role||'',chat:(NET.chat||[]).slice(-80),
+      seats:NET.seats||{},lobby:!!NET.lobby,myName:NET.myName||'Игрок',
+      myColor:NET.myColor,dockOpen:!!NET.dockOpen,status:NET.status||'',
+      keep:!!NET.keepOpen
+    }));
+  }catch(e2){}
+}catch(e){}};
+
 const TINT_RGB={
  r:{lo:[0.42,0.05,0.12],hi:[0.78,0.22,0.32]}, /* винный */
  g:{lo:[0.08,0.18,0.55],hi:[0.25,0.45,0.95]}, /* королевский синий */
@@ -1221,6 +1244,21 @@ function status(){
  }
 }
 function fin(cp){
+ /* after-move abilities at destination */
+ try{
+  if(last&&last[1]&&Array.isArray(last[1])){
+   const[rr,cc]=last[1];
+   const pp=B[rr]&&B[rr][cc];
+   if(pp&&P[pp.t]){
+    const da=applyDeploy(rr,cc,pp,'after');if(da)note=(note?note+'. ':'')+da;
+    const fa=applyFogSpray(rr,cc,pp,'after');if(fa)note=(note?note+'. ':'')+fa;
+   }
+  }
+  /* age all pieces of side that just moved */
+  B.forEach(row=>row.forEach(q=>{if(q&&q.c===turn)q.ageTurns=(q.ageTurns||0)+1}));
+  /* decay fog marks */
+  specials=(specials||[]).map(s=>{if(s.type==='fogmark'){s.ttl=(s.ttl||1)-1;return s.ttl>0?s:null}return s}).filter(Boolean);
+ }catch(e){}
  const prev=turn;
  if(S.rules.win==='checks'){
   playersList().forEach(c=>{if(c!==prev&&inCheck(B,c))S.checksCount[prev]=(S.checksCount[prev]||0)+1});
@@ -1306,6 +1344,92 @@ function doDrop(r,c){
  if(S.rules.duck){duckPend=1;render();return}
  fin(false);
 }
+
+function parseCells(str){
+ const out=[];String(str||'').split(/[;|]/).forEach(p=>{
+  const m=p.trim().match(/^(-?\d+)\s*,\s*(-?\d+)$/);
+  if(m)out.push([+m[1],+m[2]]);
+ });return out;
+}
+function cellsInRadius(r0,c0,rad){
+ const o=[],H=BH(),W=BW();
+ for(let i=r0-rad;i<=r0+rad;i++)for(let k=c0-rad;k<=c0+rad;k++){
+  if(i===r0&&k===c0)continue;
+  if(i<0||k<0||i>=H||k>=W)continue;
+  if(Math.max(Math.abs(i-r0),Math.abs(k-c0))>rad)continue;
+  o.push([i,k]);
+ }return o;
+}
+function pieceCanMoveNow(p){
+ if(!p||!P[p.t])return true;
+ const d=P[p.t];
+ const moved=+(p.movedCount||0);
+ if(d.moveDelay&&moved<+d.moveDelay)return false;
+ if(d.moveEvery&&d.moveEvery>1){
+  const age=+(p.ageTurns||0);
+  if(age>0&&(age%d.moveEvery)!==0)return false;
+ }
+ return true;
+}
+function applyDeploy(atR,atC,p,when){
+ const d=P[p.t]&&P[p.t].deploy;if(!d||!d.on)return '';
+ if((d.when||'after')!==when)return '';
+ const types=String(d.types||'p').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>P[x]);
+ if(!types.length)return '';
+ let mn=Math.max(0,+d.min||0),mx=Math.max(mn,+d.max||mn);
+ let n=mn+(mx>mn?Math.floor(Math.random()*(mx-mn+1)):0);
+ if(n<=0)return '';
+ let spots=[];
+ const fixed=parseCells(d.cells);
+ if(fixed.length){
+  spots=fixed.map(([dx,dy])=>[atR+dx,atC+dy]).filter(([i,k])=>B[i]&&k>=0&&k<BW()&&!B[i][k]);
+  if(spots.length>n){
+   /* shuffle take n */
+   for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]]}
+   spots=spots.slice(0,n);
+  }
+ }else{
+  const rad=Math.max(0,+d.r||1);
+  spots=cellsInRadius(atR,atC,rad).filter(([i,k])=>!B[i][k]);
+  for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]]}
+  spots=spots.slice(0,n);
+ }
+ let put=0;
+ spots.forEach(([i,k],idx)=>{
+  const t=types[idx%types.length];
+  B[i][k]={t,c:p.c,m:1,hp:(P[t]&&P[t].lives)?P[t].lives:undefined};
+  put++;
+ });
+ return put?('Высадка ×'+put):'';
+}
+function applyBoomAt(r,c,p){
+ const d=P[p&&p.t];if(!d)return;
+ const fixed=parseCells(d.boomCells);
+ const cells=fixed.length?fixed.map(([dx,dy])=>[r+dx,c+dy]):cellsInRadius(r,c,d.boomR!=null?+d.boomR:1).concat([[r,c]]);
+ cells.forEach(([i,k])=>{
+  if(!B[i]||!B[i][k])return;
+  const q=B[i][k];
+  if(P[q.t]&&(P[q.t].immortal||P[q.t].royal))return;
+  if(P[q.t]&&P[q.t].lives&&pieceHp(q)>1){q.hp=pieceHp(q)-1;return}
+  B[i][k]=null;
+ });
+}
+function applyFogSpray(atR,atC,p,when){
+ const d=P[p.t]&&P[p.t].fogSpray;if(!d||!d.on)return '';
+ if((d.when||'after')!==when)return '';
+ if(!S.fog)S.fog={};
+ S.fog.on=1;
+ /* temporary fog marks on specials */
+ const fixed=parseCells(d.cells);
+ const cells=fixed.length?fixed.map(([dx,dy])=>[atR+dx,atC+dy]):cellsInRadius(atR,atC,+d.r||2).concat([[atR,atC]]);
+ cells.forEach(([i,k])=>{
+  if(i<0||k<0||i>=BH()||k>=BW())return;
+  specials=specials.filter(s=>!(s.type==='fogmark'&&s.r===i&&s.c===k));
+  specials.push({r:i,c:k,type:'fogmark',ttl:2});
+ });
+ return 'Туман';
+}
+
 function go(r,c){
  if(duckPend){
   if(B[r][c])return;
@@ -1317,13 +1441,32 @@ function go(r,c){
  const[a,b]=sel,p=B[a][b],dbl=p.pw&&Math.abs(r-a)==2,cp=!!B[r][c];
  const t0=p.t,before=cnt(B);last=[[a,b],[r,c]];
  const sit=!!(P[p.t]&&P[p.t].sitEat&&B[r][c]&&B[r][c].c!==p.c);
+ /* before move abilities on origin */
+ if(P[p.t]){
+  const db=applyDeploy(a,b,p,'before');if(db)note=(note?note+'. ':'')+db;
+  const fb=applyFogSpray(a,b,p,'before');if(fb)note=(note?note+'. ':'')+fb;
+  if(P[p.t].deploy&&P[p.t].deploy.on&&P[p.t].deploy.when==='instead'){
+   const di=applyDeploy(a,b,p,'instead');
+   if(di)note=(note?note+'. ':'')+di;
+   p.movedCount=(p.movedCount||0)+1;
+   sel=null;mv=[];fin(false);return;
+  }
+  if(P[p.t].fogSpray&&P[p.t].fogSpray.on&&P[p.t].fogSpray.when==='instead'){
+   const fi=applyFogSpray(a,b,p,'instead');
+   if(fi)note=(note?note+'. ':'')+fi;
+   p.movedCount=(p.movedCount||0)+1;
+   sel=null;mv=[];fin(false);return;
+  }
+ }
  note=mvApply(B,a,b,r,c,sit?{sit:1}:{})||'';
  capDiff(before,t0,p.c,p);
+ if(B[r]&&B[r][c]){B[r][c].movedCount=(p.movedCount||0)+1;B[r][c].ageTurns=0}
 
  if(S.rules.atomic&&cp){
-  for(let i=r-1;i<=r+1;i++)for(let j=c-1;j<=c+1;j++)if(B[i]&&B[i][j]&&!P[B[i][j].t].royal)B[i][j]=null;
-  if(B[r][c]&&!P[B[r][c].t].royal)B[r][c]=null;
+  applyBoomAt(r,c,p);
   note=(note?note+'. ':'')+'Взрыв!';
+ }else if(P[p.t]&&P[p.t].ev&&P[p.t].ev.do==='boom'&&cp){
+  applyBoomAt(r,c,p);
  }
  if(S.rules.ice&&B[r]&&B[r][c]){
   const ice=applyIceSlide(B,a,b,r,c);
@@ -1362,6 +1505,7 @@ function tap(r,c){if(anMode||cur!=REC.length-1||over||pend||S.ctl[turn]!='h'||fo
  if(sel&&(mv.some(m=>m[0]==r&&m[1]==c)||freeMv.some(m=>m[0]==r&&m[1]==c)))return go(r,c);
  const p=B[r][c];
  if(p&&p.c==turn){
+  if(!pieceCanMoveNow(p)){sel=null;mv=[];freeMv=[];note='Эта фигура ещё не может ходить';render();return}
   sel=[r,c];dropSel=null;mv=safe(r,c);
   if(freePlay()){
    const leg=new Set(mv.map(m=>m[0]+','+m[1]));
@@ -1601,21 +1745,32 @@ function editPosition(id){
 
 /* редактор фигур */
 const fromM=m=>{const g={};(m||[]).forEach(([x,y,n])=>g[x+','+y]=n==1?1:2);return g},toM=g=>Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v==1?1:0]);
-const edit=id=>{Ehist=[];GRV=mkGRV();const d=id?P[id]:{},e=d.ev||{},rg=d.regen||{};E={id:id||'c'+Date.now().toString(36),name:d.name||'',sw:d.sw||BL,sb:d.sb||BL,es:'w',col:'0',sy:0,g:fromM(d.m),h:fromM(d.cm),tl:'pen',f:(id&&C[id]&&C[id].f)||(S.pf!='std'?S.pf:'mine'),sep:d.cm?1:0,val:d.val===undefined?1:d.val,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regenMode:rg.mode||'none',regenCaps:rg.caps||0,regenMoves:rg.moves||0,regenPts:rg.pts||0,grR:3,when:e.when||'',do:e.do||'to',to:e.to||'q'}};
+const edit=id=>{Ehist=[];GRV=mkGRV();const d=id?P[id]:{},e=d.ev||{},rg=d.regen||{};E={id:id||'c'+Date.now().toString(36),name:d.name||'',sw:d.sw||BL,sb:d.sb||BL,es:'w',col:'0',sy:0,g:fromM(d.m),h:fromM(d.cm),tl:'pen',f:(id&&C[id]&&C[id].f)||(S.pf!='std'?S.pf:'mine'),sep:d.cm?1:0,val:d.val===undefined?1:d.val,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regenMode:rg.mode||'none',regenCaps:rg.caps||0,regenMoves:rg.moves||0,regenPts:rg.pts||0,grR:3,when:e.when||'',do:e.do||'to',to:e.to||'q',
+deployOn:(d.deploy&&d.deploy.on)||0,deployWhen:(d.deploy&&d.deploy.when)||'after',deployR:(d.deploy&&d.deploy.r)!=null?d.deploy.r:1,
+deployMin:(d.deploy&&d.deploy.min)!=null?d.deploy.min:1,deployMax:(d.deploy&&d.deploy.max)!=null?d.deploy.max:1,
+deployTypes:(d.deploy&&d.deploy.types)||'p',deployCells:(d.deploy&&d.deploy.cells)||'',
+boomR:(d.boomR!=null?d.boomR:1),boomCells:d.boomCells||'',
+moveDelay:+(d.moveDelay||0),moveEvery:+(d.moveEvery||0),
+fogOn:(d.fogSpray&&d.fogSpray.on)||0,fogWhen:(d.fogSpray&&d.fogSpray.when)||'after',
+fogR:(d.fogSpray&&d.fogSpray.r)!=null?d.fogSpray.r:2,fogCells:(d.fogSpray&&d.fogSpray.cells)||''}};
 const enc64=o=>'cp1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec64=t=>{let x=(t||'').replace(/\s+/g,'');const i=x.indexOf('cp1:');if(i>=0)x=x.slice(i+4);x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return JSON.parse(decodeURIComponent(escape(atob(x))))};
 const folders=()=>[{id:'std',name:'Фигуры по умолчанию'},...S.fl];
 const folderName=id=>(folders().find(x=>x.id==id)||{name:''}).name;
 const inFolder=fid=>fid=='std'?Object.keys(STD):Object.keys(C).filter(k=>!STD[k]&&(C[k].f||'mine')==fid);
 const copyTxt=t=>{try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}};
-const pieceOut=k=>{const d=P[k];return{name:d.name,sw:d.sw||BL,sb:d.sb||BL,m:d.m||[],cm:d.cm||0,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regen:d.regen||{mode:'none',caps:0,moves:0,pts:0},val:d.val===undefined?1:d.val,ev:d.ev||{when:'',do:'to',to:'q'}}};
+const pieceOut=k=>{const d=P[k];return{name:d.name,sw:d.sw||BL,sb:d.sb||BL,m:d.m||[],cm:d.cm||0,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regen:d.regen||{mode:'none',caps:0,moves:0,pts:0},val:d.val===undefined?1:d.val,ev:d.ev||{when:'',do:'to',to:'q'},deploy:d.deploy||{on:0,when:'after',r:1,min:1,max:1,types:'p',cells:''},boomR:d.boomR!=null?d.boomR:1,boomCells:d.boomCells||'',moveDelay:d.moveDelay||0,moveEvery:d.moveEvery||0,fogSpray:d.fogSpray||{on:0,when:'after',r:2,cells:''}}};
 const importItems=(fid,items)=>{let n=0;items.forEach((it,i)=>{const id='c'+Date.now().toString(36)+i;C[id]={...it,f:fid,name:String(it.name||'Фигура').slice(0,20)};if(C[id].ev&&!C[id].ev.to)C[id].ev.to='q';n++});mkP();save();return n};
 const msg=t=>{const m=$('#msg');m?m.textContent=t:alert(t)};
 function sv(){
  const m=toM(E.g);
  if(!m.length){msg('Выбери клетки, куда фигура может пойти.');return}
  if(/^\.*$/.test(E.sw+E.sb)){msg('Нарисуй фигуру.');return}
- C[E.id]={name:E.name.trim()||'Фигура',f:E.f||'mine',sw:E.sw,sb:E.sb,m:E.fixed?[]:m,cm:E.fixed?0:(E.sep?toM(E.h):0),jump:E.fixed?0:(E.jump?1:0),jumpOwn:E.fixed?0:(E.jump?0:(E.jumpOwn?1:0)),pw:E.fixed?0:(E.pw?1:0),royal:E.royal?1:0,ability:E.fixed?'none':(E.ability||'none'),fixed:E.fixed?1:0,immortal:E.immortal?1:0,lives:Math.max(0,Math.min(9,+E.lives||0)),rookish:E.rookish?1:0,sitEat:E.sitEat?1:0,regen:{mode:E.regenMode||'none',caps:+E.regenCaps||0,moves:+E.regenMoves||0,pts:+E.regenPts||0},val:Math.max(0,+E.val||0),ev:E.fixed?{when:'',do:'to',to:'q'}:{when:E.when,do:E.do,to:E.to}};
+ C[E.id]={name:E.name.trim()||'Фигура',f:E.f||'mine',sw:E.sw,sb:E.sb,m:E.fixed?[]:m,cm:E.fixed?0:(E.sep?toM(E.h):0),jump:E.fixed?0:(E.jump?1:0),jumpOwn:E.fixed?0:(E.jump?0:(E.jumpOwn?1:0)),pw:E.fixed?0:(E.pw?1:0),royal:E.royal?1:0,ability:E.fixed?'none':(E.ability||'none'),fixed:E.fixed?1:0,immortal:E.immortal?1:0,lives:Math.max(0,Math.min(9,+E.lives||0)),rookish:E.rookish?1:0,sitEat:E.sitEat?1:0,regen:{mode:E.regenMode||'none',caps:+E.regenCaps||0,moves:+E.regenMoves||0,pts:+E.regenPts||0},val:Math.max(0,+E.val||0),ev:E.fixed?{when:'',do:'to',to:'q'}:{when:E.when,do:E.do,to:E.to},
+  deploy:{on:E.deployOn?1:0,when:E.deployWhen||'after',r:Math.max(0,+E.deployR||0),min:Math.max(0,+E.deployMin||0),max:Math.max(0,+E.deployMax||0),types:String(E.deployTypes||'p').trim(),cells:String(E.deployCells||'').trim()},
+  boomR:Math.max(0,Math.min(8,+E.boomR||1)),boomCells:String(E.boomCells||'').trim(),
+  moveDelay:Math.max(0,Math.min(99,+E.moveDelay||0)),moveEvery:Math.max(0,Math.min(99,+E.moveEvery||0)),
+  fogSpray:{on:E.fogOn?1:0,when:E.fogWhen||'after',r:Math.max(0,+E.fogR||2),cells:String(E.fogCells||'').trim()}};
  mkP();E=null;save();render()}
 const GN=33,GC=28,GG=2,GSZ=GN*GC+(GN-1)*GG;
 const mkGRV=()=>({g:{s:1.15,tx:0,ty:0,init:0},h:{s:1.15,tx:0,ty:0,init:0}});
@@ -1799,6 +1954,23 @@ const form=()=>`<label>Название<input type="text" data-k="name" maxlengt
 <label>Событие<select data-k="when"><option value="">Ничего не происходит</option><option value="far">Дошла до дальнего края</option><option value="edge">Дошла до любого края</option><option value="cap">Взяла фигуру</option></select>
 <select data-k="do"><option value="to">Превращается в заданную фигуру</option><option value="pick">Превращается в фигуру на выбор игрока</option><option value="die">Исчезает</option><option value="boom">Взрывается: убирает соседей</option></select>
 <select data-k="to" id="to">${Object.entries(P).filter(([k])=>k!=E.id).map(([k,d])=>`<option value="${k}">${esc(d.name)}</option>`).join('')}</select></label>
+<label>Радиус взрыва (для «Взрывается» / атомик-подобное)<input type="number" data-k="boomR" min="0" max="8" style="width:64px;margin-left:8px"></label>
+<label>Клетки взрыва (пусто = радиус), формат dx,dy;dx,dy… <input type="text" data-k="boomCells" placeholder="напр. 0,0;1,0;-1,0" style="width:100%"></label>
+<hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+<label><input type="checkbox" data-k="deployOn"> Высадка фигур рядом</label>
+<label>Когда<select data-k="deployWhen" style="display:block;width:100%"><option value="before">Перед ходом</option><option value="after">После хода</option><option value="instead">Вместо хода</option></select></label>
+<div class="row"><label>Радиус <input type="number" data-k="deployR" min="0" max="8" style="width:56px"></label>
+<label>Мин <input type="number" data-k="deployMin" min="0" max="16" style="width:56px"></label>
+<label>Макс <input type="number" data-k="deployMax" min="0" max="16" style="width:56px"></label></div>
+<label>Типы (id через запятую, напр. p,n,r)<input type="text" data-k="deployTypes" style="width:100%" placeholder="p"></label>
+<label>Клетки высадки (пусто = случайно в радиусе) dx,dy;… <input type="text" data-k="deployCells" style="width:100%"></label>
+<p class="hint">Кол-во выбирается случайно от мин до макс. Если типов меньше — повторяются. Мест должно хватить на макс.</p>
+<label>Первый ход через N своих полуходов (0 = сразу)<input type="number" data-k="moveDelay" min="0" max="99" style="width:64px;margin-left:8px"></label>
+<label>Ходить раз в N ходов (0 = каждый ход)<input type="number" data-k="moveEvery" min="0" max="99" style="width:64px;margin-left:8px"></label>
+<label><input type="checkbox" data-k="fogOn"> Распылять туман войны</label>
+<label>Когда туман<select data-k="fogWhen" style="display:block;width:100%"><option value="before">Перед ходом</option><option value="after">После хода</option><option value="instead">Вместо хода</option></select></label>
+<label>Радиус тумана <input type="number" data-k="fogR" min="0" max="8" style="width:56px"></label>
+<label>Клетки тумана (пусто = радиус) <input type="text" data-k="fogCells" style="width:100%"></label>
 <p id="msg" class="hint"></p>
 <div class="row"><button data-a="sv" class="on">Сохранить</button><button data-a="cx">Отмена</button>${C[E.id]?`<button data-a="del">${STD[E.id]?'Сбросить':'Удалить'}</button>`:''}</div>`;
 const pickUI=()=>{const c=B[pend[0]][pend[1]].c;return`<div class="pals">${Object.keys(P).filter(k=>!P[k].royal).map(k=>`<button data-a="pk" data-v="${k}" class="pal">${pc({t:k,c})}<small>${esc(P[k].name)}</small></button>`).join('')}</div>`};
@@ -2489,7 +2661,9 @@ let NET={
  chat:[],
  dockOpen:0,
  unread:0,
- avatars:{}
+ avatars:{},
+ replyTo:null,
+ keepOpen:0
 };
 const PEER_SERVERS=[
  {host:'0.peerjs.com',port:443,path:'/',secure:true},
@@ -2622,9 +2796,10 @@ function netApply(msg,fromPeerId){
  }
  if(msg.type==='chat'&&msg.text){
   if(msg.av&&msg.peerId){NET.avatars=NET.avatars||{};NET.avatars[msg.peerId]=msg.av}
-  const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text).slice(0,300),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId};
+  const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text).slice(0,300),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId,reply:msg.reply||null};
   NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
-  NET.unread=(NET.unread||0)+(line.who==='me'?0:1);
+  if(line.who!=='me'&&line.who!=='sys'&&!NET.dockOpen)NET.unread=(NET.unread||0)+1;
+  try{save()}catch(e){}
   netPaintChat(true);
   if(netIsHost()&&fromPeerId)netBroadcast({...msg,peerId:fromPeerId},fromPeerId);
   return;
@@ -2692,7 +2867,7 @@ function netCreatePeer(serverIdx,onReady,preferId){
  p.on('open',id=>{NET.room=id;try{sessionStorage.setItem('netRoom',id)}catch(e){}NET.status='Комната готова';onReady&&onReady(id);render()});
 }
 function netHost(){
- NET.role='host';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.dockOpen=1;NET.unread=0;
+ NET.role='host';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.dockOpen=1;NET.unread=0;NET.keepOpen=1;
  let prefer=null;
  try{prefer=sessionStorage.getItem('netRoom')||null}catch(e){}
  if(prefer&&!confirm('Попробовать снова открыть комнату с прошлым кодом?\n\n'+prefer+'\n\nОк — тот же код (если свободен). Отмена — новый код.'))prefer=null;
@@ -2705,7 +2880,7 @@ function netHost(){
 }
 function netJoin(code){
  code=(code||'').trim();if(!code){alert('Введи код комнаты');return}
- NET.role='guest';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.room=code;NET.dockOpen=1;NET.unread=0;
+ NET.role='guest';NET.conns=[];NET.seats={};NET.lobby=1;NET.chat=NET.chat||[];NET.myColor=null;NET.room=code;NET.dockOpen=1;NET.unread=0;NET.keepOpen=1;
  netCreatePeer(0,()=>{
   const c=NET.peer.connect(code,{reliable:true});
   c.on('open',()=>netBind(c,false));
@@ -2750,6 +2925,8 @@ function netStartGame(){
  render();
 }
 function netDisconnect(hard){
+ NET.keepOpen=0;try{localStorage.removeItem('mc_net')}catch(e){}
+
  const keepName=NET.myName||'Игрок',keepChat=hard?[]:(NET.chat||[]).slice(-40),keepRoom=NET.room;
  NET.conns.forEach(c=>{try{c.conn.close()}catch(e){}});
  try{if(NET.peer)NET.peer.destroy()}catch(e){}
@@ -2770,10 +2947,12 @@ function netChatSend(text){
  text=(text||'').trim();if(!text)return;
  const name=syncNetName();
  const av=myAvData();
- const msg={type:'chat',text,name,peerId:netMyId(),av};
- const line={who:'me',name,text,ts:Date.now(),av,peerId:netMyId()};
+ const rep=NET.replyTo?{text:String(NET.replyTo.text||'').slice(0,120),name:NET.replyTo.name||'',ts:NET.replyTo.ts}:null;
+ const msg={type:'chat',text,name,peerId:netMyId(),av,reply:rep};
+ const line={who:'me',name,text,ts:Date.now(),av,peerId:netMyId(),reply:rep};
  NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
  CHAT.log.push(line);if(CHAT.log.length>120)CHAT.log.shift();
+ NET.replyTo=null;
  if(netIsHost())netBroadcast(msg);
  else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
  /* если чат с ИИ включён — дублируем вопрос нейросети */
@@ -2792,6 +2971,7 @@ function netChatSend(text){
  }else netPaintChat(true);
  const inp=document.getElementById('netchatin');
  if(inp){inp.value='';inp.focus()}
+ try{save()}catch(e){}
 }
 function netPaintChat(stickBottom){
  const body=document.getElementById('netchatlog');
@@ -2804,11 +2984,12 @@ function netPaintChat(stickBottom){
   if(!merged.some(x=>x.ts===m.ts&&x.text===m.text&&x.who===m.who))merged.push(m);
  });
  merged.sort((a,b)=>(a.ts||0)-(b.ts||0));
- const html=merged.slice(-80).map(m=>{
+ const html=merged.slice(-80).map((m,idx)=>{
   if(m.who==='sys')return `<div class="nb sys"><div class="bubble">${esc(m.text)}</div></div>`;
   const kind=m.who==='ai'?'ai':(m.who==='me'?'me':'peer');
   const name=m.who==='me'?'':`<span class="nm">${esc(m.name||(m.who==='ai'?'Нейросеть':'Игрок'))}</span>`;
-  return `<div class="nb ${kind}">${avHtml(kind,m)}<div class="bubble">${name}${esc(m.text)}</div></div>`;
+  const rq=m.reply?`<span class="reply-q">${esc((m.reply.name?m.reply.name+': ':'')+(m.reply.text||''))}</span>`:'';
+  return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${avHtml(kind,m)}<div class="bubble">${name}${rq}${esc(m.text)}</div></div>`;
  }).join('');
  body.innerHTML=html||'<div class="nb sys"><div class="bubble">Общий чат: пиши людям в комнате и нейросети</div></div>';
  if(stickBottom||nearBottom)body.scrollTop=body.scrollHeight;
@@ -2969,8 +3150,10 @@ function netEnsureDock(){
   const focused=document.activeElement&&document.activeElement.id==='netchatin';
   const val=focused?document.activeElement.value:null;
   if(!document.getElementById('netchatlog')||!document.getElementById('netchatin')){
+   const rbar=NET.replyTo?`<div class="reply-bar"><b>↩ ${esc((NET.replyTo.name?NET.replyTo.name+': ':'')+(NET.replyTo.text||''))}</b><button type="button" data-a="replyx" title="Отмена">✕</button></div>`:'';
    dock.innerHTML=`<div class="net-head" data-a="netdockmin"><b>${esc(title)}</b><span class="net-st" style="opacity:.85;font-size:12px">${esc(NET.status||'')}</span><span class="net-x" title="Закрыть">✕</span></div>
 <div class="net-body" id="netchatlog"></div>
+${rbar}
 <div class="net-input"><input id="netchatin" type="text" maxlength="300" placeholder="Сообщение игрокам и нейросети…" autocomplete="off" enterkeyhint="send"><button type="button" data-a="netchatsend" title="Отправить">➤</button></div>`;
    netPaintChat(true);
   }else{
@@ -3359,6 +3542,14 @@ document.addEventListener('click',e=>{
  else if(a=='netstart'){netStartGame();return}
  else if(a=='netchatsend'){const inp=$('#netchatin');netChatSend(inp&&inp.value);return}
  else if(a=='netdockmin'){NET.dockOpen=0;NET.unread=0;netEnsureDock();return}
+ else if(a=='chatreply'){
+  const merged=[];(NET.chat||[]).forEach(x=>merged.push(x));
+  (CHAT.log||[]).forEach(x=>{if(!merged.some(y=>y.ts===x.ts&&y.text===x.text&&y.who===x.who))merged.push(x)});
+  merged.sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const msg=merged.slice(-80)[+v];
+  if(msg&&msg.who!=='sys'){NET.replyTo={text:msg.text,name:msg.name||(msg.who==='me'?(NET.myName||'Я'):msg.who==='ai'?'Нейросеть':'Игрок'),ts:msg.ts};netEnsureDock();const inp=document.getElementById('netchatin');if(inp)inp.focus()}
+  return}
+ else if(a=='replyx'){NET.replyTo=null;netEnsureDock();return}
  else if(a=='savepos'){savePositionToFolder();return}
  else if(a=='loadpos'){loadPosition(v);return}
  else if(a=='delpos'){delPosition(v);return}
@@ -3579,6 +3770,46 @@ if(!S.ctl)S.ctl={w:'h',b:'h'};
 linkPlay=0;
 side='w';tool='p';tab='play';
 mkP();start=std();newG();
+/* восстановить партию */
+try{
+  const s=JSON.parse(localStorage.getItem('cp3')||'{}');
+  if(s.start)start=s.start;
+  if(s.specials)specials=s.specials;
+  if(s.game&&s.game.b&&!location.hash.startsWith('#g=')){
+    try{
+      B=dec(s.game.b);turn=s.game.turn||'w';ep=s.game.ep||null;last=s.game.last||null;
+      over=s.game.over||'';note=s.game.note||'';CAPT=s.game.cap||{};
+      playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});
+      duck=s.game.duck||null;duckPend=s.game.duckPend||0;MOVES=s.game.moves||[];
+      if(Array.isArray(s.game.rec)&&s.game.rec.length){REC=s.game.rec;cur=Math.min(+s.game.cur||0,REC.length-1)}
+      else{REC=[snap()];cur=0}
+      fogged=0;
+    }catch(e){console.warn('restore game',e)}
+  }
+}catch(e){}
+/* восстановить комнату/чат */
+try{
+  const n=JSON.parse(localStorage.getItem('mc_net')||'{}');
+  if(n.chat)NET.chat=n.chat;
+  if(n.myName)NET.myName=n.myName;
+  if(n.keep)NET.keepOpen=1;
+  if(n.room&&n.role&&n.keep){
+    NET.room=n.room;NET.role=n.role;NET.lobby=n.lobby!=null?n.lobby:1;
+    NET.seats=n.seats||{};NET.myColor=n.myColor||null;NET.dockOpen=1;NET.status=n.status||'Восстановление…';
+    setTimeout(()=>{
+      try{
+        if(NET.role==='host'){
+          try{sessionStorage.setItem('netRoom',n.room)}catch(e){}
+          NET.status='Восстанавливаем комнату…';
+          netHost();
+        }else if(NET.role==='guest'&&n.room){
+          netJoin(n.room);
+        }
+      }catch(e){NET.status='Не удалось восстановить комнату'}
+      render();
+    },500);
+  }
+}catch(e){}
 if(location.hash.startsWith('#g='))unpackAny(location.hash.slice(3)).then(()=>render()).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='chatin'){e.preventDefault();sendChat()}if(e.key=='Enter'&&e.target.id=='netchatin'){e.preventDefault();syncNetName();netChatSend(e.target.value);e.target.value=''}});
 theme();render();
