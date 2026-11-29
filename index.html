@@ -732,8 +732,8 @@ const themeRGB=(rgb,side)=>{
  return[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v*f[3]*255))));
 };
 /* RTX: картинка тени — силуэт фигуры, который CSS потом отражает по вертикали.
-   Непрозрачные пиксели — тёмная нейтральная тень; полупрозрачные — «стеклянная» цветная тень
-   (оттенок, насыщенность и яркость от цвета пикселя); пустые пиксели тень не дают.
+   Непрозрачные пиксели чёрные; чем прозрачнее пиксель, тем ближе цвет тени к исходному цвету пикселя.
+   Полностью прозрачные пиксели тень не дают.
    rot — спрайт повёрнут на 180° («вдвоём»): силуэт поворачивается вместе с ним, отражение всё равно падает вниз.
    Дальний от основания край затухает. */
 const shCache={};
@@ -742,24 +742,18 @@ const shUrl=(s,tintKey,a,rot,side)=>{
  return shCache[key]||(shCache[key]=(()=>{
   const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
   let y0=16,y1=-1;
-  for(let i=0;i<256;i++){if(s[i]==='.'||alphaAt(a,i)<=0.01)continue;let py=i>>4;if(rot)py=15-py;if(py<y0)y0=py;if(py>y1)y1=py}
+  for(let i=0;i<256;i++){if(s[i]==='.'||alphaAt(a,i)<=0)continue;let py=i>>4;if(rot)py=15-py;if(py<y0)y0=py;if(py>y1)y1=py}
   if(y1<y0)return c.toDataURL('image/png');
   const span=Math.max(1,y1-y0);
   for(let i=0;i<256;i++){
    if(s[i]==='.')continue;
-   const al=alphaAt(a,i);if(al<=0.02)continue;
+   const al=alphaAt(a,i);if(al<=0)continue;
    const rgb0=pxRGB(s[i],tintKey);if(!rgb0)continue;
-   const rgb=tintKey||side?themeRGB(rgb0,side||'w'):rgb0;
-   /* полупрозрачные — яркая цветная тень в цвет пикселя; непрозрачные — тёмная */
-   const tr=1-al;
-   const glass=Math.pow(Math.max(0,tr),0.55);
-   const dk=[18,20,36];
-   /* усиливаем цвет стеклянной тени, чтобы было видно на доске */
-   const boost=0.55+0.9*glass;
-   const o=rgb.map((ch,n)=>{
-    const mixed=ch*glass*boost+dk[n]*(1-glass);
-    return Math.max(0,Math.min(255,Math.round(mixed)));
-   });
+   /* Смешиваем исходный цвет с чёрным: alpha=1 даёт чёрный,
+      alpha→0 приближает цвет тени к исходному цвету пикселя.
+      Natural-спрайты не получают CSS-фильтр стороны. */
+   const rgb=isChromatic(s)?rgb0:themeRGB(rgb0,side||'w');
+   const o=rgb.map(ch=>Math.max(0,Math.min(255,Math.round(ch*(1-al)))));
    const k2=rot?255-i:i,py=k2>>4,fade=1-.18*((y1-py)/span);
    /* заметная тень даже у полупрозрачных: sqrt(alpha), минимум ~0.22 */
    const shA=Math.max(0.22,Math.min(1,0.28+0.72*Math.sqrt(al)))*fade;
