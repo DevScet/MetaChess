@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.22</title>
+<title>MetaChess v2.23</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -469,33 +469,43 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 .grtools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .grtools button{min-width:42px;padding:6px 10px;font-size:18px}
 
-/* ===== RTX: свет и тени (v2.22) ===== */
+/* ===== RTX: свет и тени (v2.23) ===== */
 /* прозрачность в пиксельном редакторе: шахматка под пикселями */
 .px{background-image:linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.1) 75%),linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.1) 75%);background-size:12.5% 12.5%;background-position:0 0,6.25% 6.25%}
-/* слои тени существуют только на доске с включённым RTX */
+/* RTX: свет сверху, тень = силуэт, отброшен ВНИЗ от источника (как на референсе) */
 .sh,.ct{display:none}
-#bd.rtx{isolation:isolate}
-/* свет сверху: тёплое пятно у верхнего края и мягкий спад к низу.
-   Слой лежит над клетками, но под фигурами (z=1, раньше фигур в дереве) — чёрные не выцветают */
+#bd.rtx{isolation:auto}
+#bd.rtx .sq{overflow:visible}
+#bd.rtx .pc{position:relative;z-index:2}
+#bd.rtx .pc > img{position:relative;z-index:3}
+/* солнце сверху */
 #bd.rtx::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
- background:radial-gradient(ellipse 100% 58% at 50% -6%,rgba(255,244,214,.34),rgba(255,244,214,0) 78%),linear-gradient(180deg,rgba(255,248,230,.10) 0%,rgba(0,0,0,0) 45%,rgba(4,6,20,.12) 100%)}
-@supports (mix-blend-mode:soft-light){
- #bd.rtx::before{mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 110% 66% at 50% -10%,rgba(255,246,222,1) 0%,rgba(255,238,200,.62) 40%,rgba(255,238,200,0) 84%),linear-gradient(180deg,rgba(255,250,236,.30) 0%,rgba(128,128,128,0) 48%,rgba(8,10,28,.22) 100%)}
+ background:
+  radial-gradient(ellipse 110% 60% at 50% -8%,rgba(255,246,220,.38) 0%,rgba(255,236,190,.12) 42%,transparent 72%),
+  linear-gradient(180deg,rgba(255,250,235,.12) 0%,transparent 40%,rgba(0,0,0,.14) 100%);
+ mix-blend-mode:soft-light}
+/* силуэтная тень: под фигурой, НЕ поверх других фигур (z-index ниже img) */
+#bd.rtx .sh,#bd.rtx .ct{display:block;position:absolute;pointer-events:none;z-index:0}
+/* --shY / --shS задаются из JS по ряду: дальше от света (низ доски) → длиннее тень */
+#bd.rtx .sh{
+ inset:4%;
+ background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;
+ transform-origin:50% 92%;
+ transform:translate(1%,var(--shY,28%)) scale(1.05,var(--shS,.72));
+ opacity:var(--shO,.55);
+ filter:blur(calc(var(--cs,48px) * var(--shB,.035)));
 }
-/* тень фигуры: тот же силуэт, смещён ВНИЗ (свет сверху), чуть сплющен, размыт */
-#bd.rtx .sh,#bd.rtx .ct{display:block;position:absolute;z-index:-1;pointer-events:none}
-#bd.rtx .sh{inset:3%;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;
- transform-origin:50% 100%;transform:translate(2.5%,22%) scaleY(.88);opacity:.9;
- filter:blur(calc(var(--cs,48px)*.022))}
-/* контактная тень под основанием */
-#bd.rtx .ct{background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.66) 0%,rgba(0,0,0,.38) 45%,rgba(0,0,0,0) 72%);
- filter:blur(calc(var(--cs,48px)*.012))}
-/* в RTX убираем старую чёрную drop-shadow у спрайта, остаётся лёгкое свечение */
-#bd.rtx .pc.w img,#bd.rtx .pc.y img{filter:sepia(.25) hue-rotate(220deg) saturate(1.35) brightness(1.12) drop-shadow(0 0 2px rgba(167,139,250,.5))}
-#bd.rtx .pc.b img{filter:sepia(.35) hue-rotate(230deg) saturate(1.4) brightness(.72) drop-shadow(0 0 2px rgba(139,92,246,.45))}
-#bd.rtx .pc.g img{filter:sepia(.3) hue-rotate(160deg) saturate(1.3) brightness(.75) drop-shadow(0 0 2px rgba(52,211,153,.4))}
-#bd.rtx .pc.r img{filter:sepia(.35) hue-rotate(320deg) saturate(1.4) brightness(.75) drop-shadow(0 0 2px rgba(244,63,94,.4))}
+/* мягкая контактная лужа под ногами */
+#bd.rtx .ct{
+ background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.5) 0%,rgba(0,0,0,.22) 50%,transparent 72%);
+ filter:blur(calc(var(--cs,48px)*.014));
+ opacity:.85;z-index:0
+}
+/* без чёрной drop-shadow — только лёгкий tint/glow */
+#bd.rtx .pc.w img,#bd.rtx .pc.y img{filter:sepia(.25) hue-rotate(220deg) saturate(1.35) brightness(1.12) drop-shadow(0 0 2px rgba(167,139,250,.45))}
+#bd.rtx .pc.b img{filter:sepia(.35) hue-rotate(230deg) saturate(1.4) brightness(.72) drop-shadow(0 0 2px rgba(139,92,246,.4))}
+#bd.rtx .pc.g img{filter:sepia(.3) hue-rotate(160deg) saturate(1.3) brightness(.75) drop-shadow(0 0 2px rgba(52,211,153,.35))}
+#bd.rtx .pc.r img{filter:sepia(.35) hue-rotate(320deg) saturate(1.4) brightness(.75) drop-shadow(0 0 2px rgba(244,63,94,.35))}
 </style>
 <script>
 /* PeerJS 1.5.4 inlined — works from content:// and file:// */
@@ -513,7 +523,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.22</small></h1>
+<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.23</small></h1>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
 <main>
@@ -689,15 +699,19 @@ const shUrl=(s,tintKey,a,rot)=>{
   for(let i=0;i<256;i++){
    if(s[i]==='.')continue;
    const al=alphaAt(a,i);if(al<=0)continue;
-   const rgb=pxRGB(s[i],tintKey);if(!rgb)continue;
-   const tr=1-al,v=Math.max(rgb[0],rgb[1],rgb[2])/255,gr=(rgb[0]+rgb[1]+rgb[2])/3,sat=1.4+.6*tr;
-   let q=rgb.map(ch=>Math.max(0,gr+(ch-gr)*sat));
-   const peak=255*(.1+.2*v)*(.8+.2*tr),mx=Math.max(q[0],q[1],q[2],1);
-   q=q.map(ch=>ch*peak/mx);
-   const w=al*al,dk=[8,10,22];
-   const o=q.map((ch,k)=>Math.round(ch*(1-w)+dk[k]*w));
-   x.globalAlpha=.4+.5*al;x.fillStyle='rgb('+o.join(',')+')';
-   const k2=rot?255-i:i;x.fillRect(k2%16,k2>>4,1,1);
+   const rgb=pxRGB(s[i],tintKey)||[20,20,28];
+   const k2=rot?255-i:i,px=k2%16,py=k2>>4;
+   if(al>=0.85){
+    /* непрозрачный силуэт — тёмная нейтральная тень (видна и у белых) */
+    x.globalAlpha=0.72*al;
+    x.fillStyle='rgb(6,8,14)';
+   }else{
+    /* полупрозрачное «стекло» — цветная приглушённая тень */
+    const k=0.15+0.35*al;
+    x.globalAlpha=0.25+0.5*al;
+    x.fillStyle='rgb('+Math.round(rgb[0]*k)+','+Math.round(rgb[1]*k)+','+Math.round(rgb[2]*k)+')';
+   }
+   x.fillRect(px,py,1,1);
   }
   return c.toDataURL('image/png');
  })());
@@ -719,13 +733,23 @@ const rtxInfo=(s,a,rot)=>{
 };
 const pieceHp=p=>{if(!p)return 0;if(p.hp!=null)return +p.hp;const d=P[p.t];return d&&d.lives?+d.lives:0};
 const pieceMaxHp=p=>{const d=P[p&&p.t];return d&&d.lives?+d.lives:0};
-const pc=(p,bd)=>{
+/* row — номер ряда на доске (0 = верх/ближе к солнцу). Дальше от света → длиннее тень. */
+const pc=(p,bd,row)=>{
  const tintKey=(p.c==='r'||p.c==='g'||p.c==='y')?p.c:null;
  const hp=pieceHp(p),mx=pieceMaxHp(p);
  const badge=mx>0?`<span class="life ${hp>=mx?'full':''}" title="Жизни: ${hp}/${mx}">${hp}</span>`:'';
  const s=spr(p.t,p.c),a=sprA(p.t,p.c),rtx=!!(bd&&S.rtx);
  let lay='';
- if(rtx){const rot=!!(S.duo&&(p.c==='b'||p.c==='g'||p.c==='r'));lay=`<span class="sh" style="background-image:url(${shUrl(s,tintKey,a,rot)})"></span><span class="ct" style="${rtxInfo(s,a,rot)}"></span>`}
+ if(rtx){
+  const rot=!!(S.duo&&(p.c==='b'||p.c==='g'||p.c==='r'));
+  const H=Math.max(1,BH()-1);
+  const t=(row==null?H/2:row)/H; /* 0 у света, 1 внизу */
+  const shY=(18+t*22).toFixed(1)+'%';   /* 18%…40% вниз */
+  const shS=(0.82-t*0.22).toFixed(2);  /* сильнее сплющиваем вдали */
+  const shB=(0.028+t*0.02).toFixed(3); /* больше blur вдали */
+  const shO=(0.48+t*0.18).toFixed(2);
+  lay=`<span class="sh" style="--shY:${shY};--shS:${shS};--shB:${shB};--shO:${shO};background-image:url(${shUrl(s,tintKey,a,rot)})"></span><span class="ct" style="${rtxInfo(s,a,rot)}"></span>`;
+ }
  return `<i class="pc ${p.c}">${lay}${badge}<img draggable="false" src="${url(s,tintKey,a,rtx)}" alt=""></i>`;
 };
 const theme=()=>[['l','l'],['d','d'],['acc','ui']].forEach(([v,k])=>S[k]?document.documentElement.style.setProperty('--'+v,S[k]):document.documentElement.style.removeProperty('--'+v));
@@ -3638,7 +3662,7 @@ function render(){
    const moveCls=isLeg?(p?' cap':' go'):(isFree?(p?' cap-free':' go-free'):'');
    const portalBg=sp&&sp.type==='portal'?' portal-bg':'';
    const crystalBg=sp&&sp.type==='crystal'?' crystal-bg':'';
-   h+=`<b class="sq ${(r+c)%2?'d':'l'}${sel&&sel[0]==r&&sel[1]==c?' sel':''}${ks.includes(r*W+c)?' chk':''}${tab=='play'&&last&&last.some(m=>m[0]==r&&m[1]==c)?' lm':''}${moveCls}${fogCls}${spCls}${portalBg}${crystalBg}${isDuckSq?' ducksq':''}${duckPend&&!p?' duck-target':''}" data-r="${r}" data-c="${c}">${p&&!hidePiece?pc(p,1):''}${isDuckSq&&!fogged?'<span class="duck">🦆</span>':''}${(()=>{
+   h+=`<b class="sq ${(r+c)%2?'d':'l'}${sel&&sel[0]==r&&sel[1]==c?' sel':''}${ks.includes(r*W+c)?' chk':''}${tab=='play'&&last&&last.some(m=>m[0]==r&&m[1]==c)?' lm':''}${moveCls}${fogCls}${spCls}${portalBg}${crystalBg}${isDuckSq?' ducksq':''}${duckPend&&!p?' duck-target':''}" data-r="${r}" data-c="${c}">${p&&!hidePiece?pc(p,1,r):''}${isDuckSq&&!fogged?'<span class="duck">🦆</span>':''}${(()=>{
     let e='';
     if(i==H-1)e+=`<em class="fl">${COLS_LETTERS[c]||''}</em>`;
     if(j==W-1)e+=`<em class="rk">${H-r}</em>`;
@@ -3906,7 +3930,7 @@ if(k=='do')$('#to').hidden=E.do!='to';
 /* рисование: доска (расстановка) и пиксельный редактор */
 let paint=0,lastSq='',lp=null,pp=0,lp2=null;
 const seg=(l,x,y,f)=>{const n=l?Math.ceil(Math.hypot(x-l[0],y-l[1])/6):1;for(let i=1;i<=n;i++)f(l?l[0]+(x-l[0])*i/n:x,l?l[1]+(y-l[1])*i/n:y);return[x,y]};
-const one=(x,y)=>{const t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('.sq');if(!s)return;const k=s.dataset.r+'-'+s.dataset.c;if(k==lastSq)return;lastSq=k;const r=+s.dataset.r,c=+s.dataset.c;start[r][c]=tool?{t:tool,c:side,hp:(P[tool]&&P[tool].lives)?P[tool].lives:undefined}:null;const i=s.querySelector('.pc');if(i)i.remove();if(start[r][c])s.insertAdjacentHTML('afterbegin',pc(start[r][c],1))};
+const one=(x,y)=>{const t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('.sq');if(!s)return;const k=s.dataset.r+'-'+s.dataset.c;if(k==lastSq)return;lastSq=k;const r=+s.dataset.r,c=+s.dataset.c;start[r][c]=tool?{t:tool,c:side,hp:(P[tool]&&P[tool].lives)?P[tool].lives:undefined}:null;const i=s.querySelector('.pc');if(i)i.remove();if(start[r][c])s.insertAdjacentHTML('afterbegin',pc(start[r][c],1,r))};
 const setPx=(k,i,ch)=>{const ak=k=='sw'?'aw':'ab',av=ch=='.'?'f':brA(),A=E[ak]||FULLA;E[k]=E[k].slice(0,i)+ch+E[k].slice(i+1);E[ak]=A.slice(0,i)+av+A.slice(i+1);$('#px').children[i].style.background=pxBg(ch,av)};
 const pxAt=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',X=i%16,Y=i>>4,pts=[[X,Y]];if(E.sy&1)pts.push([15-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,15-b]));pts.forEach(([a,b])=>setPx(k,b*16+a,E.col))};
 $('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
