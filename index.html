@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.24</title>
+<title>MetaChess v2.23</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -469,11 +469,11 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 .grtools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .grtools button{min-width:42px;padding:6px 10px;font-size:18px}
 
-/* ===== RTX: свет и тени (v2.24) ===== */
+/* ===== RTX: свет и тени (v2.23) ===== */
 /* прозрачность в пиксельном редакторе: шахматка под пикселями */
 .px{background-image:linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.1) 75%),linear-gradient(45deg,rgba(0,0,0,.1) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.1) 75%);background-size:12.5% 12.5%;background-position:0 0,6.25% 6.25%}
 /* слои тени существуют только на доске с включённым RTX */
-.sh,.ct{display:none}
+.sh{display:none}
 #bd.rtx{isolation:isolate}
 /* свет сверху: тёплое пятно у верхнего края и мягкий спад к низу.
    Слой лежит над клетками, но под фигурами (z=1, раньше фигур в дереве) — чёрные не выцветают */
@@ -483,21 +483,9 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
  #bd.rtx::before{mix-blend-mode:soft-light;
   background:radial-gradient(ellipse 110% 66% at 50% -10%,rgba(255,246,222,1) 0%,rgba(255,238,200,.62) 40%,rgba(255,238,200,0) 84%),linear-gradient(180deg,rgba(255,250,236,.30) 0%,rgba(128,128,128,0) 48%,rgba(8,10,28,.22) 100%)}
 }
-/* тень = вертикальное отражение силуэта (не «физика», а отражение вниз + blur + прозрачность) */
-#bd.rtx .sq{overflow:hidden} /* тень не залезает на соседние фигуры */
-#bd.rtx .sh{display:block;position:absolute;left:10%;width:80%;pointer-events:none;z-index:0;
- background-repeat:no-repeat;background-size:100% 100%;background-position:center top;
- image-rendering:pixelated;
- /* отражение: scaleY(-1) от верхнего края тени (= «ноги» фигуры) */
- top:var(--shtop,52%);height:var(--shlen,55%);
- transform:scaleY(-1);transform-origin:50% 0%;
- filter:blur(var(--shblur,2.2px));
- opacity:var(--shopa,.42)}
-/* контактную эллипс-тень убираем — роль выполняет отражение */
-#bd.rtx .ct{display:none!important}
-/* фигура поверх своей тени */
-#bd.rtx .pc{z-index:1}
-#bd.rtx .pc > img{position:relative;z-index:2}
+/* тень фигуры — вертикально отражённый силуэт, прижатый верхом к основанию фигуры.
+   Наклон, длину, размытие и прозрачность задаёт JS по ряду: чем дальше от верха доски, тем тень длиннее, мягче и бледнее */
+#bd.rtx .sh{display:block;position:absolute;z-index:-1;pointer-events:none;inset:3%;background-repeat:no-repeat;background-size:100% 100%}
 /* в RTX убираем старую чёрную drop-shadow у спрайта, остаётся лёгкое свечение */
 #bd.rtx .pc.w img,#bd.rtx .pc.y img{filter:sepia(.25) hue-rotate(220deg) saturate(1.35) brightness(1.12) drop-shadow(0 0 2px rgba(167,139,250,.5))}
 #bd.rtx .pc.b img{filter:sepia(.35) hue-rotate(230deg) saturate(1.4) brightness(.72) drop-shadow(0 0 2px rgba(139,92,246,.45))}
@@ -520,7 +508,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.24</small></h1>
+<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.23</small></h1>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
 <main>
@@ -685,66 +673,74 @@ const pxRGB=(ch,tintKey)=>{
  const lum=Math.min(1,Math.max(0,(0.3*rgb[0]+0.5*rgb[1]+0.2*rgb[2])/255));
  return tint.lo.map((lo,j)=>Math.min(255,Math.round((lo*(1-lum)+tint.hi[j]*lum)*255)));
 };
-/* RTX: картинка тени. Непрозрачные пиксели — тёмная нейтральная тень; полупрозрачные —
-   «стеклянная» тень с оттенком, насыщенностью и яркостью от цвета пикселя; пустые тени не дают.
-   rot — спрайт повёрнут на 180° (режим «вдвоём»): силуэт поворачиваем вместе с ним, а смещение вниз остаётся. */
+/* цвет пикселя так, как его показывает тема доски: у спрайта каждой стороны свой CSS-фильтр (оттенок/насыщенность/яркость).
+   Тень стеклянных пикселей считаем от видимого цвета, чтобы она совпадала с фигурой. Матрицы — из спецификации CSS filter. */
+const THEME_F={w:[.25,220,1.35,1.12],y:[.25,220,1.35,1.12],b:[.35,230,1.4,.72],g:[.3,160,1.3,.75],r:[.35,320,1.4,.75]};
+const themeRGB=(rgb,side)=>{
+ const f=THEME_F[side];if(!f)return rgb;
+ let r=rgb[0]/255,g=rgb[1]/255,b=rgb[2]/255;
+ const mul=m=>{const n=[m[0]*r+m[1]*g+m[2]*b,m[3]*r+m[4]*g+m[5]*b,m[6]*r+m[7]*g+m[8]*b].map(v=>Math.max(0,Math.min(1,v)));r=n[0];g=n[1];b=n[2]};
+ const q=1-f[0];
+ mul([.393+.607*q,.769-.769*q,.189-.189*q,.349-.349*q,.686+.314*q,.168-.168*q,.272-.272*q,.534-.534*q,.131+.869*q]);
+ const t=f[1]*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+ mul([.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.140,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072]);
+ const sa=f[2];
+ mul([.213+.787*sa,.715-.715*sa,.072-.072*sa,.213-.213*sa,.715+.285*sa,.072-.072*sa,.213-.213*sa,.715-.715*sa,.072+.928*sa]);
+ return[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v*f[3]*255))));
+};
+/* RTX: картинка тени — силуэт фигуры, который CSS потом отражает по вертикали.
+   Непрозрачные пиксели — тёмная нейтральная тень; полупрозрачные — «стеклянная» цветная тень
+   (оттенок, насыщенность и яркость от цвета пикселя); пустые пиксели тень не дают.
+   rot — спрайт повёрнут на 180° («вдвоём»): силуэт поворачивается вместе с ним, отражение всё равно падает вниз.
+   Дальний от основания край затухает. */
 const shCache={};
-/* силуэт для отражения: чёрный; полупрозрачные пиксели — чуть цветная «стеклянная» тень */
-const shUrl=(s,tintKey,a)=>{
- const key=s+'|'+(tintKey||'')+(a?'|'+a:'')+'|vref';
+const shUrl=(s,tintKey,a,rot,side)=>{
+ const key=s+'|'+(tintKey||'')+'|'+(side||'')+(a?'|'+a:'')+(rot?'|r':'');
  return shCache[key]||(shCache[key]=(()=>{
   const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+  let y0=16,y1=-1;
+  for(let i=0;i<256;i++){if(s[i]==='.'||alphaAt(a,i)<=0)continue;let py=i>>4;if(rot)py=15-py;if(py<y0)y0=py;if(py>y1)y1=py}
+  const span=Math.max(1,y1-y0);
   for(let i=0;i<256;i++){
    if(s[i]==='.')continue;
    const al=alphaAt(a,i);if(al<=0)continue;
-   if(al>=0.9){
-    x.globalAlpha=1;x.fillStyle='#000';
-   }else{
-    const rgb=pxRGB(s[i],tintKey)||[0,0,0];
-    const k=0.15+0.35*al;
-    x.globalAlpha=0.35+0.55*al;
-    x.fillStyle='rgb('+Math.round(rgb[0]*k)+','+Math.round(rgb[1]*k)+','+Math.round(rgb[2]*k)+')';
-   }
-   x.fillRect(i%16,i>>4,1,1);
+   const rgb0=pxRGB(s[i],tintKey);if(!rgb0)continue;const rgb=themeRGB(rgb0,side);
+   const tr=1-al,v=Math.max(rgb[0],rgb[1],rgb[2])/255,gr=(rgb[0]+rgb[1]+rgb[2])/3,sat=1.4+.6*tr;
+   let q=rgb.map(ch=>Math.max(0,gr+(ch-gr)*sat));
+   const peak=255*(.14+.26*v)*(.85+.15*tr),mx=Math.max(q[0],q[1],q[2],1);
+   q=q.map(ch=>ch*peak/mx);
+   const w=al*al,dk=[8,10,22];
+   const o=q.map((ch,n)=>Math.round(ch*(1-w)+dk[n]*w));
+   const k2=rot?255-i:i,py=k2>>4,fade=1-.2*((y1-py)/span);
+   x.globalAlpha=(.5+.5*al)*fade;x.fillStyle='rgb('+o.join(',')+')';
+   x.fillRect(k2%16,py,1,1);
   }
   return c.toDataURL('image/png');
  })());
 };
-/* RTX: контактная тень — эллипс под основанием по реальным границам спрайта (для повёрнутого — по его нижнему краю) */
-const infoCache={};
-const rtxInfo=(s,a,rot)=>{
- const key=s+'|'+(a?a:'')+(rot?'|r':'');
- if(infoCache[key])return infoCache[key];
- let x0=16,x1=-1,y1=-1;
- for(let i=0;i<256;i++){
-  if(s[i]==='.'||alphaAt(a,i)<=0)continue;
-  let px=i%16,py=i>>4;if(rot){px=15-px;py=15-py}
-  if(px<x0)x0=px;if(px>x1)x1=px;if(py>y1)y1=py;
- }
- if(x1<0){x0=3;x1=12;y1=14}
- const u=94/16,w=Math.min(96,(x1-x0+1)*u*1.08+6),h=15,cx=3+(x0+x1+1)/2*u,cy=3+(y1+1)*u-1;
- return infoCache[key]='left:'+(cx-w/2).toFixed(1)+'%;top:'+(cy-h/2).toFixed(1)+'%;width:'+w.toFixed(1)+'%;height:'+h+'%';
+/* RTX: линия основания фигуры (% высоты картинки) — по ней отражаем тень, чтобы она прижималась к низу фигуры */
+const baseCache={};
+const rtxBase=(s,a,rot)=>{
+ const key=s+'|'+(a||'')+(rot?'|r':'');
+ if(baseCache[key]!=null)return baseCache[key];
+ let y1=-1;
+ for(let i=0;i<256;i++){if(s[i]==='.'||alphaAt(a,i)<=0)continue;let py=i>>4;if(rot)py=15-py;if(py>y1)y1=py}
+ return baseCache[key]=((y1<0?14:y1)+1)/16*100;
 };
 const pieceHp=p=>{if(!p)return 0;if(p.hp!=null)return +p.hp;const d=P[p.t];return d&&d.lives?+d.lives:0};
 const pieceMaxHp=p=>{const d=P[p&&p.t];return d&&d.lives?+d.lives:0};
-const pc=(p,bd,row)=>{
+const pc=(p,bd,ri,rn)=>{
  const tintKey=(p.c==='r'||p.c==='g'||p.c==='y')?p.c:null;
  const hp=pieceHp(p),mx=pieceMaxHp(p);
  const badge=mx>0?`<span class="life ${hp>=mx?'full':''}" title="Жизни: ${hp}/${mx}">${hp}</span>`:'';
  const s=spr(p.t,p.c),a=sprA(p.t,p.c),rtx=!!(bd&&S.rtx);
  let lay='';
  if(rtx){
-  /* расстояние от верха ЭКРАНА (источник света): 0=у света, 1=далеко */
-  const H=BH();
-  let visR=(row==null?Math.floor(H/2):+row);
-  if(S.flip)visR=(H-1)-visR;
-  const dist=Math.max(0,Math.min(1,visR/Math.max(1,H-1)));
-  /* ближе к свету — короче/чёче; дальше — длиннее и мягче */
-  const shlen=(42+dist*38).toFixed(1)+'%';
-  const shtop=(48-dist*4).toFixed(1)+'%';
-  const shblur=(1.4+dist*2.8).toFixed(2)+'px';
-  const shopa=(0.5-dist*0.16).toFixed(3);
-  lay=`<span class="sh" style="background-image:url(${shUrl(s,tintKey,a)});--shlen:${shlen};--shtop:${shtop};--shblur:${shblur};--shopa:${shopa}"></span>`;
+  const rot=!!(S.duo&&(p.c==='b'||p.c==='g'||p.c==='r'));
+  /* k: 0 — верхний ряд доски (ближе к свету), 1 — нижний. Дальше от света: тень длиннее, мягче и бледнее */
+  const k=rn>1?Math.max(0,Math.min(1,(ri||0)/(rn-1))):0;
+  const len=.75+.5*k,op=1-.4*k,bl=.08+.05*k;
+  lay=`<span class="sh" style="background-image:url(${shUrl(s,tintKey,a,rot,p.c)});transform-origin:50% ${rtxBase(s,a,rot).toFixed(2)}%;transform:skewX(5deg) scaleY(${(-len).toFixed(3)});opacity:${op.toFixed(2)};filter:blur(calc(var(--cs,48px)*${bl.toFixed(3)}))"></span>`;
  }
  return `<i class="pc ${p.c}">${lay}${badge}<img draggable="false" src="${url(s,tintKey,a,rtx)}" alt=""></i>`;
 };
@@ -3658,7 +3654,7 @@ function render(){
    const moveCls=isLeg?(p?' cap':' go'):(isFree?(p?' cap-free':' go-free'):'');
    const portalBg=sp&&sp.type==='portal'?' portal-bg':'';
    const crystalBg=sp&&sp.type==='crystal'?' crystal-bg':'';
-   h+=`<b class="sq ${(r+c)%2?'d':'l'}${sel&&sel[0]==r&&sel[1]==c?' sel':''}${ks.includes(r*W+c)?' chk':''}${tab=='play'&&last&&last.some(m=>m[0]==r&&m[1]==c)?' lm':''}${moveCls}${fogCls}${spCls}${portalBg}${crystalBg}${isDuckSq?' ducksq':''}${duckPend&&!p?' duck-target':''}" data-r="${r}" data-c="${c}">${p&&!hidePiece?pc(p,1,r):''}${isDuckSq&&!fogged?'<span class="duck">🦆</span>':''}${(()=>{
+   h+=`<b class="sq ${(r+c)%2?'d':'l'}${sel&&sel[0]==r&&sel[1]==c?' sel':''}${ks.includes(r*W+c)?' chk':''}${tab=='play'&&last&&last.some(m=>m[0]==r&&m[1]==c)?' lm':''}${moveCls}${fogCls}${spCls}${portalBg}${crystalBg}${isDuckSq?' ducksq':''}${duckPend&&!p?' duck-target':''}" data-r="${r}" data-c="${c}">${p&&!hidePiece?pc(p,1,i,H):''}${isDuckSq&&!fogged?'<span class="duck">🦆</span>':''}${(()=>{
     let e='';
     if(i==H-1)e+=`<em class="fl">${COLS_LETTERS[c]||''}</em>`;
     if(j==W-1)e+=`<em class="rk">${H-r}</em>`;
@@ -3926,7 +3922,7 @@ if(k=='do')$('#to').hidden=E.do!='to';
 /* рисование: доска (расстановка) и пиксельный редактор */
 let paint=0,lastSq='',lp=null,pp=0,lp2=null;
 const seg=(l,x,y,f)=>{const n=l?Math.ceil(Math.hypot(x-l[0],y-l[1])/6):1;for(let i=1;i<=n;i++)f(l?l[0]+(x-l[0])*i/n:x,l?l[1]+(y-l[1])*i/n:y);return[x,y]};
-const one=(x,y)=>{const t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('.sq');if(!s)return;const k=s.dataset.r+'-'+s.dataset.c;if(k==lastSq)return;lastSq=k;const r=+s.dataset.r,c=+s.dataset.c;start[r][c]=tool?{t:tool,c:side,hp:(P[tool]&&P[tool].lives)?P[tool].lives:undefined}:null;const i=s.querySelector('.pc');if(i)i.remove();if(start[r][c])s.insertAdjacentHTML('afterbegin',pc(start[r][c],1,r))};
+const one=(x,y)=>{const t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('.sq');if(!s)return;const k=s.dataset.r+'-'+s.dataset.c;if(k==lastSq)return;lastSq=k;const r=+s.dataset.r,c=+s.dataset.c;start[r][c]=tool?{t:tool,c:side,hp:(P[tool]&&P[tool].lives)?P[tool].lives:undefined}:null;const i=s.querySelector('.pc');if(i)i.remove();if(start[r][c])s.insertAdjacentHTML('afterbegin',pc(start[r][c],1,S.flip?BH()-1-r:r,BH()))};
 const setPx=(k,i,ch)=>{const ak=k=='sw'?'aw':'ab',av=ch=='.'?'f':brA(),A=E[ak]||FULLA;E[k]=E[k].slice(0,i)+ch+E[k].slice(i+1);E[ak]=A.slice(0,i)+av+A.slice(i+1);$('#px').children[i].style.background=pxBg(ch,av)};
 const pxAt=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',X=i%16,Y=i>>4,pts=[[X,Y]];if(E.sy&1)pts.push([15-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,15-b]));pts.forEach(([a,b])=>setPx(k,b*16+a,E.col))};
 $('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
