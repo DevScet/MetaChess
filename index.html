@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.30</title>
+<title>MetaChess v2.31</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -469,7 +469,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 .grtools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .grtools button{min-width:42px;padding:6px 10px;font-size:18px}
 
-/* ===== RTX: свет и тени (v2.30) ===== */
+/* ===== RTX: свет и тени (v2.31) ===== */
 /* прозрачность в пиксельном редакторе: шахматка под пикселями */
 .px{background-color:#1a1f2e;background-image:linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%),linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%);background-size:12.5% 12.5%;background-position:0 0,6.25% 6.25%}
 /* natural-color sprites: no CSS side-tint (user painted real colors) */
@@ -517,7 +517,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.30</small></h1>
+<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.31</small></h1>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 </header>
 <main>
@@ -747,19 +747,23 @@ const shUrl=(s,tintKey,a,rot,side)=>{
   const span=Math.max(1,y1-y0);
   for(let i=0;i<256;i++){
    if(s[i]==='.')continue;
-   const al=alphaAt(a,i);if(al<=0.01)continue;
+   const al=alphaAt(a,i);if(al<=0.02)continue;
    const rgb0=pxRGB(s[i],tintKey);if(!rgb0)continue;
-   /* для nat (без tintKey) цвет как нарисован; иначе с учётом темы стороны */
    const rgb=tintKey||side?themeRGB(rgb0,side||'w'):rgb0;
-   /* чем прозрачнее пиксель — тем слабее тень; цвет тени наследует цвет пикселя (стеклянная тень) */
-   const tr=1-al; /* 0 = opaque, 1 = fully transparent */
-   /* непрозрачные: тёмная нейтральная тень; полупрозрачные: цветная, близкая к цвету пикселя */
-   const glass=Math.pow(tr,0.7); /* сила «стекла» */
-   const dk=[12,14,28];
-   const o=rgb.map((ch,n)=>Math.round(ch*glass+dk[n]*(1-glass)));
-   const k2=rot?255-i:i,py=k2>>4,fade=1-.25*((y1-py)/span);
-   /* opacity тени ~ alpha², чтобы сильно прозрачные почти не бросали тень */
-   x.globalAlpha=Math.max(0,Math.min(1,al*al*0.95*fade));
+   /* полупрозрачные — яркая цветная тень в цвет пикселя; непрозрачные — тёмная */
+   const tr=1-al;
+   const glass=Math.pow(Math.max(0,tr),0.55);
+   const dk=[18,20,36];
+   /* усиливаем цвет стеклянной тени, чтобы было видно на доске */
+   const boost=0.55+0.9*glass;
+   const o=rgb.map((ch,n)=>{
+    const mixed=ch*glass*boost+dk[n]*(1-glass);
+    return Math.max(0,Math.min(255,Math.round(mixed)));
+   });
+   const k2=rot?255-i:i,py=k2>>4,fade=1-.18*((y1-py)/span);
+   /* заметная тень даже у полупрозрачных: sqrt(alpha), минимум ~0.22 */
+   const shA=Math.max(0.22,Math.min(1,0.28+0.72*Math.sqrt(al)))*fade;
+   x.globalAlpha=shA;
    x.fillStyle='rgb('+o.join(',')+')';
    x.fillRect(k2%16,py,1,1);
   }
@@ -798,10 +802,10 @@ const pc=(p,bd,ri,rn)=>{
   const rot=!!(S.duo&&(p.c==='b'||p.c==='g'||p.c==='r'));
   const k=rn>1?Math.max(0,Math.min(1,(ri||0)/(rn-1))):0;
   const len=.75+.5*k;
-  /* общая заметность тени падает с прозрачностью фигуры */
+  /* тень остаётся заметной у полупрозрачных; почти исчезает только у совсем прозрачных */
   const ma=meanAlpha(s,a);
-  const op=(1-.4*k)*Math.pow(ma,1.35);
-  const bl=.08+.05*k;
+  const op=(1-.35*k)*Math.max(0.25,Math.pow(ma,0.45));
+  const bl=.07+.04*k;
   lay=`<span class="sh" style="background-image:url(${shUrl(s,tintKey,a,rot,p.c)});transform-origin:50% ${rtxBase(s,a,rot).toFixed(2)}%;transform:skewX(5deg) scaleY(${(-len).toFixed(3)});opacity:${op.toFixed(3)};filter:blur(calc(var(--cs,48px)*${bl.toFixed(3)}))"></span>`;
  }
  return `<i class="pc ${p.c}${nat?' nat':''}">${lay}${badge}<img draggable="false" src="${url(s,tintKey,a,rtx)}" alt=""></i>`;
