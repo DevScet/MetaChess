@@ -2018,11 +2018,11 @@ function pxTool(i){
  if(!E[ak])E[ak]=FULLA;
  if(E.tl=='pick'){
   E.col=s[i];
-  if(s[i]!='.'){
-   const al=alphaAt(E[ak],i);
-   E.tr=Math.round((1-al)*100);
-   const sl=$('#trs');if(sl)sl.value=E.tr;
-  }
+  /* Пипетка копирует и цвет, и прозрачность. Пустая клетка = 100% прозрачности. */
+  const al=s[i]=='.'?0:alphaAt(E[ak],i);
+  E.tr=Math.round((1-al)*100);
+  const sl=$('#trs');if(sl)sl.value=E.tr;
+  const manual=$('#trmanual');if(manual)manual.value=E.tr;
   E.tl='pen';px();return
  }
  const target=s[i];
@@ -2050,6 +2050,7 @@ function px(){
  document.querySelectorAll('[data-a=tl]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.tl));
  const tv=$('#trv');if(tv)tv.textContent=trPct()+'%';
  const sl=$('#trs');if(sl&&document.activeElement!==sl)sl.value=trPct();
+ const mi=$('#trmanual');if(mi&&document.activeElement!==mi)mi.value=trPct();
 }
 function fill(){document.querySelectorAll('#ui [data-k]').forEach(e=>e.type=='checkbox'?e.checked=!!E[e.dataset.k]:e.value=E[e.dataset.k]);$('#to').hidden=E.do!='to';$('#gh2').hidden=!E.sep;gr();px()}
 function up(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),k=Math.min(16/im.width,16/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(16-w)/2,(16-h)/2,w,h);const d=x.getImageData(0,0,16,16).data;let s='',al=FULLA;for(let i=0;i<256;i++){const a=d[i*4+3]/255;if(a<0.04){s+='.';al=aSet(al,i,0);continue}let b=0,m=1e9;PAL.forEach((q,j)=>{const e=[1,3,5].reduce((sum,o,n)=>sum+(d[i*4+n]-parseInt(q.slice(o,o+2),16))**2,0);if(e<m){m=e;b=j}});s+=b.toString(16);al=aSet(al,i,a)}E[E.es=='w'?'sw':'sb']=s;E[E.es=='w'?'aw':'ab']=al;px()};im.src=r.result};r.readAsDataURL(f)}
@@ -2109,7 +2110,8 @@ const form=()=>`<label>Название<input type="text" data-k="name" maxlengt
 <p class="hint">Рисунок 16×16. Белая и чёрная фигура рисуются отдельно.</p>
 <div class="row"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button><button data-a="cp">Копия для другой стороны</button><button data-a="clx">Очистить</button></div>
 <div class="row"><button data-a="sy" data-v="1">Симметрия ↔</button><button data-a="sy" data-v="2">Симметрия ↕</button></div>
-<div class="row" style="align-items:center;flex-wrap:nowrap"><label style="display:flex;align-items:center;gap:8px;flex:1;margin:0;min-width:0">Прозрачность кисти <input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:80px;accent-color:var(--acc)"> <b id="trv" style="min-width:3.5em;text-align:right">0%</b></label></div>
+<div class="row" style="align-items:center;flex-wrap:nowrap"><label style="display:flex;align-items:center;gap:8px;flex:1;margin:0;min-width:0">Прозрачность кисти <input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:60px;accent-color:var(--acc)"> <b id="trv" style="min-width:3.5em;text-align:right">0%</b><button type="button" data-a="trmanual" title="Ввести прозрачность вручную" style="padding:5px 9px;min-width:34px">✎</button></label></div>
+<div id="trmanualwrap" hidden style="margin:4px 0 8px"><label style="display:flex;align-items:center;gap:8px">Прозрачность, % <input type="number" id="trmanual" min="0" max="100" step="1" inputmode="numeric" style="width:90px"> <span class="hint">0–100</span></label></div>
 <p class="hint" style="margin:2px 0 8px">Точность 1%. 0% — непрозрачно, 100% — полностью прозрачно. Применяется к новым штрихам.</p>
 <p class="hint">Полупрозрачные пиксели в режиме «RTX: свет и тени» отбрасывают цветную стеклянную тень.</p>
 <div class="row"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
@@ -3810,6 +3812,7 @@ document.addEventListener('click',e=>{
   return tap(+t.dataset.r,+t.dataset.c);
  }
  const a=t.dataset.a,v=t.dataset.v;
+ if(a=='trmanual'){const w=$('#trmanualwrap'),inp=$('#trmanual');if(w){w.hidden=!w.hidden;if(!w.hidden&&inp){inp.value=trPct();inp.focus();inp.select()}}return}
  if(a=='tab'){tab=v;sel=null;mv=[];if(anMode){anMode=0;$('#an').className='';$('#an').innerHTML=''}if(v!=='boards')boardEdit=null}
  else if(a=='new'){if(over||REC.length<=1||confirm('Начать новую партию? Текущая партия не сохранится.')){anMode=0;$('#an').className='';$('#an').innerHTML='';newG();if(NET.conn&&NET.conn.open)netSend('state')}}
  else if(a=='nethost'){syncNetName();netHost();return}
@@ -4016,6 +4019,10 @@ return}
  if(k=='tr'){E.tr=Math.max(0,Math.min(100,Math.round(+E.tr||0)));const tv=$('#trv');if(tv)tv.textContent=trPct()+'%'}
 if(k=='do')$('#to').hidden=E.do!='to';
  if(k=='sep'){$('#gh2').hidden=!E.sep;gvApply('h')}}));
+
+/* Ручной ввод прозрачности кисти синхронизирован с ползунком. */
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='trmanual'&&E){const n=Math.max(0,Math.min(100,Math.round(Number(e.target.value)||0)));E.tr=n;const sl=$('#trs'),tv=$('#trv');if(sl)sl.value=n;if(tv)tv.textContent=n+'%'}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='trmanual'&&E){E.tr=Math.max(0,Math.min(100,Math.round(Number(e.target.value)||0)));e.target.value=E.tr;save();px()}});
 
 /* рисование: доска (расстановка) и пиксельный редактор */
 let paint=0,lastSq='',lp=null,pp=0,lp2=null;
