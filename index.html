@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.32</title>
+<title>MetaChess v2.33</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -469,7 +469,7 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 .grtools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .grtools button{min-width:42px;padding:6px 10px;font-size:18px}
 
-/* ===== RTX: свет и тени (v2.32) ===== */
+/* ===== RTX: свет и тени (v2.33) ===== */
 /* прозрачность в пиксельном редакторе: шахматка под пикселями */
 .px{background-color:#1a1f2e;background-image:linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%),linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%);background-size:12.5% 12.5%;background-position:0 0,6.25% 6.25%}
 /* natural-color sprites: no CSS side-tint (user painted real colors) */
@@ -500,6 +500,264 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 #bd.rtx .pc.b img{filter:sepia(.35) hue-rotate(230deg) saturate(1.4) brightness(.72) drop-shadow(0 0 2px rgba(139,92,246,.45))}
 #bd.rtx .pc.g img{filter:sepia(.3) hue-rotate(160deg) saturate(1.3) brightness(.75) drop-shadow(0 0 2px rgba(52,211,153,.4))}
 #bd.rtx .pc.r img{filter:sepia(.35) hue-rotate(320deg) saturate(1.4) brightness(.75) drop-shadow(0 0 2px rgba(244,63,94,.4))}
+
+/* ===== v2.33: оформление — карточки, секции, акценты у каждой вкладки ===== */
+:root{--stroke:rgba(148,163,255,.2);--dim:rgba(226,234,250,.64);--hue:#818cf8;
+ --panel:linear-gradient(180deg,rgba(32,44,86,.62),rgba(14,20,44,.84));--r2:14px;--r3:20px}
+body[data-tab=play]{--hue:#818cf8}
+body[data-tab=setup]{--hue:#22d3ee}
+body[data-tab=boards]{--hue:#fbbf24}
+body[data-tab=pieces]{--hue:#f472b6}
+body[data-tab=set]{--hue:#34d399}
+main{padding-top:8px}
+h3{font:800 16px/1.25 Manrope,system-ui,sans-serif;margin:0 0 6px;letter-spacing:.01em}
+h4{font:800 14px/1.25 Manrope,system-ui,sans-serif;margin:10px 0 4px}
+.hint,small{color:var(--dim);opacity:1}
+.hint{font-size:12.5px;line-height:1.4}
+
+/* шапка */
+#topbar{padding:8px 12px 8px}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+#topbar h1{margin:0;font-size:21px;white-space:nowrap}
+#accchip{display:flex;align-items:center;gap:8px;padding:3px 11px 3px 3px;border-radius:999px;max-width:55%;min-width:0;
+ background:rgba(12,18,36,.72);border:1px solid var(--stroke);box-shadow:none;color:var(--fg)}
+#accchip .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;
+ font:800 12px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+#accchip .av img{width:100%;height:100%;object-fit:cover}
+#accchip .nm{font:700 13px/1 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#accchip .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#64748b}
+#accchip .dot.on{background:#34d399;box-shadow:0 0 8px #34d399}
+#accchip .dot.wait{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.6)}
+#accchip .dot.busy{background:#fb7185}
+
+/* вкладки: иконка + подпись, у каждой свой цвет */
+#tabs{display:flex;gap:4px;padding:4px;border-radius:18px}
+#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-height:50px;padding:6px 2px 5px;border-radius:13px;color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1}
+#tabs button .tl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button svg.tab-ico{width:21px;height:21px}
+#tabs button.on{color:#fff}
+#tabs button[data-v=play].on{background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 0 16px rgba(99,102,241,.55)}
+#tabs button[data-v=setup].on{background:linear-gradient(135deg,#0e7490,#22d3ee);box-shadow:0 0 16px rgba(34,211,238,.42)}
+#tabs button[data-v=boards].on{background:linear-gradient(135deg,#d97706,#fbbf24);box-shadow:0 0 16px rgba(251,191,36,.4);color:#22160a}
+#tabs button[data-v=pieces].on{background:linear-gradient(135deg,#db2777,#f472b6);box-shadow:0 0 16px rgba(244,114,182,.45)}
+#tabs button[data-v=set].on{background:linear-gradient(135deg,#059669,#34d399);box-shadow:0 0 16px rgba(52,211,153,.4);color:#05241a}
+
+/* статус хода */
+#st{display:flex;align-items:center;gap:10px;margin:6px 0 4px;padding:9px 13px;border-radius:14px;
+ background:var(--panel);border:1px solid var(--stroke);font:800 15px/1.2 Manrope,system-ui,sans-serif;text-shadow:none}
+#st::before{content:"";width:13px;height:13px;border-radius:50%;flex:none;background:#eef2ff;
+ box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 10px rgba(238,242,255,.5)}
+#st[data-turn=b]::before{background:#1b2236;box-shadow:0 0 0 2px rgba(148,163,255,.6)}
+#st[data-turn=r]::before{background:#f43f5e;box-shadow:0 0 10px rgba(244,63,94,.6)}
+#st[data-turn=g]::before{background:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.6)}
+#st[data-turn=y]::before{background:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.6)}
+#mt{margin:0 0 6px;padding:0 4px}
+
+/* кнопки: иерархия вместо одинаковых плашек */
+button,.btn{font:700 14px/1.2 Manrope,system-ui,sans-serif;padding:9px 14px;border-radius:12px;border:1px solid var(--stroke);
+ background:linear-gradient(180deg,rgba(44,58,106,.88),rgba(20,28,58,.92));color:var(--fg);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.25)}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--hue) 65%,transparent)}
+.row>button:not(.on),.row>button:not(.on):nth-child(odd),.row>button:not(.on):nth-child(even){border-color:var(--stroke)}
+button.on,.btn.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 0 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.22)}
+button.prim,.btn.prim{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;
+ box-shadow:0 6px 18px var(--glow),inset 0 1px 0 rgba(255,255,255,.24)}
+button.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--dim)}
+button.ghost:hover{color:var(--fg);background:rgba(148,163,255,.1)}
+button.danger,button[data-a="del"],button[data-a="clr"],button[data-a="netdisc"],button[data-a="fdel"]{
+ border-color:rgba(244,63,94,.38);background:linear-gradient(180deg,rgba(76,28,44,.9),rgba(30,14,22,.95));color:#ffd5dc}
+button.sm,.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:10px}
+button:disabled{opacity:.4}
+
+/* карточки и заголовки секций */
+.card{position:relative;margin:12px 0;padding:14px 14px 12px 17px;border-radius:var(--r3);background:var(--panel);
+ border:1px solid var(--stroke);box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--hue);box-shadow:0 0 12px var(--hue)}
+.card-h{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.card-h h3{margin:0;flex:0 1 auto}
+.card-h .ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex:none;
+ background:color-mix(in srgb,var(--hue) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue) 48%,transparent)}
+.card-h .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11.5px/1 Manrope,sans-serif;
+ background:rgba(148,163,255,.14);border:1px solid var(--stroke);color:var(--dim)}
+.pill.ok{color:#a7f3d0;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35)}
+.pill.wait{color:#fde68a;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35)}
+.pill.bad{color:#fecdd3;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.35)}
+.sub{font:800 11px/1 Manrope,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.sub:first-of-type{margin-top:6px}
+.sub .cnt{padding:2px 7px;border-radius:999px;background:rgba(148,163,255,.16);letter-spacing:0;text-transform:none}
+.row.between{justify-content:space-between}
+.stack>*+*{margin-top:10px}
+
+/* сворачиваемые блоки */
+details.fold{margin:10px 0;border-radius:14px;border:1px solid var(--stroke);background:rgba(8,12,26,.38);overflow:hidden}
+details.fold>summary{cursor:pointer;list-style:none;padding:11px 14px;font:700 14px/1.2 Manrope,sans-serif;display:flex;align-items:center;gap:8px;user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";margin-left:auto;opacity:.65;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>.fold-b{padding:0 14px 12px}
+
+/* сегментные переключатели */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:14px;background:rgba(6,10,24,.62);border:1px solid var(--stroke);max-width:100%;vertical-align:middle}
+.seg button{border:none;background:transparent;box-shadow:none;padding:8px 13px;border-radius:11px;color:var(--dim);white-space:nowrap}
+.seg button:hover{color:var(--fg);border:none}
+.seg button.on{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--glow)}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1;min-width:0;padding-left:6px;padding-right:6px}
+.seg.sm button{padding:7px 8px;font-size:12.5px}
+.seg.scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg.scroll::-webkit-scrollbar{display:none}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:6px 13px;font-size:13px;background:rgba(148,163,255,.1);border-color:var(--stroke)}
+.chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+
+/* тумблеры */
+label.tgl,button.tgl-b{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:10px 12px;border-radius:14px;text-align:left;
+ background:rgba(255,255,255,.03);border:1px solid var(--stroke);box-shadow:none;cursor:pointer;color:var(--fg)}
+label.tgl:hover,button.tgl-b:hover{border-color:color-mix(in srgb,var(--hue) 55%,transparent);background:rgba(255,255,255,.045)}
+.tgl .t,.tgl-b .t{flex:1;min-width:0}
+.tgl .t b,.tgl-b .t b{display:block;font:700 14px/1.25 Manrope,sans-serif}
+.tgl .t small,.tgl-b .t small{display:block;margin-top:2px;font-size:12px;line-height:1.3}
+label.tgl input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:27px;border-radius:14px;margin:0;cursor:pointer;
+ background:rgba(148,163,255,.2);border:1px solid var(--stroke);position:relative;transition:background .18s,box-shadow .18s}
+label.tgl input[type=checkbox]::after,.tgl-b .swt::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#dbe4ff;transition:transform .18s,background .18s}
+label.tgl input[type=checkbox]:checked{background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--glow);border-color:transparent}
+label.tgl input[type=checkbox]:checked::after{transform:translateX(19px);background:#fff}
+label.tgl:has(input:checked){border-color:color-mix(in srgb,var(--acc) 50%,transparent);background:rgba(99,102,241,.07)}
+.tgl-b .swt{flex:none;width:46px;height:27px;border-radius:14px;position:relative;background:rgba(148,163,255,.2);border:1px solid var(--stroke);transition:background .18s}
+button.tgl-b.on{background:rgba(99,102,241,.07);border-color:color-mix(in srgb,var(--acc) 50%,transparent);box-shadow:none;color:var(--fg)}
+.tgl-b.on .swt{background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--glow);border-color:transparent}
+.tgl-b.on .swt::after{transform:translateX(19px);background:#fff}
+button.tgl-chip{border-radius:999px;padding:7px 14px}
+
+/* поля */
+input[type=text],input[type=password],input[type=url],input[type=number],select,textarea{border-radius:11px;padding:9px 11px;border:1px solid var(--stroke);background:rgba(8,12,26,.62)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hue);box-shadow:0 0 0 3px color-mix(in srgb,var(--hue) 26%,transparent)}
+label.fld{display:flex;align-items:center;gap:10px;margin:8px 0;font:600 13.5px/1.25 Manrope,sans-serif}
+label.fld>span{flex:1;min-width:0}
+label.fld.wide{display:block}
+label.fld.wide>span{display:block;margin-bottom:4px;color:var(--dim);font-size:12px;font-weight:700}
+label.fld.wide select,label.fld.wide input{width:100%;margin:0;box-sizing:border-box}
+input[type=range]{accent-color:var(--acc)}
+
+/* строки игроков / друзья / списки */
+.pl-row{display:block;margin:10px 0}
+.pl-h{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.pl-h b{font:700 13.5px/1.1 Manrope,sans-serif}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.cdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.35)}
+.cdot.c-w{background:#eef2ff}.cdot.c-b{background:#1b2236;border-color:rgba(148,163,255,.7)}
+.cdot.c-r{background:#f43f5e}.cdot.c-g{background:#38bdf8}.cdot.c-y{background:#fbbf24}
+.li{padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--stroke);margin:8px 0}
+.li:hover{border-color:color-mix(in srgb,var(--hue) 45%,transparent)}
+.mode-card{border-radius:16px;border:1px solid var(--stroke);background:rgba(255,255,255,.03);padding:11px 12px}
+.mode-card h4{margin:0 0 3px}
+.pals{gap:8px}
+.pal{border-radius:14px;background:rgba(255,255,255,.03)}
+.pal.on{background:linear-gradient(180deg,rgba(99,102,241,.35),rgba(99,102,241,.12));border-color:var(--acc);box-shadow:0 0 14px var(--glow)}
+.dockbar{display:flex;gap:6px;align-items:center;margin:12px 0;padding:6px;border-radius:16px;background:rgba(12,18,36,.7);border:1px solid var(--stroke);position:sticky;bottom:8px;z-index:20;backdrop-filter:blur(10px)}
+.dockbar button{flex:1;min-width:0;padding:10px 4px}
+.dockbar button.apply{flex:2.4}
+.nvbar{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(12,18,36,.7);border:1px solid var(--stroke);margin:6px 0}
+.nvbar button{flex:1;min-width:0;border:none;background:transparent;box-shadow:none;font-size:17px;padding:9px 0;display:inline-flex;align-items:center;justify-content:center}
+.nvbar button:hover{background:rgba(148,163,255,.12)}
+.nvbar button.on{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.nvbar button[data-a=undo]{flex:1;border-radius:12px;min-width:0}
+
+/* социальный блок */
+.me-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
+.avx{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;font:800 17px Manrope,sans-serif;color:#fff;
+ background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.avx img{width:100%;height:100%;object-fit:cover}
+.avx.sm{width:34px;height:34px;font-size:14px}
+.me-row .mi{flex:1;min-width:0}
+.me-row .mi b{display:block;font:800 15px/1.2 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:3px 9px;border-radius:8px;cursor:pointer;
+ font:700 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;background:rgba(148,163,255,.14);border:1px dashed rgba(148,163,255,.4);color:#dbe4ff;user-select:all}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--stroke)}
+.fr .fi{flex:1;min-width:0}
+.fr .fi b{display:block;font:700 14px/1.2 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .fi small{display:block;font-size:11.5px;margin-top:1px}
+.fr .dot{width:10px;height:10px;border-radius:50%;background:#475569;flex:none}
+.fr .dot.on{background:#34d399;box-shadow:0 0 8px #34d399}
+.empty{padding:14px;border-radius:14px;border:1px dashed var(--stroke);text-align:center;color:var(--dim);font-size:13px}
+.addrow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.addrow input{flex:1;min-width:0}
+.roomcode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.roomcode code{padding:6px 10px;border-radius:10px;background:rgba(148,163,255,.14);border:1px dashed rgba(148,163,255,.4);font:700 13px ui-monospace,Menlo,monospace;word-break:break-all;user-select:all}
+.seatrow{display:flex;flex-wrap:wrap;gap:6px}
+.seatrow button{display:inline-flex;align-items:center;gap:6px}
+
+/* ===== редактор фигур ===== */
+.ed-head{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--panel);border:1px solid var(--stroke);margin:0 0 10px}
+.ed-prev{display:flex;gap:6px;flex:none}
+.ed-sq{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.ed-sq.l{background:linear-gradient(145deg,color-mix(in srgb,var(--l) 82%,#fff),var(--l))}
+.ed-sq.d{background:linear-gradient(145deg,color-mix(in srgb,var(--d) 70%,#6b7cff),var(--d))}
+.ed-sq .pc{width:46px;height:46px}
+.ed-meta{flex:1;min-width:0}
+.ed-name{width:100%;box-sizing:border-box;font:800 16px Manrope,sans-serif;margin:0 0 6px}
+#edsum{display:flex;flex-wrap:wrap;gap:5px}
+#edsum .pill{padding:3px 8px;font-size:11px}
+.ed-tabs{display:flex;width:100%;box-sizing:border-box;margin:0 0 10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 92px);z-index:15;backdrop-filter:blur(12px);background:rgba(8,12,26,.88)}
+.ed-tabs button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 12px;font-size:11.5px}
+.ed-tabs button span{font-size:16px;line-height:1}
+.ed .ed-sec{display:none;animation:edIn .18s ease-out}
+@keyframes edIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ed[data-sec=look] .ed-sec[data-s=look],.ed[data-sec=moves] .ed-sec[data-s=moves],.ed[data-sec=role] .ed-sec[data-s=role],
+.ed[data-sec=lives] .ed-sec[data-s=lives],.ed[data-sec=events] .ed-sec[data-s=events],.ed[data-sec=skills] .ed-sec[data-s=skills]{display:block}
+.ed-sec{padding:14px 14px 10px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--stroke);position:relative}
+.ed-sec::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--hue);box-shadow:0 0 12px var(--hue)}
+.ed-foot{display:flex;gap:8px;position:sticky;bottom:8px;z-index:20;margin:12px 0 4px;padding:8px;border-radius:16px;background:rgba(10,15,32,.9);backdrop-filter:blur(12px);border:1px solid var(--stroke)}
+.ed-foot button{flex:1;min-width:0;padding:11px 6px}
+.ed-foot button.prim{flex:1.6}
+#regenbox .rg{display:none}
+#regenbox[data-mode=caps] .rg-caps,#regenbox[data-mode=moves] .rg-moves,#regenbox[data-mode=pts] .rg-pts,
+#regenbox[data-mode=combo] .rg{display:flex}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.nums label.fld{margin:0;flex-direction:column;align-items:stretch;gap:4px}
+.nums label.fld>span{flex:none;color:var(--dim);font-size:12px}
+.nums input{width:100%!important;box-sizing:border-box}
+.ed-sec .grtools{margin:6px 0}
+.ed-sec .row{margin:8px 0}
+
+/* уведомления и шторка */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 72px);z-index:90;width:min(430px,calc(100vw - 20px));
+ display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;padding:12px 13px;border-radius:18px;background:rgba(12,18,36,.97);border:1px solid rgba(148,163,255,.4);
+ box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 30px rgba(99,102,241,.22);animation:tIn .22s ease-out}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.18s}
+@keyframes tIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.toast .tt{display:flex;gap:10px;align-items:flex-start}
+.toast .ti{font-size:20px;line-height:1.1}
+.toast .tx b{display:block;font:800 14.5px/1.25 Manrope,sans-serif}
+.toast .tx small{display:block;margin-top:2px;font-size:12.5px}
+.toast .ta{display:flex;gap:8px;margin-top:10px}
+.toast .ta button{flex:1;padding:9px 8px}
+.sheet-bg{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,18,.62);
+ backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px;box-sizing:border-box}
+.sheet{width:min(470px,100%);max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 18px 18px;padding:16px 16px 18px;box-sizing:border-box;
+ background:rgba(12,18,36,.98);border:1px solid rgba(148,163,255,.38);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(99,102,241,.2);animation:cpIn .22s ease-out}
+.sheet .sh-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.sheet .sh-h h3{margin:0;flex:1;font-size:18px}
+.sheet .big{font:800 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-align:center;padding:16px 8px;margin:10px 0;border-radius:16px;
+ background:rgba(99,102,241,.14);border:1px dashed rgba(165,180,252,.5);user-select:all}
+.sheet textarea{width:100%;box-sizing:border-box;font:12px ui-monospace,Menlo,monospace}
+.sheet .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.sheet .stats div{padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);text-align:center}
+.sheet .stats b{display:block;font:800 18px/1.1 Manrope,sans-serif}
+.sheet .stats small{font-size:11px}
+.pc.nat img{filter:none!important}
+
+label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;color:var(--dim);margin-top:2px}
+.ed-sec label.tgl{max-width:100%}
+
+.dockbar button[data-a]{border-radius:12px;width:auto;height:auto;min-width:0;white-space:nowrap;font-size:13px;padding:10px 2px}
+.dockbar button[data-a=std]{flex:1.9}
+
+#accchip:empty{display:none}
 </style>
 <script>
 /* PeerJS 1.5.4 inlined — works from content:// and file:// */
@@ -517,8 +775,8 @@ input[type=text],input[type=password],input[type=url],input[type=number],select,
 </head>
 <body>
 <header id="topbar">
-<h1>MetaChess <small style="font-weight:500;opacity:.7">v2.32</small></h1>
-<div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
+<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.33</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
+<div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
 </header>
 <main>
 <p id="st"></p><p id="mt" class="hint"></p><div id="capT" class="capstrip"></div><div id="bdwrap"><div id="bd"></div></div><div id="promoHost"></div><div id="capB" class="capstrip"></div>
@@ -2114,7 +2372,7 @@ async function estimatePieceValue(){
 }
 
 
-const form=()=>`<label>Название<input type="text" data-k="name" maxlength="20" style="display:block;width:100%"></label>
+const form_OLD=()=>`<label>Название<input type="text" data-k="name" maxlength="20" style="display:block;width:100%"></label>
 <p class="hint">Рисунок 16×16. Белая и чёрная фигура рисуются отдельно.</p>
 <div class="row"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button><button data-a="cp">Копия для другой стороны</button><button data-a="clx">Очистить</button></div>
 <div class="row"><button data-a="sy" data-v="1">Симметрия ↔</button><button data-a="sy" data-v="2">Симметрия ↕</button></div>
@@ -2202,7 +2460,7 @@ const soundRow=()=>`<div class="row" style="flex-wrap:wrap">${[['m','Ход'],['
 const UIC=[['Фиолетовый','#6a3fd4'],['Синий','#2f5d8a'],['Зелёный','#2e7d5b'],['Оранжевый','#c8642a'],['Красный','#b03a3a']];
 const ICO_PLAY='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 4.8v14.4c0 .9 1 1.4 1.7.9l11.2-7.2c.7-.4.7-1.4 0-1.8L8.7 3.9C8 3.4 7 3.9 7 4.8z"/></svg>';
 const ICO_PAUSE='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5.5" y="4" width="4.8" height="16" rx="1.4" fill="currentColor"/><rect x="13.7" y="4" width="4.8" height="16" rx="1.4" fill="currentColor"/></svg>';
-const NAV=()=>`<div class="row nv"><button data-a="nav" data-v="first" title="В начало">⏮</button><button data-a="nav" data-v="prev" title="Назад">◀</button><button data-a="pause" class="ico-btn ${S.paused?'on':''}" ${playersList().some(c=>(S.ctl[c]||'h')!='h')?'':'disabled'} title="${S.paused?'Продолжить ботов/нейросеть':'Пауза ботов/нейросети'}">${S.paused?ICO_PLAY:ICO_PAUSE}</button><button data-a="nav" data-v="next" title="Вперёд">▶</button><button data-a="nav" data-v="last" title="В конец">⏭</button><button data-a="undo" title="Отменить ход">↶</button></div>
+const NAV_OLD=()=>`<div class="row nv"><button data-a="nav" data-v="first" title="В начало">⏮</button><button data-a="nav" data-v="prev" title="Назад">◀</button><button data-a="pause" class="ico-btn ${S.paused?'on':''}" ${playersList().some(c=>(S.ctl[c]||'h')!='h')?'':'disabled'} title="${S.paused?'Продолжить ботов/нейросеть':'Пауза ботов/нейросети'}">${S.paused?ICO_PLAY:ICO_PAUSE}</button><button data-a="nav" data-v="next" title="Вперёд">▶</button><button data-a="nav" data-v="last" title="В конец">⏭</button><button data-a="undo" title="Отменить ход">↶</button></div>
 <p class="hint">${cur!=REC.length-1?"Просмотр хода "+cur+". Нажми ⏭, чтобы вернуться к партии.":""}</p>\n<p class="hint">Ссылка на партию (все правила, фигуры, туман, размер доски):</p>
 <textarea id="cd" rows="2" style="width:100%"></textarea>
 <div class="row"><button data-a="cget">Получить ссылку</button><button data-a="cset">Загрузить из поля</button><button data-a="tgs">Отправить в Telegram</button></div>`;
@@ -4122,6 +4380,280 @@ try{
 }catch(e){}
 if(location.hash.startsWith('#g='))unpackAny(location.hash.slice(3)).then(()=>render()).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='chatin'){e.preventDefault();sendChat()}if(e.key=='Enter'&&e.target.id=='netchatin'){e.preventDefault();syncNetName();netChatSend(e.target.value);e.target.value=''}});
+/* ===== этап 1: заглушки аккаунта и обёртка старого блока «по сети» в карточку ===== */
+function accProfileCard(){return ''}
+function accChipHtml(){return ''}
+const _netUI0=netUI;
+netUI=function(){return `<section class="card" style="--hue:#38bdf8">${cardH('🌐','Онлайн')}${_netUI0().replace(/^\s*<h3>Игра по сети<\/h3>/,'')}</section>`};
+
+/* ===== v2.33: интерфейс — уведомления, шторка, шаблоны вкладок, редактор по разделам ===== */
+const FOLD={};
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.tagName==='DETAILS'&&t.id)FOLD[t.id]=t.open},true);
+const foldOpen=id=>FOLD[id]?'open':'';
+
+/* --- уведомления --- */
+const TOASTS=new Map();let _tid=0;
+function hostEl(id){let h=document.getElementById(id);if(!h){h=document.createElement('div');h.id=id;document.body.appendChild(h)}return h}
+function toast(o){
+ const host=hostEl('toasts'),id=o.id||('t'+(++_tid)),old=TOASTS.get(id);
+ if(old){clearTimeout(old.to);old.el.remove()}
+ const el=document.createElement('div');el.className='toast';
+ const acts=o.actions||[];
+ el.innerHTML=`<div class="tt"><span class="ti">${o.icon||'🔔'}</span><div class="tx"><b>${esc(o.title||'')}</b>${o.text?`<small>${esc(o.text)}</small>`:''}</div></div>${acts.length?`<div class="ta">${acts.map((a,i)=>`<button type="button" class="${a.cls||''}" data-tid="${id}" data-ti="${i}">${esc(a.t)}</button>`).join('')}</div>`:''}`;
+ host.appendChild(el);
+ const rec={el,acts,to:null};
+ if(o.ttl!==0)rec.to=setTimeout(()=>toastX(id),o.ttl||5500);
+ TOASTS.set(id,rec);return id;
+}
+function toastX(id){const r=TOASTS.get(id);if(!r)return;clearTimeout(r.to);r.el.classList.add('out');setTimeout(()=>r.el.remove(),190);TOASTS.delete(id)}
+
+/* --- шторка (профиль, привязка устройства, приглашения) --- */
+let SHEET=null;
+function sheet(fn){SHEET=fn;sheetPaint()}
+function sheetPaint(){
+ let bg=document.getElementById('sheetbg');
+ if(!SHEET){if(bg)bg.remove();return}
+ if(!bg){bg=document.createElement('div');bg.id='sheetbg';bg.className='sheet-bg';bg.innerHTML='<div class="sheet" role="dialog"></div>';document.body.appendChild(bg)}
+ const sh=bg.firstChild,top=sh.scrollTop;sh.innerHTML=SHEET();sh.scrollTop=top;
+}
+function sheetClose(){SHEET=null;sheetPaint()}
+
+/* --- общие кирпичики разметки --- */
+const CN_SHORT={h:'Человек',p:'Простой',s:'Сложный',a:'Нейросеть'};
+const cardH=(ic,t,extra)=>`<div class="card-h"><span class="ic">${ic}</span><h3>${t}</h3><span class="sp"></span>${extra||''}</div>`;
+const tglB=(a,on,t,s)=>`<button type="button" class="tgl-b ${on?'on':''}" data-a="${a}"><span class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><i class="swt"></i></button>`;
+const tglK=(k,t,s)=>`<label class="tgl"><span class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" data-k="${k}"></label>`;
+const PEN='<span class="bp-pen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span>';
+
+/* --- Настройки --- */
+const soundGrid=()=>`<div class="grid2">${[['m','Ход'],['c','Взятие'],['k','Шах'],['e','Конец']].map(([k,l])=>`<label class="fld wide"><span>${l}</span><select data-sv="${k}">${Object.keys(SETS).map(x=>`<option value="${x}" ${S.sv[k]==x?'selected':''}>${SN[x]}</option>`).join('')}</select></label>`).join('')}</div>`;
+
+function avatarBody(){
+ const ph=s=>s?`<img src="${s}" alt="">`:'<span style="opacity:.5;font-size:20px">+</span>';
+ return `<p class="hint">Фото для себя и для нейросети. Большие снимки сжимаются автоматически.</p>
+<div class="avatar-row"><span>Ты:</span><label class="avatar-pick ${S.avMe?'on':''}" title="Загрузить" for="avme">${ph(S.avMe)}</label><input type="file" accept="image/*" id="avme" hidden>${S.avMe?`<button type="button" class="sm" data-a="avclear" data-v="me">Сбросить</button>`:''}</div>
+<div class="avatar-row"><span>ИИ:</span><label class="avatar-pick ${S.avAI?'on':''}" title="Загрузить" for="avai">${ph(S.avAI)}</label><input type="file" accept="image/*" id="avai" hidden>${S.avAI?`<button type="button" class="sm" data-a="avclear" data-v="ai">Сбросить</button>`:''}</div>`;
+}
+const boardSwatches=()=>{
+ const sq=(l,d)=>`linear-gradient(${l},${l}),linear-gradient(${d},${d}),linear-gradient(${d},${d}),linear-gradient(${l},${l})`;
+ const L=S.l||'#3d5a80',D=S.d||'#1a2744',custom=!BP.some(([a,b])=>a===L&&b===D);
+ return `<div class="row swatch-wrap">${BP.map(([l,d],i)=>`<button data-a="bp" data-v="${i}" class="bp bp-check${(S.l===l&&S.d===d)?' on':''}" title="Пресет ${i+1}" style="background-image:${sq(l,d)};background-size:50% 50%;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat"></button>`).join('')}<button type="button" data-a="bpcustom" class="bp bp-check bp-edit${custom?' on':''}" title="Свой цвет доски" style="background-image:${sq(L,D)};background-size:50% 50%;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat">${PEN}</button></div>`;
+};
+const uiSwatches=()=>{
+ const c=S.ui||'#6366f1',custom=S.ui&&!UIC.some(([,x])=>x===S.ui);
+ return `<div class="row swatch-wrap">${UIC.map(([n,col])=>`<button data-a="uic" data-v="${col}" class="bp${S.ui===col?' on':''}" style="background:${col}" title="${n}"></button>`).join('')}<button type="button" data-a="uicustom" class="bp bp-edit${custom?' on':''}" title="Свой цвет интерфейса" style="background:${c}">${PEN}</button><button data-a="uir" class="sm">Сбросить</button></div>`;
+};
+U.set=()=>`${accProfileCard()}
+<section class="card" style="--hue:#a78bfa">${cardH('🔊','Звук')}${tglB('snd',S.snd,'Звуки игры',S.snd?'Включены':'Выключены')}<div class="sub">Какой звук на что</div>${soundGrid()}</section>
+<section class="card" style="--hue:#fbbf24">${cardH('✨','Графика')}${tglB('rtx',S.rtx,'RTX: свет и тени','Свет сверху, отражённые тени фигур и мягкие блики')}</section>
+<section class="card" style="--hue:#f472b6">${cardH('🎨','Цвета')}<div class="sub">Доска</div>${boardSwatches()}<div class="sub">Интерфейс</div>${uiSwatches()}</section>
+<section class="card" style="--hue:#38bdf8">${cardH('🖼','Аватарки')}${avatarBody()}</section>
+<details class="fold" id="foldai" ${foldOpen('foldai')}><summary>🤖 Нейросеть</summary><div class="fold-b">${aiSettings()}</div></details>`;
+
+/* --- Игра --- */
+U.play=()=>{
+ const pl=playersList();
+ const rows=pl.map(c=>`<div class="pl-row"><div class="pl-h"><span class="cdot c-${c}"></span><b>${esc(colName(c))}</b></div><div class="seg full sm">${['h','p','s','a'].map(k=>`<button type="button" data-a="ctl" data-v="${c}:${k}" class="${(S.ctl[c]||'h')==k?'on':''}">${CN_SHORT[k]}</button>`).join('')}</div></div>`).join('');
+ return `<section class="card" style="--hue:#818cf8">${cardH('♟','Партия')}
+<div class="sub">Кто играет</div>${rows}
+<div class="sub">Вид доски</div>
+<div class="row"><button type="button" class="tgl-chip ${S.flip?'on':''}" data-a="flip">⇅ Перевернуть</button><button type="button" class="tgl-chip ${S.duo?'on':''}" data-a="duo">⟲ Вдвоём</button></div>
+<div class="row"><button class="prim" data-a="new">＋ Новая игра</button><button data-a="savepos">📌 Сохранить позицию</button></div>
+<p class="hint">В сети цвета выбираются в блоке «Онлайн» ниже.</p></section>${netUI()}`;
+};
+
+/* --- Расстановка --- */
+U.setup=()=>`<section class="card" style="--hue:#22d3ee">${cardH('🧩','Расстановка')}
+<div class="sub">Цвет фигур</div>
+<div class="seg scroll">${playersList().map(x=>`<button data-a="side" data-v="${x}" class="${side==x?'on':''}">${esc(colName(x))}</button>`).join('')}</div>
+<div class="sub">Инструменты</div>
+<div class="row"><button data-a="tool" data-v="" class="${tool?'':'on'}">🧽 Ластик</button>
+${S.rules.portals?`<button data-a="tool" data-v="portal" class="${tool=='portal'?'on':''}">🌀 Портал</button>`:''}
+${S.rules.win==='crystal'?`<button data-a="tool" data-v="crystal" class="${tool=='crystal'?'on':''}">💎 Кристалл</button>`:''}
+${(S.rules.portals||S.rules.win==='crystal')?`<button data-a="clrsp" class="sm">Очистить метки</button>`:''}</div>
+<div class="sub">Фигуры</div>
+<div class="pals">${Object.entries(P).map(([k,d])=>`<button data-a="tool" data-v="${k}" class="pal ${tool==k?'on':''}">${pc({t:k,c:side})}<small>${esc(d.name)}</small></button>`).join('')}</div>
+<p class="hint">Размер ${BW()}×${BH()}. Портал: два нажатия — пара телепортов. Кристалл: одна клетка победы. «Стандарт» расставляет армии к краям.</p></section>
+<div class="dockbar"><button data-a="sundo" title="Отменить">◀</button><button data-a="sredo" title="Повторить">▶</button><button data-a="std" title="Стандартная расстановка">Стандарт</button><button data-a="clr" title="Очистить доску">🗑</button><button data-a="apply" class="prim apply" title="Применить">Применить</button></div>`;
+
+/* --- Фигуры и Доски: оборачиваем готовые списки в карточку --- */
+const _pieces0=U.pieces;
+U.pieces=()=>{const h=_pieces0();return E?h:`<section class="card" style="--hue:#f472b6">${cardH('♞','Фигуры')}${h}</section>`};
+const _boards0=U.boards;
+U.boards=()=>{const h=_boards0();return boardEdit?`<section class="card" style="--hue:#fbbf24">${h}</section>`:`<section class="card" style="--hue:#fbbf24">${cardH('▦','Доски')}${h.replace(/^\s*<h3>Доски<\/h3>/,'')}</section>`};
+
+/* --- Навигация по партии --- */
+function NAV(){
+ const dis=playersList().some(c=>(S.ctl[c]||'h')!='h')?'':'disabled';
+ return `<div class="nvbar"><button data-a="nav" data-v="first" title="В начало">⏮</button><button data-a="nav" data-v="prev" title="Назад">◀</button><button data-a="pause" class="ico-btn ${S.paused?'on':''}" ${dis} title="${S.paused?'Продолжить ботов/нейросеть':'Пауза ботов/нейросети'}">${S.paused?ICO_PLAY:ICO_PAUSE}</button><button data-a="nav" data-v="next" title="Вперёд">▶</button><button data-a="nav" data-v="last" title="В конец">⏭</button><button data-a="undo" title="Отменить ход">↶</button></div>
+${cur!=REC.length-1?`<p class="hint">Просмотр хода ${cur}. Нажми ⏭, чтобы вернуться к партии.</p>`:''}
+<details class="fold" id="foldlink" ${foldOpen('foldlink')}><summary>🔗 Ссылка на партию</summary><div class="fold-b"><p class="hint">Все правила, фигуры, туман и размер доски:</p><textarea id="cd" rows="2" style="width:100%"></textarea><div class="row"><button data-a="cget">Получить ссылку</button><button data-a="cset">Загрузить из поля</button><button data-a="tgs">В Telegram</button></div></div></details>`;
+}
+
+/* ===== Редактор фигур: шесть разделов ===== */
+const gtools=q=>`<div class="grtools">${[['out','−','Отдалить'],['in','+','Приблизить'],['l','←','Сдвинуть сетку влево'],['u','↑','Сдвинуть сетку вверх'],['d','↓','Сдвинуть сетку вниз'],['r','→','Сдвинуть сетку вправо'],['c','⊙','В центр']].map(([v,t,ti])=>`<button type="button" data-a="gz" data-q="${q}" data-v="${v}" title="${ti}">${t}</button>`).join('')}</div>`;
+const numF=(k,t,max,hint)=>`<label class="fld"><span>${t}${hint?`<small style="display:block">${hint}</small>`:''}</span><input type="number" data-k="${k}" min="0" max="${max}"></label>`;
+const WHEN_OPTS='<option value="before">Перед ходом</option><option value="after">После хода</option><option value="instead">Вместо хода</option>';
+function form(){
+ E.sec=E.sec||'look';
+ const T=(id,ic,t)=>`<button type="button" data-a="edsec" data-v="${id}" class="${E.sec==id?'on':''}"><span>${ic}</span>${t}</button>`;
+ return `<div class="ed" data-sec="${E.sec}">
+<div class="ed-head"><div class="ed-prev" id="edprev"></div><div class="ed-meta"><input type="text" class="ed-name" data-k="name" maxlength="20" placeholder="Название фигуры"><div id="edsum"></div></div></div>
+<div class="seg scroll ed-tabs">${T('look','🎨','Вид')}${T('moves','↗','Ходы')}${T('role','👑','Роль')}${T('lives','❤','Жизни')}${T('events','⚡','События')}${T('skills','✨','Умения')}</div>
+
+<section class="ed-sec" data-s="look" style="--hue:#f472b6">
+<label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
+<div class="sub">Рисунок 16×16 · белая и чёрная сторона отдельно</div>
+<div class="row between"><div class="seg"><button data-a="es" data-v="w">⚪ Белая</button><button data-a="es" data-v="b">⚫ Чёрная</button></div><button data-a="cp" class="sm">⇄ Копия на другую сторону</button></div>
+<div class="seg full"><button data-a="tl" data-v="pen">✏ Кисть</button><button data-a="tl" data-v="fill">🪣 Заливка</button><button data-a="tl" data-v="pick">💧 Пипетка</button></div>
+<div id="px" class="px"></div><div id="pl" class="row" style="gap:6px"></div>
+<div class="row"><button data-a="sy" data-v="1" class="sm">↔ Симметрия</button><button data-a="sy" data-v="2" class="sm">↕ Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">↩ Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
+<div class="sub">Прозрачность кисти</div>
+<div class="row" style="align-items:center;flex-wrap:nowrap;margin:4px 0"><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:60px;accent-color:var(--acc)"><b id="trv" style="min-width:3.5em;text-align:right">0%</b><button type="button" data-a="trmanual" class="sm" title="Ввести вручную">✎</button></div>
+<div id="trmanualwrap" hidden style="margin:4px 0 8px"><label style="display:flex;align-items:center;gap:8px;margin:0">Прозрачность, % <input type="number" id="trmanual" min="0" max="100" step="1" inputmode="numeric" style="width:90px"> <span class="hint">0–100</span></label></div>
+<p class="hint">0% — непрозрачно, 100% — полностью прозрачно. Полупрозрачные пиксели в режиме «RTX» дают цветную стеклянную тень.</p>
+<div class="row"><label class="btn sm" style="margin:0">🖼 Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
+<details class="fold" id="foldsp" ${foldOpen('foldsp')}><summary>Код спрайта</summary><div class="fold-b"><p class="hint">Обе стороны сразу (W: и B:). Можно отправить любой нейросети.</p><textarea id="spcode" rows="3" placeholder="Здесь появится / вставьте код спрайта"></textarea><div class="row"><button data-a="spex" class="sm">Экспорт</button><button data-a="spin" class="sm">Импорт</button></div></div></details>
+</section>
+
+<section class="ed-sec" data-s="moves" style="--hue:#818cf8">
+<div class="sub">Быстрые шаблоны</div>
+<div class="chips-row">${['k','q','r','b','n','p'].map(k=>`<button class="chip" data-a="pre" data-v="${k}">${STD[k].name}</button>`).join('')}</div>
+<div class="sub">Где ходит</div>
+<p class="hint" id="grZoomHint">● — на клетку, ∞ — до упора, вверх — вперёд. Касание клетки: ● → ∞ → пусто. Щипок — масштаб. Нет ходов — фигура-стена.</p>
+${gtools('g')}<div id="grwrap" class="grv"><div id="gr" class="grid moves"></div></div>
+${tglK('sep','Бьёт иначе, чем ходит','Отдельная сетка клеток взятия')}
+<div id="gh2"><div class="sub">Где бьёт</div>${gtools('h')}<div id="ghwrap" class="grv"><div id="gh" class="grid moves"></div></div></div>
+<div class="sub">Особенности хода</div>
+${tglK('jump','Прыгает через любые фигуры','Как конь')}
+${tglK('jumpOwn','Прыгает только через своих','Чужих не перепрыгивает и может взять. Полный прыжок сильнее')}
+${tglK('pw','Как пешка','Ход на 2 клетки с места, взятие на проходе')}
+${tglK('sitEat','Бьёт с места','При «ходе» на врага он снимается, а фигура остаётся')}
+<label class="fld wide"><span>Особая способность</span><select data-k="ability"><option value="none">Нет</option><option value="teleport">Телепортация: на любую доступную клетку</option></select></label>
+</section>
+
+<section class="ed-sec" data-s="role" style="--hue:#fbbf24">
+${tglK('royal','Королевская','Ей ставят шах и мат')}
+${tglK('rookish','Ладейная','С ней рокируются королевские фигуры')}
+${tglK('immortal','Бессмертная','Нельзя атаковать и пройти сквозь неё')}
+<p class="hint">Неподвижная фигура: не отмечай клетки на вкладке «Ходы» — она будет стоять как стена (её можно съесть, если не бессмертная).</p>
+<div class="sub">Ценность</div>
+${numF('val','Стоимость в очках',99)}
+<div class="row"><button type="button" data-a="aival" class="prim sm">ИИ: оценить ценность</button><span id="aiValStatus" class="hint"></span></div>
+<p class="hint">Нейросеть предложит очки по ходам и способностям — можно править вручную.</p>
+</section>
+
+<section class="ed-sec" data-s="lives" style="--hue:#fb7185">
+${numF('lives','Дополнительные жизни',9,'0 — обычная, максимум 9')}
+<p class="hint">При атаке фигура с жизнями теряет 1 жизнь и остаётся, а атакующий не встаёт на клетку. Королевская с жизнями может уходить из-под мата и ходить через шах, теряя жизнь.</p>
+<div class="sub">Восстановление жизней</div>
+<label class="fld wide"><select data-k="regenMode"><option value="none">Никак</option><option value="caps">За съедение N фигур</option><option value="moves">За N своих ходов</option><option value="pts">За N очков съеденного материала</option><option value="combo">Комбо: все пороги сразу</option></select></label>
+<div id="regenbox" class="nums" data-mode="none">
+<label class="fld rg rg-caps"><span>N фигур</span><input type="number" data-k="regenCaps" min="0" max="99"></label>
+<label class="fld rg rg-moves"><span>N ходов</span><input type="number" data-k="regenMoves" min="0" max="99"></label>
+<label class="fld rg rg-pts"><span>N очков</span><input type="number" data-k="regenPts" min="0" max="99"></label>
+</div>
+</section>
+
+<section class="ed-sec" data-s="events" style="--hue:#fbbf24">
+<label class="fld wide"><span>Когда</span><select data-k="when"><option value="">Ничего не происходит</option><option value="far">Дошла до дальнего края</option><option value="edge">Дошла до любого края</option><option value="cap">Взяла фигуру</option></select></label>
+<label class="fld wide"><span>Что происходит</span><select data-k="do"><option value="to">Превращается в заданную фигуру</option><option value="pick">Превращается в фигуру на выбор игрока</option><option value="die">Исчезает</option><option value="boom">Взрывается: убирает соседей</option></select></label>
+<label class="fld wide" id="tolab"><span>Во что превращается</span><select data-k="to" id="to">${Object.entries(P).filter(([k])=>k!=E.id).map(([k,d])=>`<option value="${k}">${esc(d.name)}</option>`).join('')}</select></label>
+<div id="boombox"><div class="sub">Взрыв</div>${numF('boomR','Радиус',8,'Атомик-подобный взрыв')}
+<label class="fld wide"><span>Клетки взрыва (пусто = радиус), формат dx,dy;dx,dy…</span><input type="text" data-k="boomCells" placeholder="напр. 0,0;1,0;-1,0"></label></div>
+</section>
+
+<section class="ed-sec" data-s="skills" style="--hue:#34d399">
+${tglK('deployOn','Высадка фигур рядом','Фигура выставляет другие фигуры вокруг себя')}
+<div id="deploybox">
+<label class="fld wide"><span>Когда</span><select data-k="deployWhen">${WHEN_OPTS}</select></label>
+<div class="nums">${numF('deployR','Радиус',8)}${numF('deployMin','Мин',16)}${numF('deployMax','Макс',16)}</div>
+<label class="fld wide"><span>Типы (id через запятую, напр. p,n,r)</span><input type="text" data-k="deployTypes" placeholder="p"></label>
+<label class="fld wide"><span>Клетки высадки (пусто = случайно в радиусе) dx,dy;…</span><input type="text" data-k="deployCells"></label>
+<p class="hint">Количество выбирается случайно от мин до макс. Если типов меньше — повторяются. Мест должно хватить на макс.</p></div>
+<div class="sub">Ритм</div>
+${numF('moveDelay','Первый ход через N своих полуходов',99,'0 — сразу')}
+${numF('moveEvery','Ходить раз в N ходов',99,'0 — каждый ход')}
+<div class="sub">Туман войны</div>
+${tglK('fogOn','Распылять туман войны','Скрывает клетки вокруг')}
+<div id="fogbox">
+<label class="fld wide"><span>Когда</span><select data-k="fogWhen">${WHEN_OPTS}</select></label>
+${numF('fogR','Радиус тумана',8)}
+<label class="fld wide"><span>Клетки тумана (пусто = радиус)</span><input type="text" data-k="fogCells"></label></div>
+</section>
+
+<p id="msg" class="hint"></p>
+<div class="ed-foot"><button data-a="sv" class="prim">Сохранить</button><button data-a="cx">Отмена</button>${C[E.id]?`<button data-a="del" class="danger">${STD[E.id]?'Сбросить':'Удалить'}</button>`:''}</div>
+</div>`;
+}
+
+/* видимость зависимых блоков, превью и краткая сводка */
+function edVis(){
+ if(!E)return;
+ const hid=(id,h)=>{const e=document.getElementById(id);if(e)e.hidden=h};
+ hid('tolab',E.do!='to');hid('boombox',E.do!='boom');hid('deploybox',!E.deployOn);hid('fogbox',!E.fogOn);
+ const rb=document.getElementById('regenbox');if(rb)rb.dataset.mode=E.regenMode||'none';
+}
+function edPrev(){
+ const el=document.getElementById('edprev');if(!el||!E)return;
+ const one=(s,a,cls)=>`<i class="pc ${cls}${isChromatic(s)?' nat':''}"><img draggable="false" alt="" src="${url(s,null,aEnsure(a))}"></i>`;
+ el.innerHTML=`<span class="ed-sq l">${one(E.sw,E.aw,'w')}</span><span class="ed-sq d">${one(E.sb,E.ab,'b')}</span>`;
+}
+function edSum(){
+ const el=document.getElementById('edsum');if(!el||!E)return;
+ const n=Object.keys(E.g||{}).length,ch=[];
+ ch.push(n?`<span class="pill">↗ ${n} кл.</span>`:`<span class="pill">🧱 неподвижная</span>`);
+ if(E.royal)ch.push('<span class="pill wait">👑 королевская</span>');
+ if(E.immortal)ch.push('<span class="pill">♾ бессмертная</span>');
+ if(+E.lives>0)ch.push(`<span class="pill bad">❤ ×${+E.lives}</span>`);
+ if(E.jump)ch.push('<span class="pill">🐎 прыгает</span>');else if(E.jumpOwn)ch.push('<span class="pill">через своих</span>');
+ if(E.pw)ch.push('<span class="pill">как пешка</span>');
+ if(E.sitEat)ch.push('<span class="pill">бьёт с места</span>');
+ if(E.ability==='teleport')ch.push('<span class="pill ok">✨ телепорт</span>');
+ if(E.when)ch.push('<span class="pill ok">⚡ событие</span>');
+ if(E.deployOn)ch.push('<span class="pill ok">🪖 высадка</span>');
+ if(E.fogOn)ch.push('<span class="pill ok">🌫 туман</span>');
+ ch.push(`<span class="pill">★ ${+E.val||0}</span>`);
+ el.innerHTML=ch.join('');
+}
+let _edP=0;
+function edPrevSoon(){if(_edP)return;_edP=requestAnimationFrame(()=>{_edP=0;edPrev();edSum()})}
+const _fill0=fill;fill=function(){_fill0();edVis();edPrev();edSum()};
+const _px0=px;px=function(){_px0();edPrevSoon()};
+
+/* ===== v2.33: связка интерфейса ===== */
+const _render0=render;
+render=function(){_render0();try{uiAfterRender()}catch(e){console.warn('uiAfterRender',e)}};
+function uiAfterRender(){
+ document.body.dataset.tab=tab;
+ const st=document.getElementById('st');if(st)st.dataset.turn=turn||'w';
+ const ch=document.getElementById('accchip');if(ch)ch.innerHTML=accChipHtml();
+ if(typeof accTrack==='function')accTrack();
+}
+document.addEventListener('click',e=>{
+ const T=e.target;if(!T||!T.closest)return;
+ const tb=T.closest('[data-tid]');
+ if(tb){const id=tb.dataset.tid,r=TOASTS.get(id);e.stopImmediatePropagation();e.preventDefault();if(r){const a=r.acts[+tb.dataset.ti];toastX(id);try{a&&a.fn&&a.fn()}catch(x){console.warn(x)}}return}
+ const bg=document.getElementById('sheetbg');
+ if(bg&&T===bg){sheetClose();return}
+ const el=T.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,v=el.dataset.v;
+ if(a==='sheetx'){e.stopImmediatePropagation();sheetClose();return}
+ if(a==='edsec'&&E){
+  e.stopImmediatePropagation();E.sec=v;
+  const ed=document.querySelector('#ui .ed');if(ed)ed.dataset.sec=v;
+  document.querySelectorAll('#ui [data-a=edsec]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='moves')gr();
+  const h=document.querySelector('#ui .ed-head');if(h)h.scrollIntoView({block:'start',behavior:'smooth'});
+  return;
+ }
+ if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)sheetClose()});
+['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
+document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
+
+
 theme();render();
 
 /* pinch zoom for move grid */
