@@ -3210,19 +3210,19 @@ function netApply(msg,fromPeerId){
  if(!msg||typeof msg!=='object')return;
  if(msg.type==='hello'){
   const row=NET.conns.find(c=>c.peerId===fromPeerId);
-  if(row){row.name=msg.name||'Игрок';row.color=msg.color||null;row.av=msg.av||null}
-  if(msg.av&&fromPeerId){NET.avatars=NET.avatars||{};NET.avatars[fromPeerId]=msg.av}
+  if(row){row.name=msg.name||'Игрок';row.color=msg.color||null;row.av=msg.av||null;row.acc=(msg.acc&&msg.acc.id)?{id:String(msg.acc.id).slice(0,16),name:String(msg.acc.name||'').slice(0,20)}:null}
+  if(msg.av&&fromPeerId){NET.avatars=NET.avatars||{};NET.avatars[fromPeerId]=msg.av}if(msg.acc&&msg.acc.id&&fromPeerId){NET.accs=NET.accs||{};NET.accs[fromPeerId]={id:String(msg.acc.id).slice(0,16),name:String(msg.acc.name||'').slice(0,20)}}
   if(msg.color&&playersList().includes(msg.color)){
    if(!NET.seats[msg.color]||NET.seats[msg.color].peerId===fromPeerId)
     NET.seats[msg.color]={peerId:fromPeerId,name:msg.name||'Игрок',av:msg.av||null};
   }
   /* ответить своим профилем */
   try{
-   const back={type:'profile',name:NET.myName,av:myAvData(),peerId:netMyId()};
+   const back={type:'profile',name:NET.myName,av:myAvData(),peerId:netMyId(),acc:accSelf()};
    const c=NET.conns.find(x=>x.peerId===fromPeerId);
    if(c&&c.conn)c.conn.send(back);
   }catch(e){}
-  if(netIsHost()){netBroadcast({type:'lobby',seats:NET.seats,lobby:NET.lobby,room:NET.room});if(!NET.lobby)netSendState()}
+  if(netIsHost()){netBroadcast({type:'lobby',seats:NET.seats,lobby:NET.lobby,room:NET.room});if(!NET.lobby)netSendState()} try{accAutoStart(fromPeerId)}catch(e){console.warn('accAutoStart',e)}
   render();return;
  }
  if(msg.type==='lobby'){
@@ -3286,7 +3286,7 @@ function netApply(msg,fromPeerId){
   return;
  }
  if(msg.type==='profile'){
-  if(msg.av&&fromPeerId){NET.avatars=NET.avatars||{};NET.avatars[fromPeerId]=msg.av}
+  if(msg.av&&fromPeerId){NET.avatars=NET.avatars||{};NET.avatars[fromPeerId]=msg.av}if(msg.acc&&msg.acc.id&&fromPeerId){NET.accs=NET.accs||{};NET.accs[fromPeerId]={id:String(msg.acc.id).slice(0,16),name:String(msg.acc.name||'').slice(0,20)}}
   const row=NET.conns.find(c=>c.peerId===fromPeerId);
   if(row&&msg.name)row.name=msg.name;
   if(netIsHost()&&fromPeerId)netBroadcast({type:'profile',name:msg.name,av:msg.av,peerId:fromPeerId},fromPeerId);
@@ -3315,7 +3315,7 @@ function netBind(conn,asHost){
   setTimeout(()=>netSendState(),300);
  }else{
   NET.status='На связи с хостом';
-  conn.send({type:'hello',name:NET.myName,color:NET.myColor,av:myAvData()});
+  conn.send({type:'hello',name:NET.myName,color:NET.myColor,av:myAvData(),acc:accSelf()});
  }
  render();
 }
@@ -4216,8 +4216,8 @@ return}
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{
  const t=e.target;
  if(t&&t.id==='netname'){NET.myName=(t.value||'').trim().slice(0,20)||'Игрок';return}
- if(t&&(t.id==='avme'||t.id==='avai')&&t.files&&t.files[0]){
-  const side=t.id==='avme'?'me':'ai';
+ if(t&&(t.id==='avme'||t.id==='avme2'||t.id==='avai')&&t.files&&t.files[0]){
+  const side=(t.id==='avme'||t.id==='avme2')?'me':'ai';
   const f=t.files[0];
   const rd=new FileReader();
   rd.onerror=()=>alert('Не удалось прочитать файл');
@@ -4313,7 +4313,7 @@ document.addEventListener('pointermove',e=>{if(paint)lp=seg(lp,e.clientX,e.clien
 /* загрузка сохранений: фигуры, доски, настройки — но партия всегда стартует с базовой 8×8 */
 try{
  const s=JSON.parse(localStorage.getItem('cp3')||'{}');
- const keep=['l','d','snd','flip','duo','ctl','paused','ui','sv','fl','pf','ai','boards','positions','avMe','avAI','avMeEmoji','avAIEmoji','rtx'];
+ const keep=['l','d','snd','flip','duo','ctl','paused','ui','sv','fl','pf','ai','boards','positions','avMe','avAI','avMeEmoji','avAIEmoji','rtx','accOff'];
  if(s.S)keep.forEach(k=>{if(s.S[k]!=null)S[k]=s.S[k]});
  C=s.C||{};
 }catch(e){}
@@ -4380,11 +4380,526 @@ try{
 }catch(e){}
 if(location.hash.startsWith('#g='))unpackAny(location.hash.slice(3)).then(()=>render()).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='chatin'){e.preventDefault();sendChat()}if(e.key=='Enter'&&e.target.id=='netchatin'){e.preventDefault();syncNetName();netChatSend(e.target.value);e.target.value=''}});
-/* ===== этап 1: заглушки аккаунта и обёртка старого блока «по сети» в карточку ===== */
-function accProfileCard(){return ''}
-function accChipHtml(){return ''}
-const _netUI0=netUI;
-netUI=function(){return `<section class="card" style="--hue:#38bdf8">${cardH('🌐','Онлайн')}${_netUI0().replace(/^\s*<h3>Игра по сети<\/h3>/,'')}</section>`};
+/* ===== v2.33: аккаунт, друзья, приглашения, привязка устройств ===== */
+const ACC_KEY='mc_acc_v1',ACC_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let ACC=null;
+const ACCNET={peer:null,state:'off',srv:0,tries:0,busyN:0,online:{},seen:0,probing:0,probes:new Map(),pair:null,retry:null,inv:null,inc:{}};
+const ACCUI={view:'main',code:'',left:0,msg:'',err:'',pending:null,withData:0,tick:null,share:null,invFid:'',afterCreate:null};
+
+/* --- утилиты --- */
+const accRand=n=>{const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.random()*256}return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const accNewId=()=>{const a=new Uint8Array(10);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<10;i++)a[i]=Math.random()*256}return[...a].map(x=>ACC_ALPHA[x%ACC_ALPHA.length]).join('')};
+const accFmt=id=>String(id||'').replace(/^(.{5})(.{5})$/,'$1-$2');
+function accParse(s){s=String(s||'').toUpperCase();const m=s.match(/FRIEND=([A-Z0-9-]+)/);if(m)s=m[1];s=s.replace(/[^A-Z0-9]/g,'');return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{10}$/.test(s)?s:''}
+const accSelf=()=>ACC?{id:ACC.id,name:ACC.name}:null;
+const accSelfFull=()=>{const o=accSelf();if(o&&S.avMe&&S.avMe.length<=24000)o.av=S.avMe;return o};
+function accBase(){return /^https?:/.test(location.protocol)?location.origin+location.pathname:(S.site||'https://devscet.github.io/MetaChess/')}
+function accDev(){const u=navigator.userAgent||'';const os=/Android/i.test(u)?'Android':/iPhone|iPad/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'macOS':/Linux/i.test(u)?'Linux':'устройство';const br=/Telegram/i.test(u)?'Telegram':/Firefox/i.test(u)?'Firefox':/Edg/i.test(u)?'Edge':/Chrome/i.test(u)?'Chrome':/Safari/i.test(u)?'Safari':'браузер';return os+' · '+br}
+function accThumb(src,px){px=px||48;return new Promise(res=>{try{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,px,px);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=src}catch(e){res(null)}})}
+function accCopy(txt,okMsg){let ok=false;try{navigator.clipboard.writeText(txt);ok=true}catch(e){}toast({icon:ok?'📋':'ℹ',title:ok?(okMsg||'Скопировано'):'Скопируй вручную',text:ok?'':txt,ttl:ok?2200:7000})}
+
+/* --- хранение: отдельный ключ, переживает обновление файла --- */
+function accLoad(){try{const r=localStorage.getItem(ACC_KEY)||localStorage.getItem(ACC_KEY+'_bak');if(!r)return;const a=JSON.parse(r);if(a&&/^[A-Z0-9]{10}$/.test(a.id||'')&&a.secret){a.friends=a.friends||{};a.reqs=a.reqs||{};a.blocked=a.blocked||{};a.stats=a.stats||{g:0,w:0,l:0,d:0};a.hist=a.hist||[];ACC=a}}catch(e){}}
+function accSave(){if(!ACC)return;try{const s=JSON.stringify(ACC);localStorage.setItem(ACC_KEY,s);localStorage.setItem(ACC_KEY+'_bak',s)}catch(e){}}
+function accApplyName(){if(!ACC)return;NET.myName=ACC.name;try{sessionStorage.setItem('netName',ACC.name)}catch(e){}}
+function accCreate(name){name=String(name||'').trim().slice(0,20)||'Игрок';ACC={v:1,id:accNewId(),name,secret:accRand(16),created:Date.now(),friends:{},reqs:{},blocked:{},stats:{g:0,w:0,l:0,d:0},hist:[],lastKey:accKey()};accSave();accApplyName();accStart();accPaint();render()}
+function accRename(v){v=String(v||'').trim().slice(0,20);if(!ACC||!v||v===ACC.name)return;ACC.name=v;accSave();accApplyName();try{if(NET.peer){const m={type:'profile',name:v,av:myAvData(),peerId:netMyId(),acc:accSelf()};if(netIsHost())netBroadcast(m);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(m)}}catch(e){}accPaint()}
+function accLogout(){accStop();ACC=null;try{localStorage.removeItem(ACC_KEY);localStorage.removeItem(ACC_KEY+'_bak')}catch(e){}sheetClose();accPaint();render()}
+
+/* --- постоянная точка в сети для друзей (отдельный Peer, id = mcx-КОД) --- */
+function accStart(){
+ if(!ACC||S.accOff||typeof Peer==='undefined')return;
+ if(ACCNET.peer&&!ACCNET.peer.destroyed)return;
+ clearTimeout(ACCNET.retry);
+ let p;try{p=new Peer('mcx-'+ACC.id,peerConfig(PEER_SERVERS[ACCNET.srv]||PEER_SERVERS[0]))}catch(e){ACCNET.state='off';return}
+ ACCNET.peer=p;ACCNET.state='wait';accPaint();
+ p.on('open',()=>{if(ACCNET.peer!==p)return;ACCNET.state='on';ACCNET.tries=0;ACCNET.busyN=0;accPaint();setTimeout(()=>accRefresh(true),700)});
+ p.on('connection',accIncoming);
+ p.on('disconnected',()=>{if(p.destroyed||ACCNET.peer!==p)return;ACCNET.state='wait';accPaint();setTimeout(()=>{try{if(!p.destroyed&&ACCNET.peer===p)p.reconnect()}catch(e){}},1500)});
+ p.on('close',()=>{if(ACCNET.peer===p){ACCNET.peer=null;ACCNET.state='off';accPaint()}});
+ p.on('error',e=>{
+  const t=(e&&e.type)||'';
+  if(t==='peer-unavailable'){const m=String((e&&e.message)||e).match(/mcx-([A-Z0-9]{10})/);if(m){const f=ACCNET.probes.get('mcx-'+m[1]);if(f)f()}return}
+  if(ACCNET.peer!==p)return;
+  if(t==='unavailable-id'){ACCNET.state='busy';try{p.destroy()}catch(x){}ACCNET.peer=null;accPaint();ACCNET.busyN++;accRetry([6000,15000,40000][Math.min(ACCNET.busyN-1,2)]);return}
+  if(['server-error','socket-error','socket-closed','network','browser-incompatible'].includes(t)){
+   try{p.destroy()}catch(x){}ACCNET.peer=null;
+   if(ACCNET.srv+1<PEER_SERVERS.length&&ACCNET.tries<3){ACCNET.srv++;ACCNET.tries++;setTimeout(accStart,500)}
+   else{ACCNET.srv=0;ACCNET.tries=0;ACCNET.state='off';accPaint();accRetry(60000)}
+  }
+ });
+}
+function accRetry(ms){clearTimeout(ACCNET.retry);ACCNET.retry=setTimeout(accStart,ms)}
+function accStop(){clearTimeout(ACCNET.retry);try{ACCNET.peer&&ACCNET.peer.destroy()}catch(e){}ACCNET.peer=null;ACCNET.state='off';accPaint()}
+function accState(){
+ if(!ACC)return{cls:'',dot:'',t:'нет профиля'};
+ if(S.accOff)return{cls:'',dot:'',t:'скрыт'};
+ switch(ACCNET.state){case'on':return{cls:'ok',dot:'on',t:'в сети'};case'wait':return{cls:'wait',dot:'wait',t:'подключение…'};case'busy':return{cls:'bad',dot:'busy',t:'открыт на другом устройстве'};default:return{cls:'bad',dot:'',t:'нет связи'}}
+}
+
+/* --- исходящие соединения друг к другу --- */
+function accDial(fid,msg,onMsg,timeoutMs){
+ return new Promise(res=>{
+  const p=ACCNET.peer;if(!p||ACCNET.state!=='on')return res(null);
+  const pid='mcx-'+fid;let done=0,c,to;
+  const fin=v=>{if(done)return;done=1;clearTimeout(to);ACCNET.probes.delete(pid);res(v)};
+  try{c=p.connect(pid,{reliable:true})}catch(e){return res(null)}
+  to=setTimeout(()=>{try{c.close()}catch(e){}fin(null)},timeoutMs||7000);
+  ACCNET.probes.set(pid,()=>fin(null));
+  c.on('open',()=>{try{c.send(msg)}catch(e){}fin(c)});
+  c.on('data',d=>{try{onMsg&&onMsg(d,c)}catch(e){console.warn(e)}});
+  c.on('error',()=>fin(null));
+ });
+}
+function accSendOnce(fid,msg){return accDial(fid,msg,null,7000).then(c=>{if(c)setTimeout(()=>{try{c.close()}catch(e){}},1500);return!!c})}
+function accProbe(fid){return accDial(fid,{t:'ping',from:accSelf()},null,5000).then(c=>{if(c){setTimeout(()=>{try{c.close()}catch(e){}},400);return true}return false})}
+async function accRefresh(force){
+ if(!ACC||ACCNET.state!=='on'||ACCNET.probing)return;
+ if(!force&&Date.now()-ACCNET.seen<20000)return;
+ ACCNET.seen=Date.now();ACCNET.probing=1;
+ for(const id of Object.keys(ACC.friends).slice(0,30)){
+  if(ACCNET.state!=='on')break;
+  const ok=await accProbe(id);
+  ACCNET.online[id]=ok?Date.now():0;
+  if(ok&&ACC.friends[id]&&ACC.friends[id].st==='pending')accSendOnce(id,{t:'freq',from:accSelfFull(),k:ACC.friends[id].k});
+  accPaintBox();
+ }
+ ACCNET.probing=0;accPaintBox();
+}
+
+/* --- входящие сообщения --- */
+function accIncoming(c){
+ const fid=String(c.peer||'').replace(/^mcx-/,'');
+ c.on('data',d=>{try{accMsg(d,c,fid)}catch(e){console.warn('acc msg',e)}});
+ c.on('error',()=>{});
+}
+function accMsg(m,c,fid){
+ if(!ACC||!m||typeof m!=='object'||!/^[A-Z0-9]{10}$/.test(fid)||fid===ACC.id)return;
+ if(ACC.blocked&&ACC.blocked[fid])return;
+ const fr=ACC.friends[fid];
+ const from=(m.from&&m.from.id===fid)?m.from:{id:fid,name:(fr&&fr.name)||'Игрок'};
+ const nm=String(from.name||'Игрок').slice(0,20);
+ if(m.t==='ping'){try{c.send({t:'pong',from:accSelf()})}catch(e){}if(fr){ACCNET.online[fid]=Date.now();accPaintBox()}return}
+ if(m.t==='freq'){accOnFriendReq(fid,nm,m,c);return}
+ if(m.t==='facc'){
+  if(fr&&fr.st==='pending'&&fr.k&&m.k===fr.k){fr.st='ok';fr.name=nm;accSave();if(from.av)accThumb(from.av).then(t=>{if(t){fr.av=t;accSave();accPaintBox()}});toast({icon:'🤝',title:nm+' принял заявку',ttl:4500});accPaintBox()}
+  return;
+ }
+ if(m.t==='inv'){accOnInvite(fid,nm,m,c);return}
+ if(m.t==='inv-x'){toastX('invr'+fid);toast({icon:'✖',title:nm+' отменил приглашение',ttl:3500});return}
+}
+
+/* --- друзья --- */
+function accOnFriendReq(fid,nm,m,c){
+ const fr=ACC.friends[fid];
+ if(fr&&fr.st==='ok'){if(fr.k&&m.k===fr.k){try{c.send({t:'facc',from:accSelf(),k:fr.k})}catch(e){}}return}
+ if(fr&&fr.st==='pending'){fr.st='ok';fr.name=nm;fr.k=fr.k||String(m.k||'').slice(0,32);accSave();try{c.send({t:'facc',from:accSelf(),k:fr.k})}catch(e){}toast({icon:'🤝',title:'Вы с '+nm+' теперь друзья',ttl:4500});accPaintBox();return}
+ ACC.reqs[fid]={id:fid,name:nm,k:String(m.k||'').slice(0,32),ts:Date.now(),av:null};
+ if(m.from&&m.from.av)accThumb(m.from.av).then(t=>{if(t&&ACC.reqs[fid]){ACC.reqs[fid].av=t;accSave();accPaintBox()}});
+ accSave();accPaintBox();
+ toast({id:'req'+fid,icon:'👋',title:nm+' хочет в друзья',text:'Код '+accFmt(fid),ttl:0,actions:[{t:'Принять',cls:'prim',fn:()=>accAcceptReq(fid)},{t:'Позже'}]});
+}
+function accAcceptReq(fid){
+ const r=ACC.reqs[fid];if(!r)return;
+ ACC.friends[fid]={id:fid,name:r.name,av:r.av||null,k:r.k||accRand(8),st:'ok',ts:Date.now()};delete ACC.reqs[fid];accSave();accPaintBox();
+ accSendOnce(fid,{t:'facc',from:accSelfFull(),k:ACC.friends[fid].k});
+}
+function accAddFriend(raw,nmHint){
+ if(!ACC)return;
+ const id=accParse(raw);
+ if(!id)return toast({icon:'⚠',title:'Неверный код друга',text:'Код — 10 символов, например K7M2Q-9XPTA',ttl:4500});
+ if(id===ACC.id)return toast({icon:'🙂',title:'Это твой собственный код',ttl:3500});
+ if(ACC.friends[id]&&ACC.friends[id].st==='ok')return toast({icon:'✔',title:'Уже в друзьях',ttl:3000});
+ if(Object.keys(ACC.friends).length>=100)return toast({icon:'⚠',title:'Максимум 100 друзей'});
+ if(ACC.reqs[id]){accAcceptReq(id);return}
+ const f=ACC.friends[id]=ACC.friends[id]||{id,name:String(nmHint||('Друг '+id.slice(0,4))).slice(0,20),av:null,k:accRand(8),st:'pending',ts:Date.now()};
+ accSave();accPaintBox();
+ accSendOnce(id,{t:'freq',from:accSelfFull(),k:f.k}).then(ok=>toast({icon:ok?'📨':'⏳',title:ok?'Заявка отправлена':'Друга сейчас нет в сети',text:ok?'Ждём, пока он примет':'Заявка уйдёт сама, когда вы оба будете онлайн',ttl:5000}));
+}
+
+/* --- приглашения в партию --- */
+function accInviteAsk(fid){const f=ACC&&ACC.friends[fid];if(!f)return;ACCUI.invFid=fid;ACCUI.view='invite';sheet(accSheetHtml)}
+async function accInviteSend(fid,color){
+ const f=ACC&&ACC.friends[fid];if(!f)return;
+ sheetClose();
+ if(ACCNET.state!=='on'){toast({icon:'📡',title:'Нет связи с сетью друзей',text:'Приглашения работают, когда ты в сети (значок в шапке).',ttl:5000});return}
+ if(NET.role==='guest'&&NET.peer&&!confirm('Ты сейчас в чужой комнате. Выйти и позвать '+f.name+'?'))return;
+ if(REC.length>1&&!over&&!confirm('Текущая партия на этом устройстве начнётся заново. Продолжить?'))return;
+ tab='play';
+ const tid='inv'+fid;
+ toast({id:tid,icon:'⏳',title:'Зову '+f.name+'…',text:'Готовлю комнату',ttl:0,actions:[{t:'Отмена',fn:()=>accInviteCancel(fid)}]});
+ if(NET.role==='guest')netDisconnect(true);
+ if(!(NET.role==='host'&&NET.peer&&NET.room&&NET.peer.open))netHost({silent:1});
+ render();
+ for(let i=0;i<80&&!(NET.room&&NET.peer&&NET.peer.open);i++)await new Promise(r=>setTimeout(r,150));
+ if(!(NET.room&&NET.peer&&NET.peer.open)){toast({id:tid,icon:'⚠',title:'Не удалось создать комнату',text:'Проверь соединение',ttl:5000});return}
+ NET.auto={color,fid};
+ const msg={t:'inv',from:accSelfFull(),k:f.k,room:NET.room,color,size:BW()+'×'+BH(),players:playersList().length};
+ const c=await accDial(fid,msg,d=>{
+  if(!d)return;
+  if(d.t==='inv-ok')toast({id:tid,icon:'✅',title:f.name+' принял',text:'Подключаем…',ttl:6000});
+  else if(d.t==='inv-no'){NET.auto=null;ACCNET.inv=null;toast({id:tid,icon:'🙅',title:f.name+' отклонил приглашение',ttl:5000})}
+ },9000);
+ if(!c){NET.auto=null;toast({id:tid,icon:'📴',title:f.name+' сейчас не в сети',text:'Можно отправить ссылку на комнату, например в Telegram',ttl:0,actions:[{t:'Ссылка',cls:'prim',fn:()=>accRoomLink()},{t:'Ок'}]});return}
+ ACCNET.inv={fid,c,ts:Date.now()};
+ toast({id:tid,icon:'⏳',title:'Ждём ответа от '+f.name+'…',ttl:0,actions:[{t:'Отмена',fn:()=>accInviteCancel(fid)}]});
+ setTimeout(()=>{if(ACCNET.inv&&ACCNET.inv.fid===fid&&NET.auto){NET.auto=null;ACCNET.inv=null;toast({id:tid,icon:'⌛',title:f.name+' не ответил',ttl:4500})}},95000);
+}
+function accInviteCancel(fid){try{if(ACCNET.inv&&ACCNET.inv.fid===fid)ACCNET.inv.c.send({t:'inv-x'})}catch(e){}ACCNET.inv=null;NET.auto=null;toastX('inv'+fid)}
+function accOnInvite(fid,nm,m,c){
+ const f=ACC.friends[fid],trusted=!!(f&&f.st==='ok'&&f.k&&m.k===f.k);
+ const room=String(m.room||'');
+ if(!/^[A-Za-z0-9._-]{2,64}$/.test(room))return;
+ const id='invr'+fid,col=m.color==='w'?'чёрными':m.color==='b'?'белыми':'';
+ ACCNET.inc[fid]={c,m};
+ toast({id,icon:'♟',title:nm+' зовёт сыграть',text:(trusted?'':'⚠ не из твоих друзей · ')+(m.size||'')+((m.players&&m.players!==2)?' · '+m.players+' игрока':'')+(col?' · ты '+col:''),ttl:0,
+  actions:[{t:'Принять',cls:'prim',fn:()=>accInviteAccept(fid,nm,room,c)},{t:'Отклонить',fn:()=>{try{c.send({t:'inv-no'})}catch(e){}}}]});
+ setTimeout(()=>toastX(id),95000);
+ try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+}
+function accInviteAccept(fid,nm,room,c){
+ if(NET.peer&&NET.role&&!confirm('Выйти из текущей комнаты и сыграть с '+nm+'?'))return;
+ try{c.send({t:'inv-ok'})}catch(e){}
+ if(NET.peer)netDisconnect(true);
+ tab='play';accApplyName();netJoin(room);render();
+}
+/* хост: приглашённый друг подключился — раздаём цвета и стартуем без лишних кнопок */
+function accAutoStart(pid){
+ const a=NET.auto;if(!a||!ACC||!netIsHost()||!NET.lobby)return;
+ const row=NET.conns.find(c=>c.peerId===pid);
+ if(!row||!row.acc||row.acc.id!==a.fid)return;
+ const pl=playersList();if(pl.length!==2){NET.auto=null;return}
+ const hostCol=a.color==='w'?pl[0]:a.color==='b'?pl[1]:(Math.random()<.5?pl[0]:pl[1]);
+ const guestCol=pl.find(c=>c!==hostCol);
+ try{if(REC.length>1||over)newG()}catch(e){}
+ NET.seats={};
+ NET.seats[hostCol]={peerId:netMyId(),name:NET.myName,av:myAvData()};
+ NET.seats[guestCol]={peerId:pid,name:row.name||'Игрок',av:row.av||null};
+ NET.myColor=hostCol;NET.auto=null;ACCNET.inv=null;toastX('inv'+row.acc.id);
+ netStartGame();
+}
+function accRoomLink(){
+ if(!NET.room){toast({icon:'ℹ',title:'Сначала создай комнату',ttl:3500});return}
+ accShare('Позови друга в партию','Открой ссылку — и попадёшь в мою комнату.',accBase()+'#join='+NET.room+(ACC?'&from='+ACC.id+'&n='+encodeURIComponent(ACC.name):''));
+}
+function accShareFriend(){
+ if(!ACC)return;
+ accShare('Ссылка для друга','Открой ссылку, создай профиль — и мы в друзьях. Мой код: '+accFmt(ACC.id),accBase()+'#friend='+ACC.id+'&n='+encodeURIComponent(ACC.name));
+}
+function accShare(title,text,link){ACCUI.view='share';ACCUI.share={title,text,link};sheet(accSheetHtml)}
+
+/* --- статистика партий --- */
+function accKey(){return over?(REC.length+'|'+over):''}
+function accWinner(txt){
+ txt=String(txt||'');
+ if(/ничь|\bПат\b/i.test(txt))return'draw';
+ const pl=playersList(),by=n=>pl.find(c=>colName(c).toLowerCase()===String(n||'').toLowerCase());
+ let m=txt.match(/Победили\s+([^\s.!,]+)/i);if(m)return by(m[1])||null;
+ m=txt.match(/!\s*([^\s.!,]+)\s+поставили/i);if(m)return by(m[1])||null;
+ m=txt.match(/Мат!?\s+([^\s.!,]+)\s+проиграли/i);if(m){const l=by(m[1]);if(l&&pl.length===2)return pl.find(c=>c!==l)||null}
+ return null;
+}
+function accTrack(){
+ if(!ACC||!over||cur!==REC.length-1)return;
+ const key=accKey();if(ACC.lastKey===key)return;
+ let mine=[],opp=null;
+ if(NET.peer&&NET.role&&!NET.lobby){
+  const me=netMyId();mine=playersList().filter(c=>NET.seats[c]&&NET.seats[c].peerId===me);
+  const oc=playersList().find(c=>NET.seats[c]&&NET.seats[c].peerId!==me);
+  if(oc){const s=NET.seats[oc],a=(NET.accs&&NET.accs[s.peerId])||null;opp={id:a?a.id:'',name:(a&&a.name)||s.name||'Игрок'}}
+ }else{
+  const hum=playersList().filter(c=>(S.ctl[c]||'h')==='h');
+  if(hum.length!==1)return;
+  mine=hum;const oc=playersList().find(c=>c!==hum[0]);
+  opp={id:'',name:({p:'Простой бот',s:'Сложный бот',a:'Нейросеть'})[S.ctl[oc]]||'Бот'};
+ }
+ if(!mine.length)return;
+ const w=accWinner(over);let res=null;
+ if(w==='draw')res='d';else if(w)res=mine.includes(w)?'w':'l';
+ if(!res)return;
+ ACC.lastKey=key;ACC.stats.g++;ACC.stats[res]++;
+ ACC.hist.unshift({ts:Date.now(),res,col:mine[0],opp:opp||{},mv:Math.max(0,REC.length-1)});if(ACC.hist.length>40)ACC.hist.length=40;
+ accSave();accPaintBox();
+}
+
+/* --- привязка другого устройства: код из 6 цифр, подтверждение на старом --- */
+function accPackage(withData){return{v:1,acc:ACC,av:S.avMe||null,data:withData?(localStorage.getItem('cp3')||null):null,ts:Date.now()}}
+function accPairStart(){
+ accPairStop();
+ const code=String(100000+Math.floor(Math.random()*900000));
+ ACCUI.view='pairhost';ACCUI.code=code;ACCUI.left=180;ACCUI.msg='Создаём код…';ACCUI.err='';ACCUI.pending=null;
+ let p;try{p=new Peer('mcpair-'+code,peerConfig(PEER_SERVERS[ACCNET.srv]||PEER_SERVERS[0]))}catch(e){ACCUI.err='Не удалось запустить сервис связи';sheet(accSheetHtml);return}
+ ACCNET.pair=p;
+ p.on('open',()=>{ACCUI.msg='Введи этот код на новом устройстве';sheetPaint()});
+ p.on('error',e=>{if(e&&e.type==='unavailable-id'){accPairStart();return}ACCUI.err='Нет связи с сервисом: '+((e&&e.type)||e);sheetPaint()});
+ p.on('connection',c=>{c.on('data',d=>{if(d&&d.t==='pair-req'&&!ACCUI.pending){ACCUI.pending={c,dev:String(d.dev||'устройство').slice(0,40)};ACCUI.msg='';sheetPaint()}})});
+ clearInterval(ACCUI.tick);
+ ACCUI.tick=setInterval(()=>{ACCUI.left--;if(ACCUI.left<=0){accPairStop();ACCUI.view='main';ACCUI.msg='Код привязки истёк'}if(SHEET)sheetPaint()},1000);
+ sheet(accSheetHtml);
+}
+function accPairStop(){clearInterval(ACCUI.tick);try{ACCNET.pair&&ACCNET.pair.destroy()}catch(e){}ACCNET.pair=null;ACCUI.pending=null}
+function accPairAllow(){
+ const pd=ACCUI.pending;if(!pd)return;
+ try{pd.c.send({t:'pair-pkg',pkg:accPackage(!!ACCUI.withData)});ACCUI.msg='Готово! Устройство «'+pd.dev+'» привязано.'}catch(e){ACCUI.err='Не удалось отправить данные'}
+ ACCUI.pending=null;setTimeout(accPairStop,2500);sheetPaint();
+}
+function accPairDeny(){const pd=ACCUI.pending;if(pd){try{pd.c.send({t:'pair-no'})}catch(e){}}ACCUI.pending=null;ACCUI.msg='Отклонено';sheetPaint()}
+function accPairJoin(code){
+ code=String(code||'').replace(/\D/g,'');
+ if(code.length!==6){ACCUI.err='Код — 6 цифр';sheetPaint();return}
+ ACCUI.err='';ACCUI.msg='Подключаемся…';sheetPaint();
+ let p;try{p=new Peer(undefined,peerConfig(PEER_SERVERS[ACCNET.srv]||PEER_SERVERS[0]))}catch(e){ACCUI.err='Не удалось запустить сервис связи';ACCUI.msg='';sheetPaint();return}
+ let to=setTimeout(()=>{ACCUI.err='Нет ответа. Проверь код и что на старом устройстве открыт экран привязки.';ACCUI.msg='';try{p.destroy()}catch(e){}sheetPaint()},15000);
+ p.on('open',()=>{
+  const c=p.connect('mcpair-'+code,{reliable:true});
+  c.on('open',()=>{clearTimeout(to);to=setTimeout(()=>{ACCUI.err='Старое устройство не подтвердило привязку';ACCUI.msg='';try{p.destroy()}catch(e){}sheetPaint()},90000);c.send({t:'pair-req',dev:accDev()});ACCUI.msg='Подтверди привязку на старом устройстве…';sheetPaint()});
+  c.on('data',d=>{clearTimeout(to);if(d&&d.t==='pair-pkg')accImport(d.pkg);else if(d&&d.t==='pair-no'){ACCUI.err='Привязку отклонили';ACCUI.msg='';sheetPaint()}});
+  c.on('error',()=>{});
+ });
+ p.on('error',e=>{clearTimeout(to);ACCUI.err=(e&&e.type==='peer-unavailable')?'Код не найден или истёк':'Ошибка связи: '+((e&&e.type)||e);ACCUI.msg='';sheetPaint()});
+}
+function accImport(pkg){
+ try{
+  if(!pkg||!pkg.acc||!/^[A-Z0-9]{10}$/.test(pkg.acc.id||'')||!pkg.acc.secret)throw new Error('bad');
+  const a=pkg.acc;a.friends=a.friends||{};a.reqs=a.reqs||{};a.blocked=a.blocked||{};a.stats=a.stats||{g:0,w:0,l:0,d:0};a.hist=a.hist||[];
+  if(ACC&&ACC.id!==a.id&&!confirm('Заменить текущий аккаунт «'+ACC.name+'» на «'+(a.name||'?')+'»?'))return;
+  let data=pkg.data;
+  if(data&&!confirm('Вместе с аккаунтом пришли фигуры, доски и настройки. Заменить ими данные на этом устройстве?'))data=null;
+  accStop();ACC=a;accSave();
+  if(data){localStorage.setItem('cp3',data)}
+  else{if(pkg.av){S.avMe=pkg.av;S.avMeEmoji=null}try{save()}catch(e){}}
+  ACCUI.err='';ACCUI.msg='Готово! Перезагружаем…';sheetPaint();
+  setTimeout(()=>location.reload(),700);
+ }catch(e){ACCUI.err='Не удалось прочитать данные аккаунта';ACCUI.msg='';sheetPaint()}
+}
+const accEncode=pkg=>'acc1:'+btoa(unescape(encodeURIComponent(JSON.stringify(pkg))));
+function accDecode(s){const m=String(s||'').match(/acc1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return null}}
+function accImportCode(s){const pkg=accDecode(s);if(!pkg){ACCUI.err='Это не похоже на резервный код (должен начинаться с acc1:)';sheetPaint();return}accImport(pkg)}
+
+/* --- ссылки #join= / #friend= / #pair= --- */
+function accHash(){
+ const h=location.hash||'';if(!/^#(join|friend|pair)=/.test(h))return;
+ const q=new URLSearchParams(h.slice(1));
+ const clear=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+ if(q.has('join')){
+  const room=String(q.get('join')||'').trim(),nm=String(q.get('n')||'Друг').slice(0,20);
+  if(typeof isValidRoomId==='function'&&isValidRoomId(room))toast({icon:'♟',title:nm+' зовёт в партию',text:'Комната '+room,ttl:0,actions:[{t:'Войти',cls:'prim',fn:()=>{tab='play';accApplyName();netJoin(room);render()}},{t:'Не сейчас'}]});
+  clear();return;
+ }
+ if(q.has('friend')){
+  const id=accParse(q.get('friend')),nm=String(q.get('n')||'Друг').slice(0,20);
+  if(id){
+   if(!ACC){ACCUI.view='new';ACCUI.afterCreate=()=>accAddFriend(id,nm);sheet(accSheetHtml)}
+   else toast({icon:'🤝',title:'Добавить '+nm+' в друзья?',text:'Код '+accFmt(id),ttl:0,actions:[{t:'Добавить',cls:'prim',fn:()=>accAddFriend(id,nm)},{t:'Нет'}]});
+  }
+  clear();return;
+ }
+ if(q.has('pair')){ACCUI.view='join';ACCUI.code=String(q.get('pair')).replace(/\D/g,'').slice(0,6);sheet(accSheetHtml);clear()}
+}
+function accInit(){
+ accLoad();
+ if(ACC){accApplyName();ACC.lastKey=accKey()||ACC.lastKey}
+ setTimeout(()=>{if(ACC)accStart();accHash();accPaint()},700);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!ACC||S.accOff)return;
+  const p=ACCNET.peer;
+  if(!p||p.destroyed)accStart();else if(p.disconnected){try{p.reconnect()}catch(e){}}else accRefresh(false);
+ });
+}
+
+/* ===== v2.33: интерфейс аккаунта ===== */
+const accAv=(name,src,cls)=>`<span class="avx ${cls||''}">${src?`<img src="${src}" alt="">`:esc(String(name||'?').trim().slice(0,1).toUpperCase())}</span>`;
+const accPillHtml=()=>{if(!ACC)return '';const st=accState();return `<span class="pill accpill ${st.cls}">${st.t}</span>`};
+const accMsgHtml=()=>`${ACCUI.err?`<p class="hint" style="color:#fecdd3">⚠ ${esc(ACCUI.err)}</p>`:''}${ACCUI.msg?`<p class="hint" style="color:#a7f3d0">${esc(ACCUI.msg)}</p>`:''}`;
+
+function accChipHtml(){
+ if(!ACC)return `<span class="av">＋</span><span class="nm">Профиль</span>`;
+ const st=accState();
+ return `<span class="av">${S.avMe?`<img src="${S.avMe}" alt="">`:esc(ACC.name.slice(0,1).toUpperCase())}</span><span class="nm">${esc(ACC.name)}</span><i class="dot ${st.dot}"></i>`;
+}
+function accFriendRow(f){
+ const on=!!ACCNET.online[f.id],sub=f.st==='pending'?'ждёт подтверждения':on?'в сети':'не в сети';
+ return `<div class="fr">${accAv(f.name,f.av,'sm')}<div class="fi"><b>${esc(f.name)}</b><small>${sub}</small></div><i class="dot ${on?'on':''}"></i>${f.st==='ok'?`<button class="sm prim" data-a="finv" data-v="${f.id}">Играть</button>`:''}<button class="sm ghost" data-a="fdel" data-v="${f.id}" title="Удалить из друзей">✕</button></div>`;
+}
+function accBoxHtml(){
+ if(!ACC)return `<p class="hint">Профиль нужен, чтобы друзья нашли тебя по коду и звали в партию одной кнопкой. Он хранится в этом браузере и переносится на другие устройства.</p>
+<div class="addrow"><input id="accnew0" type="text" maxlength="20" placeholder="Твоё имя" autocomplete="nickname" value="${esc(NET.myName&&NET.myName!=='Игрок'?NET.myName:'')}"><button class="prim" data-a="acccreate">Создать</button></div>
+<div class="row"><button class="ghost sm" data-a="accjoin">У меня уже есть аккаунт — войти с другого устройства</button></div>`;
+ const fr=Object.values(ACC.friends).sort((a,b)=>(ACCNET.online[b.id]?1:0)-(ACCNET.online[a.id]?1:0)||String(a.name).localeCompare(String(b.name)));
+ const reqs=Object.values(ACC.reqs);
+ return `<div class="me-row">${accAv(ACC.name,S.avMe,'')}<div class="mi"><b>${esc(ACC.name)}</b><span class="code" data-a="acccopy" title="Скопировать код друга">${accFmt(ACC.id)} ⧉</span></div><button class="sm" data-a="accopen">Профиль</button></div>
+${reqs.length?`<div class="sub">Заявки <span class="cnt">${reqs.length}</span></div><div class="fl">${reqs.map(r=>`<div class="fr">${accAv(r.name,r.av,'sm')}<div class="fi"><b>${esc(r.name)}</b><small>хочет в друзья</small></div><button class="sm prim" data-a="fok" data-v="${r.id}">Принять</button><button class="sm ghost" data-a="fno" data-v="${r.id}">✕</button></div>`).join('')}</div>`:''}
+<div class="sub">Друзья <span class="cnt">${fr.length}</span><span style="flex:1"></span><button class="ghost sm" data-a="frefresh" title="Обновить статусы">↻ Обновить</button></div>
+${fr.length?`<div class="fl">${fr.map(accFriendRow).join('')}</div>`:`<div class="empty">Пока никого. Добавь друга по коду или отправь ему свою ссылку.</div>`}
+<div class="addrow"><input id="fcode" type="text" placeholder="Код друга" maxlength="60" autocapitalize="characters" autocomplete="off"><button class="prim" data-a="fadd">Добавить</button></div>
+<div class="row"><button class="sm" data-a="fshare">📨 Позвать друга по ссылке</button></div>`;
+}
+function accProfileCard(){
+ if(!ACC)return `<section class="card" style="--hue:#38bdf8">${cardH('👤','Профиль')}<p class="hint">Профиль нужен для друзей и приглашений в игру. Хранится в этом браузере и переносится на другие устройства.</p><div class="row"><button class="prim" data-a="accopen">Создать профиль</button><button data-a="accjoin">Войти с другого устройства</button></div></section>`;
+ const st=accState(),s=ACC.stats;
+ return `<section class="card" style="--hue:#38bdf8">${cardH('👤','Профиль',accPillHtml())}<div class="me-row">${accAv(ACC.name,S.avMe,'')}<div class="mi"><b>${esc(ACC.name)}</b><span class="code" data-a="acccopy">${accFmt(ACC.id)} ⧉</span></div></div><p class="hint">Партий: ${s.g} · побед: ${s.w} · друзей: ${Object.values(ACC.friends).filter(f=>f.st==='ok').length}</p><div class="row"><button class="prim" data-a="accopen">Открыть профиль</button><button data-a="pairhost">Привязать устройство</button></div></section>`;
+}
+netUI=function(){
+ try{const n=sessionStorage.getItem('netName');if(n&&(!NET.myName||NET.myName==='Игрок'))NET.myName=n}catch(e){}
+ if(ACC)NET.myName=ACC.name;
+ const pl=playersList(),st=accState();
+ const seats=pl.map(c=>{const s=NET.seats[c],mine=!!s&&s.peerId===netMyId(),taken=s?(mine?'ты':esc(s.name||'игрок')):'свободно';
+  return `<button data-a="netclaim" data-v="${c}" class="${mine?'on':''}" ${!NET.peer?'disabled':''}><span class="cdot c-${c}"></span>${esc(colName(c))}: ${taken}</button>`}).join('');
+ return `<section class="card" style="--hue:#38bdf8">${cardH('🌐','Онлайн',accPillHtml())}
+<div id="accbox">${accBoxHtml()}</div>
+<div class="sub">Комната по коду</div>
+${ACC?'':`<label class="fld wide"><span>Твоё имя в комнате</span><input id="netname" type="text" value="${esc(NET.myName||'Игрок')}" maxlength="20" autocomplete="nickname"></label>`}
+<div class="row"><button class="prim" data-a="nethost">Создать комнату</button><button data-a="netjoin">Войти по коду</button>${NET.peer?'<button data-a="netdisc">Выйти</button>':''}</div>
+${NET.room?`<div class="roomcode"><code>${esc(NET.room)}</code><button class="sm" data-a="netcopy">Копировать</button><button class="sm" data-a="netinvite">Позвать по ссылке</button></div>`:''}
+${NET.status?`<p class="hint">${esc(NET.status)}</p>`:''}
+${NET.peer?`<div class="sub">Места (${pl.length})</div><div class="seatrow">${seats}</div>`:''}
+${netIsHost()&&NET.lobby?`<div class="row"><button class="prim" data-a="netstart">Начать игру</button></div><p class="hint">Выбери свой цвет кнопкой выше, иначе при старте займётся первое свободное место.</p>`:''}
+${NET.peer&&!NET.lobby?'<p class="hint">Партия идёт. Ходишь только за свой цвет. Чат — кнопка 💬.</p>':''}
+<details class="fold" id="foldnethelp" ${foldOpen('foldnethelp')}><summary>Как это работает</summary><div class="fold-b"><p class="hint">В списке друзей кнопка «Играть» отправляет приглашение: друг нажимает «Принять», и партия стартует сама. Без друзей: «Создать комнату» и отправь код или ссылку. Игра идёт напрямую между устройствами (PeerJS). Если PeerJS недоступен, используй «Получить ссылку» под доской.</p></div></details></section>`;
+};
+
+/* --- шторка: все экраны профиля --- */
+function accSheetHtml(){
+ switch(ACCUI.view){
+  case'new':return accSheetNew();
+  case'pairhost':return accSheetPair();
+  case'join':return accSheetJoin();
+  case'backup':return accSheetBackup();
+  case'invite':return accSheetInvite();
+  case'share':return accSheetShare();
+  default:return ACC?accSheetMain():accSheetNew();
+ }
+}
+function accSheetNew(){return `<div class="sh-h"><h3>Создай профиль</h3><button class="ghost" data-a="sheetx">✕</button></div>
+<p class="hint">Имя увидят друзья. Сразу появится твой код друга. Профиль хранится в этом браузере и не пропадает при обновлении игры.</p>
+<input id="accnew1" type="text" maxlength="20" placeholder="Твоё имя" autocomplete="nickname" style="width:100%;box-sizing:border-box" value="${esc(NET.myName&&NET.myName!=='Игрок'?NET.myName:'')}">
+<div class="row"><button class="prim" data-a="acccreate2" style="flex:1">Создать профиль</button></div>
+<div class="row"><button class="ghost sm" data-a="accjoin">У меня уже есть аккаунт</button></div>`}
+function accSheetMain(){
+ const s=ACC.stats,st=accState();
+ const hist=ACC.hist.slice(0,5).map(h=>`<div class="fr"><span>${h.res==='w'?'🏆':h.res==='l'?'💀':'🤝'}</span><div class="fi"><b>${esc((h.opp&&h.opp.name)||'—')}</b><small>${new Date(h.ts).toLocaleDateString('ru')} · ${h.mv} ходов</small></div></div>`).join('');
+ return `<div class="sh-h">${accAv(ACC.name,S.avMe,'')}<h3>Профиль</h3><span class="pill ${st.cls}">${st.t}</span><button class="ghost" data-a="sheetx">✕</button></div>
+<label class="fld wide"><span>Имя</span><input id="accname" type="text" maxlength="20" value="${esc(ACC.name)}"></label>
+<div class="row"><label class="btn sm" for="avme2" style="margin:0">🖼 Сменить аватар</label><input type="file" accept="image/*" id="avme2" hidden></div>
+<div class="sub">Твой код друга</div>
+<div class="big" style="font-size:22px;letter-spacing:.12em">${accFmt(ACC.id)}</div>
+<div class="row"><button class="sm" data-a="acccopy">⧉ Копировать код</button><button class="sm" data-a="fshare">📨 Ссылка для друга</button></div>
+<div class="sub">Статистика</div>
+<div class="stats"><div><b>${s.g}</b><small>партий</small></div><div><b>${s.w}</b><small>побед</small></div><div><b>${s.l}</b><small>поражений</small></div><div><b>${s.d}</b><small>ничьих</small></div></div>
+${hist?`<div class="fl">${hist}</div>`:''}
+<div class="sub">Другие устройства</div>
+<p class="hint">В этот аккаунт можно войти с любого устройства: покажи код привязки здесь и введи его на новом. В сети одновременно может быть одно устройство.</p>
+<div class="row"><button class="prim" data-a="pairhost">Привязать устройство</button><button data-a="accjoin">Войти по коду</button></div>
+<div class="row"><button class="sm" data-a="bkview">💾 Резервный код</button></div>
+${tglB('acctoggle',!S.accOff,'Принимать приглашения','Друзья видят тебя в сети и могут позвать в партию')}
+<div class="row"><button class="danger sm" data-a="acclogout">Выйти из аккаунта на этом устройстве</button></div>`;
+}
+function accSheetPair(){
+ const pd=ACCUI.pending,mm=Math.floor(ACCUI.left/60),ss=String(ACCUI.left%60).padStart(2,'0');
+ return `<div class="sh-h"><h3>Привязать устройство</h3><button class="ghost" data-a="pairx">✕</button></div>
+${accMsgHtml()}
+${pd?`<p class="hint">Устройство <b>${esc(pd.dev)}</b> хочет войти в аккаунт «${esc(ACC.name)}». Это ты?</p><div class="row"><button class="prim" data-a="pairallow" style="flex:1">Да, разрешить</button><button data-a="pairdeny" style="flex:1">Нет</button></div>`
+:`<div class="big">${ACCUI.code?ACCUI.code.slice(0,3)+' '+ACCUI.code.slice(3):'…'}</div><p class="hint" style="text-align:center">Код действует ${mm}:${ss}. На новом устройстве: «Профиль» → «Войти по коду».</p>`}
+${tglB('pairdata',ACCUI.withData,'Перенести фигуры, доски и настройки','Иначе перенесутся только профиль, друзья и статистика')}`;
+}
+function accSheetJoin(){return `<div class="sh-h"><h3>Войти в аккаунт</h3><button class="ghost" data-a="${ACC?'accback':'sheetx'}">${ACC?'←':'✕'}</button></div>
+${accMsgHtml()}
+<div class="sub">Код с другого устройства</div>
+<p class="hint">Там, где аккаунт уже есть: «Профиль» → «Привязать устройство». Введи 6 цифр оттуда.</p>
+<div class="addrow"><input id="pjcode" type="text" inputmode="numeric" maxlength="7" placeholder="000 000" value="${esc(ACCUI.code||'')}" style="letter-spacing:.2em;font-size:18px"><button class="prim" data-a="pairjoin">Войти</button></div>
+<div class="sub">Или резервный код</div>
+<textarea id="bkin" rows="3" placeholder="Вставь код, начинающийся с acc1:"></textarea>
+<div class="row"><button data-a="bkimp">Импортировать</button></div>`}
+function accSheetBackup(){
+ const code=accEncode(accPackage(!!ACCUI.withData));
+ return `<div class="sh-h"><h3>Резервный код</h3><button class="ghost" data-a="accback">←</button></div>
+${accMsgHtml()}
+<p class="hint">Сохрани текст (заметки, «Избранное» в Telegram). По нему аккаунт восстанавливается на любом устройстве: «Войти по коду».</p>
+${tglB('pairdata',ACCUI.withData,'Добавить фигуры, доски и настройки','Код станет длиннее')}
+<textarea id="bkout" rows="4" readonly>${esc(code)}</textarea>
+<div class="row"><button class="prim" data-a="bkcopy">Копировать код</button></div>`;
+}
+function accSheetInvite(){
+ const f=ACC&&ACC.friends[ACCUI.invFid];if(!f)return '';
+ return `<div class="sh-h">${accAv(f.name,f.av,'')}<h3>Играть с ${esc(f.name)}</h3><button class="ghost" data-a="sheetx">✕</button></div>
+<p class="hint">Сыграете на текущей доске, с правилами и фигурами с этого устройства. Какой цвет берёшь?</p>
+<div class="seg full"><button data-a="invgo" data-v="${f.id}:w">⚪ Белые</button><button data-a="invgo" data-v="${f.id}:b">⚫ Чёрные</button><button data-a="invgo" data-v="${f.id}:rnd">🎲 Случайно</button></div>
+<p class="hint">${ACCNET.online[f.id]?'Друг в сети — приглашение придёт сразу.':'Друга сейчас не видно в сети. Если он откроет игру, приглашение дойдёт; иначе отправь ссылку на комнату.'}</p>`;
+}
+function accSheetShare(){const s=ACCUI.share||{};return `<div class="sh-h"><h3>${esc(s.title||'Ссылка')}</h3><button class="ghost" data-a="sheetx">✕</button></div>
+<p class="hint">${esc(s.text||'')}</p><textarea id="sharelink" rows="3" readonly>${esc(s.link||'')}</textarea>
+<div class="row"><button class="prim" data-a="sharecopy">Копировать ссылку</button><button data-a="sharetg">Отправить в Telegram</button></div>`}
+
+/* --- перерисовка --- */
+function accPaintBox(){
+ const b=document.getElementById('accbox');if(!b)return;
+ const ae=document.activeElement;
+ if(ae&&b.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+ b.innerHTML=accBoxHtml();
+}
+function accPaint(){
+ const ch=document.getElementById('accchip');if(ch)ch.innerHTML=accChipHtml();
+ {const st=accState();document.querySelectorAll('.accpill').forEach(e=>{e.className='pill accpill '+st.cls;e.textContent=st.t})}
+ accPaintBox();
+ if(SHEET){const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('.sheet')&&/INPUT|TEXTAREA/.test(ae.tagName)))sheetPaint()}
+}
+function accCreateUI(name,fromSheet){
+ name=String(name||'').trim();
+ if(!name){toast({icon:'✍',title:'Введи имя',ttl:2500});return}
+ accCreate(name);
+ toast({icon:'🎉',title:'Профиль создан',text:'Твой код: '+accFmt(ACC.id),ttl:5000});
+ const cb=ACCUI.afterCreate;ACCUI.afterCreate=null;
+ if(fromSheet){ACCUI.view='main';sheetPaint()}
+ if(cb)setTimeout(cb,300);
+}
+
+/* --- обработчики (до основного, чтобы не мешать старым кнопкам) --- */
+const ACCH={
+ accopen:()=>{ACCUI.view=ACC?'main':'new';ACCUI.msg='';ACCUI.err='';sheet(accSheetHtml)},
+ acccreate:()=>{const i=document.getElementById('accnew0');accCreateUI(i&&i.value)},
+ acccreate2:()=>{const i=document.getElementById('accnew1');accCreateUI(i&&i.value,true)},
+ accjoin:()=>{ACCUI.view='join';ACCUI.msg='';ACCUI.err='';sheet(accSheetHtml)},
+ accback:()=>{ACCUI.view=ACC?'main':'new';ACCUI.err='';ACCUI.msg='';accPairStop();sheetPaint()},
+ acccopy:()=>{if(ACC)accCopy(accFmt(ACC.id),'Код друга скопирован')},
+ fshare:()=>accShareFriend(),
+ fadd:()=>{const i=document.getElementById('fcode');if(i){accAddFriend(i.value);i.value=''}},
+ fdel:v=>{const f=ACC&&ACC.friends[v];if(f&&confirm('Удалить '+f.name+' из друзей?')){delete ACC.friends[v];accSave();accPaintBox()}},
+ finv:v=>accInviteAsk(v),
+ invgo:v=>{const p=String(v).split(':');accInviteSend(p[0],p[1])},
+ frefresh:()=>accRefresh(true),
+ fok:v=>accAcceptReq(v),
+ fno:v=>{if(ACC){delete ACC.reqs[v];accSave();accPaintBox()}},
+ pairhost:()=>{if(ACC)accPairStart();else ACCH.accopen()},
+ pairx:()=>{accPairStop();ACCUI.view='main';ACCUI.msg='';sheetPaint()},
+ pairallow:()=>accPairAllow(),
+ pairdeny:()=>accPairDeny(),
+ pairdata:()=>{ACCUI.withData=ACCUI.withData?0:1;sheetPaint()},
+ pairjoin:()=>{const i=document.getElementById('pjcode');accPairJoin(i&&i.value)},
+ bkview:()=>{ACCUI.view='backup';ACCUI.msg='';ACCUI.err='';sheetPaint()},
+ bkimp:()=>{const i=document.getElementById('bkin');accImportCode(i&&i.value)},
+ bkcopy:()=>{const i=document.getElementById('bkout');if(i)accCopy(i.value,'Резервный код скопирован')},
+ acctoggle:()=>{S.accOff=S.accOff?0:1;try{save()}catch(e){}if(S.accOff)accStop();else accStart();accPaint();render()},
+ acclogout:()=>{if(confirm('Выйти из аккаунта на этом устройстве? Друзья и статистика останутся на других устройствах и в резервном коде.'))accLogout()},
+ sharecopy:()=>{const i=document.getElementById('sharelink');if(i)accCopy(i.value,'Ссылка скопирована')},
+ sharetg:()=>{const s=ACCUI.share;if(s)window.open('https://t.me/share/url?url='+encodeURIComponent(s.link)+'&text='+encodeURIComponent(s.text),'_blank')},
+ netinvite:()=>accRoomLink()
+};
+document.addEventListener('click',e=>{
+ const T=e.target;if(!T||!T.closest)return;
+ const el=T.closest('[data-a]');if(!el)return;
+ const h=ACCH[el.dataset.a];if(!h)return;
+ e.stopImmediatePropagation();e.preventDefault();
+ h(el.dataset.v,el);
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const t=e.target;if(!t||!t.id)return;
+ if(t.id==='fcode'){e.preventDefault();accAddFriend(t.value);t.value=''}
+ else if(t.id==='accnew0'){e.preventDefault();accCreateUI(t.value)}
+ else if(t.id==='accnew1'){e.preventDefault();accCreateUI(t.value,true)}
+ else if(t.id==='pjcode'){e.preventDefault();accPairJoin(t.value)}
+ else if(t.id==='accname'){t.blur()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='accname')accRename(t.value)});
 
 /* ===== v2.33: интерфейс — уведомления, шторка, шаблоны вкладок, редактор по разделам ===== */
 const FOLD={};
@@ -4403,7 +4918,11 @@ function toast(o){
  host.appendChild(el);
  const rec={el,acts,to:null};
  if(o.ttl!==0)rec.to=setTimeout(()=>toastX(id),o.ttl||5500);
- TOASTS.set(id,rec);return id;
+ TOASTS.set(id,rec);
+ /* не копим уведомления: новое «с ответом» убирает информационные, всего не больше трёх */
+ if(acts.length){for(const [k,r] of TOASTS){if(k!==id&&!r.acts.length)toastX(k)}}
+ if(TOASTS.size>3){for(const [k,r] of TOASTS){if(TOASTS.size<=3)break;if(k!==id&&!r.acts.length)toastX(k)}}
+ return id;
 }
 function toastX(id){const r=TOASTS.get(id);if(!r)return;clearTimeout(r.to);r.el.classList.add('out');setTimeout(()=>r.el.remove(),190);TOASTS.delete(id)}
 
@@ -4627,7 +5146,7 @@ render=function(){_render0();try{uiAfterRender()}catch(e){console.warn('uiAfterR
 function uiAfterRender(){
  document.body.dataset.tab=tab;
  const st=document.getElementById('st');if(st)st.dataset.turn=turn||'w';
- const ch=document.getElementById('accchip');if(ch)ch.innerHTML=accChipHtml();
+ if(typeof accPaint==='function')accPaint();else{const ch=document.getElementById('accchip');if(ch)ch.innerHTML=accChipHtml()}
  if(typeof accTrack==='function')accTrack();
 }
 document.addEventListener('click',e=>{
@@ -4654,6 +5173,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)sheetClose()}
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
 
+accInit();
 theme();render();
 
 /* pinch zoom for move grid */
