@@ -910,7 +910,7 @@ const std=()=>{
  }
  return b};
 
-const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];GAME_REC=null;linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
+const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
 const save=()=>{try{
   const game={b:enc(B),turn,ep,last,over,note,cap:CAPT,duck,duckPend,moves:MOVES,rec:REC,cur,fogged};
   localStorage.setItem('cp3',JSON.stringify({C,start,S,specials,game}));
@@ -1722,8 +1722,6 @@ function fin(cp){
  status();
  snd(over?'e':inCheck(B,turn)?'k':cp?'c':'m');
  REC.push(snap());cur=REC.length-1;
- /* снимок партии для анализа: не перетирается сетевым unpack/rebuild */
- if(over)GAME_REC=REC.slice();
 
  const allHuman=playersList().every(c=>(S.ctl[c]||'h')==='h');
  if(S.fog.pass&&allHuman&&!over){
@@ -2021,13 +2019,17 @@ function rebuildHistory(moves){
  sel=null;mv=[];dropSel=null;
  S.ctl=savedCtl;
 }
-const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({C,b:enc(B),s:enc(start),t:turn,e:ep,l:last,o:over,rules:S.rules,fog:S.fog,checks:S.checksCount,specials,curBoard:S.curBoard,colors:[S.l,S.d],cap:CAPT,bh:BH(),bw:BW(),players:S.players||2,duck,duckPend,crystalHold:S.crystalHold||{},mv:MOVES}))));
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({C,b:enc(B),s:enc(start),t:turn,e:ep,l:last,o:over,rules:S.rules,fog:S.fog,checks:S.checksCount,specials,curBoard:S.curBoard,colors:[S.l,S.d],cap:CAPT,bh:BH(),bw:BW(),players:S.players||2,duck,duckPend,crystalHold:S.crystalHold||{},mv:MOVES,rec:(REC&&REC.length>1&&REC.length<=240)?REC:undefined}))));
 const packZ=async()=>{const json=decodeURIComponent(escape(atob(pack())));const cs=new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(cs).arrayBuffer());let b='';u8.forEach(x=>b+=String.fromCharCode(x));return 'z.'+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unpackZ=async z=>{let t=z.replace(/^z\./,'').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const cs=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const json=await new Response(cs).text();unpack(btoa(unescape(encodeURIComponent(json))))};
 const unpackAny=z=>z.startsWith('z.')?unpackZ(z):new Promise(r=>r(unpack(z)));
 const unpack=(z,opts={})=>{const d=JSON.parse(decodeURIComponent(escape(atob(z))));C=d.C||{};mkP();if(d.bh)S.bh=+d.bh;if(d.bw)S.bw=+d.bw;if(d.players)S.players=+d.players;start=dec(d.s);B=dec(d.b);turn=d.t;ep=d.e;last=d.l;over=d.o||'';note='';if(d.rules)S.rules={...DEF_RULES,...d.rules};if(d.fog)S.fog={...S.fog,...d.fog};S.checksCount=d.checks||{};playersList().forEach(c=>{if(S.checksCount[c]==null)S.checksCount[c]=0});specials=d.specials||[];if(d.curBoard)S.curBoard=d.curBoard;if(d.colors&&d.colors[0]&&d.colors[1]){S.l=d.colors[0];S.d=d.colors[1];theme()}CAPT=d.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=d.duck||null;duckPend=d.duckPend||0;S.crystalHold=d.crystalHold||{};sel=null;mv=[];pend=null;dropSel=null;fogged=0;if(!playersList().includes(side))side='w';
  MOVES=Array.isArray(d.mv)?d.mv.map(x=>Array.isArray(x)?x.slice():x):[];
- if(MOVES.length){
+ /* точная история с хоста/соперника — для анализа; иначе rebuild из ходов */
+ if(Array.isArray(d.rec)&&d.rec.length>1){
+  REC=d.rec.map(x=>typeof x==='string'?x:JSON.stringify(x));
+  cur=REC.length-1;
+ }else if(MOVES.length){
   const final={b:clone(B),turn,ep,last,over,note,cap:clone(CAPT),duck:duck?{...duck}:null,duckPend};
   B=clone(start);turn='w';ep=null;last=null;over='';note='';CAPT={};playersList().forEach(c=>CAPT[c]=[]);
   duck=S.rules.duck?{r:(BH()/2)|0,c:(BW()/2)|0}:null;duckPend=0;
@@ -2039,7 +2041,6 @@ const unpack=(z,opts={})=>{const d=JSON.parse(decodeURIComponent(escape(atob(z))
   }
   cur=REC.length-1;
  }else{REC=[snap()];cur=0}
- if(over&&REC.length>1)GAME_REC=REC.slice();
  /* linkPlay только для ссылок #g=, не для сетевой комнаты */
  if(opts.fromNet){linkPlay=0}
  else{
@@ -2068,8 +2069,11 @@ function savePositionToFolder(){
 }
 function loadPosition(id){
  ensurePositions();
+ if(netInGame()){toast({icon:'🔒',title:'Нельзя загружать позицию во время сетевой партии',ttl:3500});return}
  const p=S.positions[id];if(!p||!p.data)return;
  try{unpack(p.data);tab='play';note='Загружена позиция: '+p.name;render()}
+ catch(e){alert('Не удалось загрузить позицию')}
+}
  catch(e){alert('Не удалось загрузить позицию')}
 }
 function delPosition(id){
@@ -3176,6 +3180,57 @@ function netBroadcast(msg,except){
  });
 }
 let _netStateT=null,_netStateBusy=0;
+
+function doUndoLocal(){
+ if(!(cur==REC.length-1&&REC.length>1))return false;
+ REC.pop();
+ while(REC.length>1){
+  try{const t=JSON.parse(REC[REC.length-1]).turn;if(S.ctl[t]==='h')break}catch(e){break}
+  REC.pop();
+ }
+ /* синхронизировать MOVES с историей: REC[0]=старт, далее по одному ходу */
+ MOVES=MOVES.slice(0,Math.max(0,REC.length-1));
+ load(REC.length-1);
+ over=JSON.parse(REC[REC.length-1]).over||'';
+ note=JSON.parse(REC[REC.length-1]).note||'';
+ try{save()}catch(e){}
+ return true;
+}
+function requestUndo(){
+ if(anMode||cur!=REC.length-1||REC.length<=1)return;
+ if(!netInGame()){doUndoLocal();render();return}
+ if(NET.undoWait){toast({icon:'⏳',title:'Уже ждём ответ на отмену',ttl:2500});return}
+ NET.undoWait=1;
+ const msg={type:'undo-req',name:NET.myName||'Игрок',peerId:netMyId()};
+ try{
+  if(netIsHost())netBroadcast(msg);
+  else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
+ }catch(e){}
+ toast({id:'undowait',icon:'⏳',title:'Запрос на отмену хода…',text:'Ждём подтверждения соперника',ttl:0,actions:[{t:'Отменить запрос',fn:()=>{NET.undoWait=0;try{const m={type:'undo-x',peerId:netMyId()};if(netIsHost())netBroadcast(m);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(m)}catch(e){}}}]});
+}
+function acceptUndoReq(){
+ NET.undoWait=0;toastX('undoreq');
+ const msg={type:'undo-ok',peerId:netMyId()};
+ try{
+  if(netIsHost())netBroadcast(msg);
+  else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
+ }catch(e){}
+ /* оба отменят у себя; хост потом расшлёт каноническое состояние */
+ doUndoLocal();
+ if(netIsHost())try{netSendState()}catch(e){}
+ else setTimeout(()=>{try{netSendState()}catch(e){}},80);
+ render();
+ toast({icon:'↶',title:'Ход отменён',ttl:2500});
+}
+function denyUndoReq(){
+ NET.undoWait=0;toastX('undoreq');
+ const msg={type:'undo-no',peerId:netMyId(),name:NET.myName||'Игрок'};
+ try{
+  if(netIsHost())netBroadcast(msg);
+  else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
+ }catch(e){}
+ toast({icon:'✖',title:'Отмена отклонена',ttl:2500});
+}
 function netSendState(){
  /* в лобби полный пакет не шлём — только при партии; debounce от лагов */
  if(NET.lobby)return;
@@ -3199,6 +3254,7 @@ function netSendState(){
   }finally{_netStateBusy=0}
  },120);
 }
+const netInGame=()=>!!(NET.peer&&!NET.lobby);
 function netApplySeatsToCtl(){
  const pl=playersList();
  S.ctl={};
@@ -3276,6 +3332,41 @@ function netApply(msg,fromPeerId){
    /* хост ретранслирует гостям */
    if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
   }catch(e){NET.status='Ошибка синхронизации'}
+  return;
+ }
+ if(msg.type==='undo-req'){
+  if(msg.peerId===netMyId())return;
+  NET.undoWait=0;
+  toast({id:'undoreq',icon:'↶',title:(msg.name||'Соперник')+' просит отменить ход',text:'Согласиться?',ttl:0,actions:[
+   {t:'Да',cls:'prim',fn:()=>acceptUndoReq()},
+   {t:'Нет',fn:()=>denyUndoReq()}
+  ]});
+  if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
+  return;
+ }
+ if(msg.type==='undo-ok'){
+  toastX('undowait');toastX('undoreq');
+  if(msg.peerId!==netMyId()){
+   doUndoLocal();
+   if(netIsHost())try{netSendState()}catch(e){}
+   render();
+   toast({icon:'↶',title:'Ход отменён',ttl:2500});
+  }
+  NET.undoWait=0;
+  if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
+  return;
+ }
+ if(msg.type==='undo-no'){
+  toastX('undowait');
+  NET.undoWait=0;
+  if(msg.peerId!==netMyId())toast({icon:'✖',title:(msg.name||'Соперник')+' отклонил отмену',ttl:3500});
+  if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
+  return;
+ }
+ if(msg.type==='undo-x'){
+  toastX('undoreq');
+  if(msg.peerId!==netMyId())toast({icon:'ℹ',title:'Запрос на отмену снят',ttl:2500});
+  if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
   return;
  }
  if(msg.type==='chat'&&msg.text){
@@ -3777,7 +3868,7 @@ function botCheck(){if(over||pend||S.paused||bbusy||cur!=REC.length-1||anMode)re
  $('#st').textContent='Бот думает…';setTimeout(()=>{bbusy=0;botMove()},500)}
 
 /* ========== АНАЛИЗАТОР ПАРТИЙ ========== */
-let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0,GAME_REC=null;
+let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0;
 /* пороги классификации (потеря в «сантипешках» относительно лучшего хода, с точки зрения ходавшего) */
 const ANTH={brilliant:-80,best:15,good:40,inacc:90,mistake:180}; /* blunder > mistake */
 const sqName=(r,c)=>(COLS_LETTERS[c]||'?')+(BH()-r);
@@ -3825,17 +3916,15 @@ function anMoveLabel(from,to,p,cap){
  return(p&&!P[p.t].pw?n:'')+sqName(from[0],from[1])+(cap?'x':'-')+sqName(to[0],to[1]);
 }
 function runAnalysis(){
- const src=(GAME_REC&&GAME_REC.length>1)?GAME_REC:REC;
- if(anBusy||src.length<2)return;
+ if(anBusy||REC.length<2)return;
  anBusy=1;anCancel=0;anData=[];anIdx=0;anMode=1;
- const total=src.length-1;
+ const total=REC.length-1;
  const step=i=>{
   if(anCancel){anBusy=0;renderAn();return}
-  if(i>=total){anBusy=0;anIdx=total;/* восстановить финал из снимка анализа */
-   const fin=JSON.parse(src[src.length-1]);B=fin.b;ep=fin.ep;turn=fin.turn;last=fin.last;over=fin.over;note=fin.note;CAPT=fin.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=fin.duck||null;duckPend=fin.duckPend||0;cur=REC.length-1;sel=null;mv=[];pend=null;dropSel=null;renderAn();return}
-  /* позиция до хода i (src[i] — после хода) */
-  const before=JSON.parse(src[i]);
-  const after=JSON.parse(src[i+1]);
+  if(i>=total){anBusy=0;anIdx=total;load(REC.length-1);renderAn();return}
+  /* позиция до хода i (REC[i] — после хода) */
+  const before=JSON.parse(REC[i]);
+  const after=JSON.parse(REC[i+1]);
   const X=before.b,col=before.turn;
   const last=after.last; /* [[fr,fc],[tr,tc]] */
   const played=last?[last[0][0],last[0][1],last[1][0],last[1][1]]:null;
@@ -3880,18 +3969,12 @@ function cancelAnalysis(){anCancel=1}
 function closeAnalysis(){
  anMode=0;anData=[];anBusy=0;anCancel=1;
  $('#an').className='';$('#an').innerHTML='';
- if(over){
-  const src=(GAME_REC&&GAME_REC.length)?GAME_REC:REC;
-  if(src.length){const fin=JSON.parse(src[src.length-1]);B=fin.b;ep=fin.ep;turn=fin.turn;last=fin.last;over=fin.over;note=fin.note;CAPT=fin.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=fin.duck||null;duckPend=fin.duckPend||0;cur=REC.length-1;sel=null;mv=[];pend=null;dropSel=null}
-  render();
- }else render();
+ if(over)load(REC.length-1);else render();
 }
 function gotoAn(idx){
- /* idx — индекс хода в anData (0-based), позиция после хода = src[idx+1] */
- const src=(GAME_REC&&GAME_REC.length>1)?GAME_REC:REC;
+ /* idx — индекс хода в anData (0-based), позиция после хода = REC[idx+1] */
  anIdx=idx+1;
- const i=Math.min(idx+1,src.length-1);
- if(src[i]){const d=JSON.parse(src[i]);B=d.b;ep=d.ep;turn=d.turn;last=d.last;over=d.over;note=d.note;CAPT=d.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=d.duck||null;duckPend=d.duckPend||0;sel=null;mv=[];pend=null;dropSel=null}
+ load(Math.min(idx+1,REC.length-1));
  /* подсветка сыгранного хода уже в last из snap; сбрасываем «лучший ход» */
  sel=null;mv=[];
  render();
@@ -4071,6 +4154,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a],.sq');if(!t)return;
  if(t.classList.contains('sq')){
   if(tab=='setup'){
+   if(netInGame()){toast({icon:'🔒',title:'Редактор позиции закрыт во время сетевой партии',ttl:3000});return}
    const r=+t.dataset.r,c=+t.dataset.c;
    if(tool==='portal'){
     pushSH();
@@ -4090,7 +4174,7 @@ document.addEventListener('click',e=>{
  }
  const a=t.dataset.a,v=t.dataset.v;
  if(a=='trmanual'){const w=$('#trmanualwrap'),inp=$('#trmanual');if(w){w.hidden=!w.hidden;if(!w.hidden&&inp){inp.value=trPct();inp.focus();inp.select()}}return}
- if(a=='tab'){tab=v;sel=null;mv=[];if(anMode){anMode=0;$('#an').className='';$('#an').innerHTML=''}if(v!=='boards')boardEdit=null}
+ if(a=='tab'){if(netInGame()&&(v==='setup'||v==='boards')){toast({icon:'🔒',title:'Во время сетевой партии нельзя менять позицию и доски',ttl:3500});return}tab=v;sel=null;mv=[];if(anMode){anMode=0;$('#an').className='';$('#an').innerHTML=''}if(v!=='boards')boardEdit=null}
  else if(a=='new'){if(over||REC.length<=1||confirm('Начать новую партию? Текущая партия не сохранится.')){anMode=0;$('#an').className='';$('#an').innerHTML='';newG();if(NET.conn&&NET.conn.open)netSend('state')}}
  else if(a=='nethost'){syncNetName();netHost();return}
  else if(a=='netjoin'){syncNetName();const code=prompt('Код комнаты от друга');if(code)netJoin(code);return}
@@ -4134,12 +4218,12 @@ document.addEventListener('click',e=>{
  else if(a=='anclose'){closeAnalysis();return}
  else if(a=='anbest'){showBestMove();return}
  else if(a=='anjump'){gotoAn(+v);return}
- else if(a=='undo'){if(cur==REC.length-1&&REC.length>1){REC.pop();while(REC.length>1&&S.ctl[JSON.parse(REC[REC.length-1]).turn]!='h'){REC.pop()}load(REC.length-1)}}
+ else if(a=='undo'){requestUndo();return}
  else if(a=='side')side=v;
  else if(a=='tool'){tool=v;portalMark=null;}
  else if(a=='clrsp'){specials=[];portalMark=null;save();}
- else if(a=='std'){pushSH();start=std();save()}
- else if(a=='clr'){if(!confirm('Очистить доску? Все фигуры будут удалены.'))return;pushSH();start=empty();save()}
+ else if(a=='std'){if(netInGame()){toast({icon:'🔒',title:'Нельзя менять позицию в сетевой партии',ttl:3000});return}pushSH();start=std();save()}
+ else if(a=='clr'){if(netInGame()){toast({icon:'🔒',title:'Нельзя менять позицию в сетевой партии',ttl:3000});return}if(!confirm('Очистить доску? Все фигуры будут удалены.'))return;pushSH();start=empty();save()}
  else if(a=='sundo'){if(SH.length){SHRD.push(JSON.stringify(start));start=JSON.parse(SH.pop());save()}}
  else if(a=='sredo'){if(SHRD.length){SH.push(JSON.stringify(start));start=JSON.parse(SHRD.pop());save()}}
  else if(a=='bp'){[S.l,S.d]=BP[v];theme();save();render();return}
@@ -4152,7 +4236,7 @@ document.addEventListener('click',e=>{
   else if(a=='rtx'){S.rtx=S.rtx?0:1;save()}
  else if(a=='ctl'){const[c,k]=v.split(':');S.ctl[c]=k;linkPlay=0;if(k!='h')S.paused=1;save();if(cur==REC.length-1)botCheck()}
  else if(a=='pause'){S.paused=S.paused?0:1;save();if(!S.paused)botCheck()}
- else if(a=='apply'){if(confirm('Применить данную позицию? Прошлая позиция сбросится.')){newG();tab='play';save()}else return}
+ else if(a=='apply'){if(netInGame()){toast({icon:'🔒',title:'Нельзя менять позицию во время сетевой партии',ttl:3500});return}if(confirm('Применить данную позицию? Прошлая позиция сбросится.')){newG();tab='play';save()}else return}
  else if(a=='nav'){
   if(anMode&&anData.length){
    const map={first:0,prev:anIdx-1,next:anIdx+1,last:anData.length};
@@ -4315,7 +4399,7 @@ const setPx=(k,i,ch)=>{
  if(el)el.style.background=pxBg(ch,al);
 };
 const pxAt=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',X=i%16,Y=i>>4,pts=[[X,Y]];if(E.sy&1)pts.push([15-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,15-b]));pts.forEach(([a,b])=>setPx(k,b*16+a,E.col))};
-$('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
+$('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(netInGame()){toast({icon:'🔒',title:'Редактор позиции закрыт во время сетевой партии',ttl:3000});return}if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
 $('#bd').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',e=>{if(E&&e.target.classList&&e.target.classList.contains('pxc')){e.preventDefault();if(E.tl=='pen'){Ehist.push(hSnap());pp=1;lp2=seg(null,e.clientX,e.clientY,pxAt)}else pxTool(+e.target.dataset.i)}});
 document.addEventListener('pointermove',e=>{if(paint)lp=seg(lp,e.clientX,e.clientY,one);if(pp)lp2=seg(lp2,e.clientX,e.clientY,pxAt)});
@@ -4358,7 +4442,6 @@ try{
       duck=s.game.duck||null;duckPend=s.game.duckPend||0;MOVES=s.game.moves||[];
       if(Array.isArray(s.game.rec)&&s.game.rec.length){REC=s.game.rec;cur=Math.min(+s.game.cur||0,REC.length-1)}
       else{REC=[snap()];cur=0}
-      if(over&&REC.length>1)GAME_REC=REC.slice();
       fogged=0;
     }catch(e){console.warn('restore game',e)}
   }
