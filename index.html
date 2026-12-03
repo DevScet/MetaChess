@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.33</title>
+<title>MetaChess v2.34</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -769,6 +769,9 @@ input[type=range]{accent-color:var(--acc)}
 #netdock .nb.me .av{display:none}
 #netdock .nb .bubble{cursor:pointer}
 #netdock .nb .bubble:active{opacity:.92}
+#medialight{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#medialight img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+#medialight button{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
 #netdock .nb .media{display:block;margin:4px 0 2px;max-width:min(240px,70vw);border-radius:12px;overflow:hidden}
 #netdock .nb .media img,#netdock .nb .media video{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;background:transparent}
 #netdock .nb .media video{background:#000}
@@ -802,7 +805,7 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 </head>
 <body>
 <header id="topbar">
-<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.33</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
+<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.34</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2a2.8 2.8 0 0 0-.9 5.45c-1.15.45-2 1.55-2.15 2.85h6.1c-.15-1.3-1-2.4-2.15-2.85A2.8 2.8 0 0 0 12 3.2zM9.2 12.2l-.7 2.3h7l-.7-2.3H9.2zm-.9 3.5L7.2 20.5h9.6l-1.1-4.8H8.3z"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
 </header>
 <main>
@@ -3394,7 +3397,15 @@ function netApply(msg,fromPeerId){
   if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
   return;
  }
- if(msg.type==='chat'&&msg.text){
+ if(msg.type==='chat-del'){
+  const kill=x=>x&&x.ts===msg.ts&&x.text===msg.text;
+  NET.chat=(NET.chat||[]).filter(x=>!kill(x));
+  CHAT.log=(CHAT.log||[]).filter(x=>!kill(x));
+  netPaintChat(false);
+  if(netIsHost()&&fromPeerId)netBroadcast(msg,fromPeerId);
+  return;
+ }
+ if(msg.type==='chat'&&(msg.text||msg.media)){
   if(msg.av&&msg.peerId){NET.avatars=NET.avatars||{};NET.avatars[msg.peerId]=msg.av}
   const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text||'').slice(0,500),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId,reply:msg.reply||null,media:msg.media||null};
   NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
@@ -3806,6 +3817,77 @@ function netChatSend(text,media){
  if(inp){inp.value='';inp.focus()}
  try{save()}catch(e){}
 }
+
+function chatGetMsg(idx){
+ idx=+idx;
+ if(NET.chatMode==='friend'&&NET.chatFriend){
+  const list=fchatList(NET.chatFriend).slice(-120);
+  return {msg:list[idx],list,mode:'friend',fid:NET.chatFriend};
+ }
+ if(NET.chatMode==='ai'){
+  const list=(AICHAT||[]).slice(-100);
+  return {msg:list[idx],list,mode:'ai'};
+ }
+ const merged=[];
+ (NET.chat||[]).forEach(m=>merged.push(m));
+ (CHAT.log||[]).forEach(m=>{if(!merged.some(x=>x.ts===m.ts&&x.text===m.text&&x.who===m.who))merged.push(m)});
+ merged.sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const list=merged.slice(-80);
+ return {msg:list[idx],list,mode:'room'};
+}
+function chatOpenMedia(msg){
+ if(!msg||!msg.media||msg.media.kind!=='image'||!msg.media.data)return;
+ let el=document.getElementById('medialight');
+ if(!el){el=document.createElement('div');el.id='medialight';document.body.appendChild(el)}
+ el.innerHTML=`<button type="button" data-a="medialightx" title="Закрыть">✕</button><img src="${msg.media.data}" alt="">`;
+ el.onclick=e=>{if(e.target===el||(e.target&&e.target.dataset&&e.target.dataset.a==='medialightx'))el.remove()};
+}
+function chatDeleteMsg(idx){
+ const g=chatGetMsg(idx);const msg=g.msg;if(!msg)return;
+ if(g.mode==='friend'&&g.fid){
+  const arr=fchatList(g.fid);
+  const id=msg.id;
+  const i=arr.findIndex(x=>id?x.id===id:(x.ts===msg.ts&&x.text===msg.text&&x.from===msg.from));
+  if(i>=0)arr.splice(i,1);fchatSave();
+  if(id)accSendOnce(g.fid,{t:'fmsg-del',id,from:accSelf()});
+ }else if(g.mode==='ai'){
+  const i=AICHAT.indexOf(msg);
+  if(i>=0)AICHAT.splice(i,1);else{
+   const j=AICHAT.findIndex(x=>x.ts===msg.ts&&x.text===msg.text&&x.who===msg.who);
+   if(j>=0)AICHAT.splice(j,1);
+  }
+  aiChatSave();
+ }else{
+  const kill=x=>x&&x.ts===msg.ts&&x.text===msg.text&&x.who===msg.who;
+  NET.chat=(NET.chat||[]).filter(x=>!kill(x));
+  CHAT.log=(CHAT.log||[]).filter(x=>!kill(x));
+  try{
+   const m={type:'chat-del',ts:msg.ts,text:msg.text,who:msg.who,peerId:netMyId()};
+   if(netIsHost())netBroadcast(m);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(m);
+  }catch(e){}
+  try{save()}catch(e){}
+ }
+ netPaintChat(true);
+}
+function chatMsgActions(idx){
+ const g=chatGetMsg(idx);const msg=g.msg;if(!msg)return;
+ if(msg.who==='sys')return;
+ const hasText=!!(msg.text&&String(msg.text).trim());
+ const hasImg=!!(msg.media&&msg.media.kind==='image'&&msg.media.data);
+ const acts=[];
+ acts.push({t:'Ответить',cls:'prim',fn:()=>{
+  let name='Игрок';
+  if(g.mode==='friend')name=msg.from==='me'?((ACC&&ACC.name)||'Я'):(msg.name||'Друг');
+  else if(g.mode==='ai')name=msg.name||(msg.who==='me'?'Я':'Нейросеть');
+  else name=msg.name||(msg.who==='me'?(NET.myName||'Я'):msg.who==='ai'?'Нейросеть':'Игрок');
+  NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name,ts:msg.ts};
+  netEnsureDock(1);const inp=document.getElementById('netchatin');if(inp)inp.focus();
+ }});
+ if(hasText)acts.push({t:'Скопировать',fn:()=>{try{navigator.clipboard.writeText(String(msg.text))}catch(e){}toast({icon:'📋',title:'Скопировано',ttl:1800})}});
+ if(hasImg)acts.push({t:'Открыть',fn:()=>chatOpenMedia(msg)});
+ acts.push({t:'Удалить',fn:()=>{if(confirm('Удалить сообщение?'))chatDeleteMsg(idx)}});
+ toast({id:'msgact',icon:'💬',title:'Сообщение',text:(hasText?String(msg.text).slice(0,60):(hasImg?'Фото':'Вложение')),ttl:0,actions:acts});
+}
 function netPaintChat(stickBottom){
  const body=document.getElementById('netchatlog');
  if(!body)return;
@@ -3820,7 +3902,7 @@ function netPaintChat(stickBottom){
    const av=kind==='me'?'':avHtml(kind,m);
    const med=chatMediaHtml(m);
    const txt=m.text?esc(m.text):'';
-   return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
   }).join('')||'<div class="nb sys"><div class="bubble">Чат с нейросетью. Можно слать текст и картинки (если API умеет vision). История хранится на устройстве.</div></div>';
  }else if(NET.chatMode==='friend'){
   const fid=NET.chatFriend;
@@ -3834,7 +3916,7 @@ function netPaintChat(stickBottom){
     const av=kind==='me'?'':avHtml('peer',{av:m.av,name:m.name,peerId:null});
     const med=chatMediaHtml(m);
     const txt=m.text?esc(m.text):'';
-    return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+    return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
    }).join('')||'<div class="nb sys"><div class="bubble">Напиши или прикрепи фото/видео. История не пропадёт после перезагрузки.</div></div>';
   }
  }else{
@@ -3852,7 +3934,7 @@ function netPaintChat(stickBottom){
    const av=kind==='me'?'':avHtml(kind,m);
    const med=chatMediaHtml(m);
    const txt=m.text?esc(m.text):'';
-   return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
   }).join('')||'<div class="nb sys"><div class="bubble">Чат комнаты: текст, фото и короткое видео. PNG/WebP с прозрачностью уходят без фона.</div></div>';
  }
  body.innerHTML=html;
@@ -4431,23 +4513,8 @@ document.addEventListener('click',e=>{
  else if(a=='netchatsend'){const inp=$('#netchatin');const t=inp&&inp.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга для чата',ttl:2500});return}fchatSend(NET.chatFriend,t)}else if(NET.chatMode==='ai')aiChatSend(t);else netChatSend(t);return}
  else if(a=='chatmedia'){chatSendMediaClick();return}
  else if(a=='netdockmin'){NET.dockOpen=0;NET.chatFull=0;NET.unread=0;netEnsureDock();return}
- else if(a=='chatreply'){
-  let msg=null;
-  if(NET.chatMode==='friend'&&NET.chatFriend){
-   msg=fchatList(NET.chatFriend).slice(-120)[+v];
-   if(msg)NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.from==='me'?(ACC&&ACC.name)||'Я':(msg.name||'Друг'),ts:msg.ts};
-  }else if(NET.chatMode==='ai'){
-   msg=(AICHAT||[]).slice(-100)[+v];
-   if(msg&&msg.who!=='sys')NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.name||(msg.who==='me'?'Я':'Нейросеть'),ts:msg.ts};
-  }else{
-   const merged=[];(NET.chat||[]).forEach(x=>merged.push(x));
-   (CHAT.log||[]).forEach(x=>{if(!merged.some(y=>y.ts===x.ts&&y.text===x.text&&y.who===x.who))merged.push(x)});
-   merged.sort((a,b)=>(a.ts||0)-(b.ts||0));
-   msg=merged.slice(-80)[+v];
-   if(msg&&msg.who!=='sys')NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.name||(msg.who==='me'?(NET.myName||'Я'):msg.who==='ai'?'Нейросеть':'Игрок'),ts:msg.ts};
-  }
-  if(NET.replyTo){netEnsureDock(1);const inp=document.getElementById('netchatin');if(inp)inp.focus()}
-  return}
+ else if(a=='chatmsg'){chatMsgActions(v);return}
+ else if(a=='medialightx'){const el=document.getElementById('medialight');if(el)el.remove();return}
  else if(a=='replyx'){NET.replyTo=null;netEnsureDock(1);return}
  else if(a=='chmode'){NET.chatMode=v==='friend'?'friend':(v==='ai'?'ai':'room');NET.replyTo=null;if(NET.chatMode==='friend'&&!NET.chatFriend&&ACC){const f=Object.values(ACC.friends).find(x=>x.st==='ok');if(f)NET.chatFriend=f.id}netEnsureDock(1);netPaintChat(true);return}
  else if(a=='chfriend'){NET.chatFriend=v;NET.chatMode='friend';NET.replyTo=null;NET.unread=0;netEnsureDock(1);netPaintChat(true);return}
@@ -4771,7 +4838,7 @@ function accStart(){
  clearTimeout(ACCNET.retry);
  let p;try{p=new Peer('mcx-'+ACC.id,peerConfig(PEER_SERVERS[ACCNET.srv]||PEER_SERVERS[0]))}catch(e){ACCNET.state='off';return}
  ACCNET.peer=p;ACCNET.state='wait';accPaint();
- p.on('open',()=>{if(ACCNET.peer!==p)return;ACCNET.state='on';ACCNET.tries=0;ACCNET.busyN=0;accPaint();setTimeout(()=>accRefresh(true),700)});
+ p.on('open',()=>{if(ACCNET.peer!==p)return;ACCNET.state='on';ACCNET.tries=0;ACCNET.busyN=0;accPaint();setTimeout(()=>accRefresh(true),700);clearInterval(ACCNET.flushT);ACCNET.flushT=setInterval(()=>{if(ACCNET.state==='on')fchatFlushAll()},12000);});
  p.on('connection',accIncoming);
  p.on('disconnected',()=>{if(p.destroyed||ACCNET.peer!==p)return;ACCNET.state='wait';accPaint();setTimeout(()=>{try{if(!p.destroyed&&ACCNET.peer===p)p.reconnect()}catch(e){}},1500)});
  p.on('close',()=>{if(ACCNET.peer===p){ACCNET.peer=null;ACCNET.state='off';accPaint()}});
@@ -4788,7 +4855,7 @@ function accStart(){
  });
 }
 function accRetry(ms){clearTimeout(ACCNET.retry);ACCNET.retry=setTimeout(accStart,ms)}
-function accStop(){clearTimeout(ACCNET.retry);try{ACCNET.peer&&ACCNET.peer.destroy()}catch(e){}ACCNET.peer=null;ACCNET.state='off';accPaint()}
+function accStop(){clearTimeout(ACCNET.retry);clearInterval(ACCNET.flushT);try{ACCNET.peer&&ACCNET.peer.destroy()}catch(e){}ACCNET.peer=null;ACCNET.state='off';accPaint()}
 function accState(){
  if(!ACC)return{cls:'',dot:'',t:'нет профиля'};
  if(S.accOff)return{cls:'',dot:'',t:'скрыт'};
@@ -4842,15 +4909,30 @@ function fchatPush(fid,line){
  fchatSave();
 }
 function fchatFlush(fid){
- const q=FCHAT_OUT[fid];if(!q||!q.length||!ACC)return;
- const left=[];
+ if(!ACC||!fid)return;
+ const q=FCHAT_OUT[fid];if(!q||!q.length)return;
+ if(FCHAT_OUT['_busy_'+fid])return;
+ FCHAT_OUT['_busy_'+fid]=1;
  (async()=>{
+  const left=[];
   for(const m of q){
-   const ok=await accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:{id:m.id,text:m.text,ts:m.ts,reply:m.reply||null,name:ACC.name,media:m.media||null}});
-   if(!ok)left.push(m);
+   if(!m||m.id&&String(m.id).startsWith('_'))continue;
+   try{
+    const ok=await accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:{id:m.id,text:m.text,ts:m.ts,reply:m.reply||null,name:ACC.name,media:m.media||null}});
+    if(!ok)left.push(m);
+   }catch(e){left.push(m)}
   }
-  FCHAT_OUT[fid]=left;fchatSave();
+  FCHAT_OUT[fid]=left;delete FCHAT_OUT['_busy_'+fid];fchatSave();
  })();
+}
+function fchatFlushAll(){
+ if(!ACC)return;
+ Object.keys(FCHAT_OUT).forEach(id=>{if(id.startsWith('_'))return;if(FCHAT_OUT[id]&&FCHAT_OUT[id].length)fchatFlush(id)});
+}
+function fchatAck(fid,id){
+ if(!fid||!id||!FCHAT_OUT[fid])return;
+ FCHAT_OUT[fid]=FCHAT_OUT[fid].filter(m=>m.id!==id);
+ fchatSave();
 }
 function fchatSend(fid,text,media){
  if(!ACC||!fid)return;
@@ -4919,10 +5001,15 @@ function accMsg(m,c,fid){
  const fr=ACC.friends[fid];
  const from=(m.from&&m.from.id===fid)?m.from:{id:fid,name:(fr&&fr.name)||'Игрок'};
  const nm=String(from.name||'Игрок').slice(0,20);
- if(m.t==='fmsg'){fchatOnMsg(fid,m);try{c.send({t:'fmsg-ok',id:(m.msg&&m.msg.id)||''})}catch(e){}return}
+ if(m.t==='fmsg'){fchatOnMsg(fid,m);try{c.send({t:'fmsg-ok',id:(m.msg&&m.msg.id)||''})}catch(e){}/* если у нас тоже есть очередь — пушим */fchatFlush(fid);return}
+ if(m.t==='fmsg-ok'){fchatAck(fid,m.id);return}
+ if(m.t==='fmsg-del'){
+  const arr=fchatList(fid);const i=arr.findIndex(x=>x.id===m.id);if(i>=0){arr.splice(i,1);fchatSave();netPaintChat(false)}
+  return;
+ }
  if(m.t==='ping'){try{c.send({t:'pong',from:accSelfFull()})}catch(e){}if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);fchatFlush(fid);accPaintBox()}return}
- if(m.t==='pong'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);accPaintBox()}return}
- if(m.t==='prof'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);accPaintBox()}return}
+ if(m.t==='pong'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);fchatFlush(fid);accPaintBox()}return}
+ if(m.t==='prof'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);fchatFlush(fid);accPaintBox()}return}
  if(m.t==='freq'){accOnFriendReq(fid,nm,m,c);return}
  if(m.t==='facc'){
   /* принять, если ждём подтверждения (взаимные заявки раньше ломались из‑за разных ключей) */
@@ -5424,6 +5511,7 @@ U.set=()=>`${accProfileCard()}
 <section class="card" style="--hue:#fbbf24">${cardH('✨','Графика')}${tglB('rtx',S.rtx,'RTX: свет и тени','Свет сверху, отражённые тени фигур и мягкие блики')}</section>
 <section class="card" style="--hue:#f472b6">${cardH('🎨','Цвета')}<div class="sub">Доска</div>${boardSwatches()}<div class="sub">Интерфейс</div>${uiSwatches()}</section>
 <section class="card" style="--hue:#38bdf8">${cardH('🖼','Аватарки')}${avatarBody()}</section>
+<section class="card" style="--hue:#38bdf8">${cardH('📡','Сервер связи')}<p class="hint">Профиль, друзья и приглашения работают через этот адрес. Задай адрес своего сервера (Cloudflare Worker mc-signal). Пусто — публичный сервер PeerJS.</p><label class="fld wide"><span>Адрес сервера</span><input id="sigin" type="text" value="${esc(sigGet())}" placeholder="mc-signal.ваш-ник.workers.dev" autocapitalize="off" autocomplete="off"></label><div class="row"><button type="button" data-a="sigcheck" class="prim">Проверить</button><button type="button" data-a="sigclear">Сбросить</button></div><p id="sigstat" class="hint"></p></section>
 <details class="fold" id="foldai" ${foldOpen('foldai')}><summary>🤖 Нейросеть</summary><div class="fold-b">${aiSettings()}</div></details>`;
 
 /* --- Игра --- */
@@ -5631,6 +5719,47 @@ document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
 
 accInit();
+
+/* ===== v2.34: свой сервер связи ===== */
+const SIG_KEY='mc_sig_v1';
+function sigGet(){try{return localStorage.getItem(SIG_KEY)||''}catch(e){return ''}}
+function sigNorm(v){return String(v||'').trim().replace(/^https?:\/\//i,'').replace(/[\/\s].*$/,'').toLowerCase()}
+function sigApply(){
+  const h=sigNorm(sigGet());
+  for(let i=PEER_SERVERS.length-1;i>=0;i--)if(PEER_SERVERS[i]&&PEER_SERVERS[i].mc)PEER_SERVERS.splice(i,1);
+  if(h&&/^[a-z0-9.-]+$/.test(h))PEER_SERVERS.unshift({mc:1,host:h,port:443,path:'/',secure:true});
+  ACCNET.srv=0;
+}
+sigApply();
+async function sigCheck(){
+  const out=document.getElementById('sigstat');const h=sigNorm((document.getElementById('sigin')||{}).value||sigGet());
+  const say=(t,c)=>{if(out){out.textContent=t;out.style.color=c||''}};
+  if(!h)return say('Адрес пустой: используется публичный сервер.','');
+  if(!/^[a-z0-9.-]+$/.test(h))return say('Адрес некорректный. Пример: mc-signal.ваш-ник.workers.dev','#fecdd3');
+  say('Проверяю '+h+'…','');
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch('https://'+h+'/peerjs/id',{signal:ctl.signal,cache:'no-store'});
+    if(!r.ok)return say('Сервер ответил HTTP '+r.status+'. Проверь, что Worker опубликован и адрес верный.','#fecdd3');
+    const id=(await r.text()).trim();
+    if(!/^[a-z0-9]{8,64}$/i.test(id))return say('Адрес отвечает, но это не сервер MetaChess.','#fecdd3');
+    say('Сервер доступен ✓. Перезагрузи игру, чтобы применить адрес.','#a7f3d0');
+  }catch(e){
+    say(e&&e.name==='AbortError'?'Нет ответа за 8 секунд: сервер недоступен из твоей сети.':'Нет связи с '+h+'. Проверь адрес и попробуй другую сеть.','#fecdd3');
+  }finally{clearTimeout(tm)}
+}
+document.addEventListener('click',e=>{
+  const T=e.target;if(!T||!T.closest)return;const el=T.closest('[data-a]');if(!el)return;
+  if(el.dataset.a==='sigcheck'){e.stopImmediatePropagation();e.preventDefault();sigCheck();return}
+  if(el.dataset.a==='sigclear'){e.stopImmediatePropagation();e.preventDefault();try{localStorage.removeItem(SIG_KEY)}catch(x){}const i=document.getElementById('sigin');if(i)i.value='';sigApply();toast({icon:'📡',title:'Сервер связи сброшен',text:'Перезагрузи игру',ttl:4000});return}
+},true);
+document.addEventListener('change',e=>{
+  if(!e.target||e.target.id!=='sigin')return;
+  const h=sigNorm(e.target.value);
+  try{h?localStorage.setItem(SIG_KEY,h):localStorage.removeItem(SIG_KEY)}catch(x){}
+  sigApply();toast({icon:'📡',title:'Адрес сервера сохранён',text:'Перезагрузи игру, чтобы применить',ttl:5000});
+});
+
 theme();render();
 
 /* pinch zoom for move grid */
