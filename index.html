@@ -2758,7 +2758,7 @@ const AI_DEF={
  url:AI_PRESETS.zveno.url,
  model:AI_PRESETS.zveno.model,
  key:'',
- persona:'Ты дерзкий шахматный соперник. Отвечай по-русски, 1–2 предложения, с характером.',
+ persona:'Ты умный и чуть дерзкий собеседник в MetaChess. Отвечай по-русски, по делу, без воды. Длину ответа подстраивай под вопрос.',
  chat:0,
  talk:0,
  strict:1,
@@ -2791,7 +2791,13 @@ function aiExtractContent(j){
  let t=msg.content;
  if(Array.isArray(t))t=t.map(p=>typeof p==='string'?p:(p&&(p.text||p.content)||'')).join('');
  if(typeof t==='string'&&t.trim())return t.trim();
- if(typeof msg.reasoning==='string'&&msg.reasoning.trim())return msg.reasoning.trim();
+ /* DeepSeek reasoner / o1-style: иногда текст в reasoning_content */
+ const reason=msg.reasoning_content||msg.reasoning||ch.reasoning_content||ch.reasoning;
+ if(typeof reason==='string'&&reason.trim()){
+  /* если content пуст — вернём сжатый итог рассуждения */
+  const lines=reason.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  return lines.slice(-6).join(' ').slice(0,1200);
+ }
  if(typeof j.output_text==='string'&&j.output_text.trim())return j.output_text.trim();
  return null;
 }
@@ -2832,8 +2838,17 @@ async function aiPost(messages,{timeout=S.ai.timeout||60000,jsonMode=false,tempe
     h['X-Title']='MetaChess';
    }
    const body={model:String(S.ai.model).trim(),messages,temperature:o.temperature!=null?o.temperature:0.35};
+   if(o.max_tokens!=null)body.max_tokens=o.max_tokens;
    if(o.frequency_penalty!=null)body.frequency_penalty=o.frequency_penalty;
    if(o.presence_penalty!=null)body.presence_penalty=o.presence_penalty;
+   /* reasoner-модели DeepSeek плохо дружат с temperature/penalties — не шлём лишнее */
+   const mname=String(S.ai.model||'').toLowerCase();
+   if(/reasoner|r1|thinking/i.test(mname)){
+    delete body.temperature;
+    delete body.frequency_penalty;
+    delete body.presence_penalty;
+    if(body.max_tokens==null)body.max_tokens=2048;
+   }
    /* response_format ломает часть моделей Zveno — только если явно нужно */
    if(rf&&!/zveno\.ai/i.test(endpoint))body.response_format={type:'json_object'};
    let fetchUrl=endpoint;
@@ -3194,7 +3209,7 @@ const aiSettings=()=>{
 <label><input type="checkbox" data-ai="vision" ${S.ai.vision?'checked':''}> Картинка доски (vision-модели)</label>
 <div class="row"><button data-a="aitest" class="on">Проверить подключение</button></div>
 <p id="aistat" class="hint">Проверка шлёт короткий запрос. Итоговый URL: <code style="word-break:break-all">${esc(aiEndpoint()||'—')}</code></p>
-<p class="hint"><b>Zveno:</b> zveno.ai → API keys → ключ. Модель по умолчанию <code>deepseek/deepseek-v4.1-flash-1017</code>. URL: <code>https://api.zveno.ai/v1</code>.<br>
+<p class="hint"><b>Zveno:</b> zveno.ai → API keys → ключ. Модель по умолчанию <code>deepseek/deepseek-v4.1-flash-1017</code> (быстрая). Для более «умных» ответов в чате попробуй полную chat-модель DeepSeek, не flash. URL: <code>https://api.zveno.ai/v1</code>.<br>
 401 — неверный ключ. Если «Проверить подключение» пишет про CORS — нужен свой прокси (Cloudflare Worker): публичные ненадёжны, и через них проходит твой ключ. Если пишет, что сервер не отвечает — выключи или смени VPN. 429 — лимит.</p>`;
 };
 let bbusy=0;
@@ -3782,11 +3797,16 @@ function aiChatHist(){
 }
 async function aiAskChat(userText,o={}){
  const msgs=[];
- const persona=(S.ai&&String(S.ai.persona||'').trim())||'Ты дерзкий шахматный собеседник. Отвечай по-русски, 1–3 предложения, с характером.';
+ const persona=(S.ai&&String(S.ai.persona||'').trim())||'Ты умный собеседник в шахматном приложении MetaChess. Отвечай по-русски, по делу, с характером, без воды.';
  msgs.push({role:'system',content:persona});
- msgs.push({role:'system',content:'Контекст: обычный чат в MetaChess, это не твой ход в партии. Не предлагай JSON-ходы и не пиши «я хожу…», если тебя об этом не просили. Отвечай по сути последнего сообщения пользователя, без шаблонных повторов и без бессмысленных отговорок.'});
+ msgs.push({role:'system',content:'Это чат, а не ход в партии. Не выдавай JSON-ходы и не пиши «я хожу…», если тебя об этом не просили. Отвечай именно на последнее сообщение: если вопрос содержательный — рассуждай кратко и по существу (можно 3–8 предложений); если шутка или короткое приветствие — ответь коротко. Не повторяй одни и те же заготовки.'});
+ /* лёгкий контекст позиции — только если есть доска, без принуждения ходить */
+ try{
+  if(typeof buildAiContext==='function'&&typeof B!=='undefined'&&B){
+   msgs.push({role:'system',content:'Справка о текущей партии (не обязан ходить, только если спросили):\n'+buildAiContext()});
+  }
+ }catch(e){}
  if(o.system)msgs.push({role:'system',content:o.system});
- /* больше истории — модель меньше «забывает» тон */
  msgs.push(...aiChatHist());
  if(o.image){
   msgs.push({role:'user',content:[
@@ -3794,12 +3814,14 @@ async function aiAskChat(userText,o={}){
    {type:'image_url',image_url:{url:o.image}}
   ]});
  }else msgs.push({role:'user',content:String(userText||'')});
+ const isReason=/reasoner|r1|thinking/i.test(String((S.ai&&S.ai.model)||''));
  return aiPost(msgs,{
-  timeout:o.timeout||90000,
+  timeout:o.timeout||(isReason?120000:90000),
   jsonMode:false,
-  temperature:o.temperature!=null?o.temperature:0.95,
-  frequency_penalty:0.7,
-  presence_penalty:0.45
+  temperature:o.temperature!=null?o.temperature:(isReason?undefined:0.8),
+  max_tokens:isReason?2048:900,
+  frequency_penalty:isReason?undefined:0.4,
+  presence_penalty:isReason?undefined:0.3
  });
 }
 function aiChatSend(text,media){
