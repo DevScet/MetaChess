@@ -910,7 +910,7 @@ const std=()=>{
  }
  return b};
 
-const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
+const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];GAME_REC=null;linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
 const save=()=>{try{
   const game={b:enc(B),turn,ep,last,over,note,cap:CAPT,duck,duckPend,moves:MOVES,rec:REC,cur,fogged};
   localStorage.setItem('cp3',JSON.stringify({C,start,S,specials,game}));
@@ -1722,6 +1722,8 @@ function fin(cp){
  status();
  snd(over?'e':inCheck(B,turn)?'k':cp?'c':'m');
  REC.push(snap());cur=REC.length-1;
+ /* снимок партии для анализа: не перетирается сетевым unpack/rebuild */
+ if(over)GAME_REC=REC.slice();
 
  const allHuman=playersList().every(c=>(S.ctl[c]||'h')==='h');
  if(S.fog.pass&&allHuman&&!over){
@@ -2037,6 +2039,7 @@ const unpack=(z,opts={})=>{const d=JSON.parse(decodeURIComponent(escape(atob(z))
   }
   cur=REC.length-1;
  }else{REC=[snap()];cur=0}
+ if(over&&REC.length>1)GAME_REC=REC.slice();
  /* linkPlay только для ссылок #g=, не для сетевой комнаты */
  if(opts.fromNet){linkPlay=0}
  else{
@@ -3774,7 +3777,7 @@ function botCheck(){if(over||pend||S.paused||bbusy||cur!=REC.length-1||anMode)re
  $('#st').textContent='Бот думает…';setTimeout(()=>{bbusy=0;botMove()},500)}
 
 /* ========== АНАЛИЗАТОР ПАРТИЙ ========== */
-let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0;
+let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0,GAME_REC=null;
 /* пороги классификации (потеря в «сантипешках» относительно лучшего хода, с точки зрения ходавшего) */
 const ANTH={brilliant:-80,best:15,good:40,inacc:90,mistake:180}; /* blunder > mistake */
 const sqName=(r,c)=>(COLS_LETTERS[c]||'?')+(BH()-r);
@@ -3822,15 +3825,17 @@ function anMoveLabel(from,to,p,cap){
  return(p&&!P[p.t].pw?n:'')+sqName(from[0],from[1])+(cap?'x':'-')+sqName(to[0],to[1]);
 }
 function runAnalysis(){
- if(anBusy||REC.length<2)return;
+ const src=(GAME_REC&&GAME_REC.length>1)?GAME_REC:REC;
+ if(anBusy||src.length<2)return;
  anBusy=1;anCancel=0;anData=[];anIdx=0;anMode=1;
- const total=REC.length-1;
+ const total=src.length-1;
  const step=i=>{
   if(anCancel){anBusy=0;renderAn();return}
-  if(i>=total){anBusy=0;anIdx=total;load(REC.length-1);renderAn();return}
-  /* позиция до хода i (REC[i] — после хода) */
-  const before=JSON.parse(REC[i]);
-  const after=JSON.parse(REC[i+1]);
+  if(i>=total){anBusy=0;anIdx=total;/* восстановить финал из снимка анализа */
+   const fin=JSON.parse(src[src.length-1]);B=fin.b;ep=fin.ep;turn=fin.turn;last=fin.last;over=fin.over;note=fin.note;CAPT=fin.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=fin.duck||null;duckPend=fin.duckPend||0;cur=REC.length-1;sel=null;mv=[];pend=null;dropSel=null;renderAn();return}
+  /* позиция до хода i (src[i] — после хода) */
+  const before=JSON.parse(src[i]);
+  const after=JSON.parse(src[i+1]);
   const X=before.b,col=before.turn;
   const last=after.last; /* [[fr,fc],[tr,tc]] */
   const played=last?[last[0][0],last[0][1],last[1][0],last[1][1]]:null;
@@ -3875,12 +3880,18 @@ function cancelAnalysis(){anCancel=1}
 function closeAnalysis(){
  anMode=0;anData=[];anBusy=0;anCancel=1;
  $('#an').className='';$('#an').innerHTML='';
- if(over)load(REC.length-1);else render();
+ if(over){
+  const src=(GAME_REC&&GAME_REC.length)?GAME_REC:REC;
+  if(src.length){const fin=JSON.parse(src[src.length-1]);B=fin.b;ep=fin.ep;turn=fin.turn;last=fin.last;over=fin.over;note=fin.note;CAPT=fin.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=fin.duck||null;duckPend=fin.duckPend||0;cur=REC.length-1;sel=null;mv=[];pend=null;dropSel=null}
+  render();
+ }else render();
 }
 function gotoAn(idx){
- /* idx — индекс хода в anData (0-based), позиция после хода = REC[idx+1] */
+ /* idx — индекс хода в anData (0-based), позиция после хода = src[idx+1] */
+ const src=(GAME_REC&&GAME_REC.length>1)?GAME_REC:REC;
  anIdx=idx+1;
- load(Math.min(idx+1,REC.length-1));
+ const i=Math.min(idx+1,src.length-1);
+ if(src[i]){const d=JSON.parse(src[i]);B=d.b;ep=d.ep;turn=d.turn;last=d.last;over=d.over;note=d.note;CAPT=d.cap||{};playersList().forEach(c=>{if(!CAPT[c])CAPT[c]=[]});duck=d.duck||null;duckPend=d.duckPend||0;sel=null;mv=[];pend=null;dropSel=null}
  /* подсветка сыгранного хода уже в last из snap; сбрасываем «лучший ход» */
  sel=null;mv=[];
  render();
@@ -4347,6 +4358,7 @@ try{
       duck=s.game.duck||null;duckPend=s.game.duckPend||0;MOVES=s.game.moves||[];
       if(Array.isArray(s.game.rec)&&s.game.rec.length){REC=s.game.rec;cur=Math.min(+s.game.cur||0,REC.length-1)}
       else{REC=[snap()];cur=0}
+      if(over&&REC.length>1)GAME_REC=REC.slice();
       fogged=0;
     }catch(e){console.warn('restore game',e)}
   }
@@ -4482,7 +4494,12 @@ function accMsg(m,c,fid){
  if(m.t==='ping'){try{c.send({t:'pong',from:accSelf()})}catch(e){}if(fr){ACCNET.online[fid]=Date.now();accPaintBox()}return}
  if(m.t==='freq'){accOnFriendReq(fid,nm,m,c);return}
  if(m.t==='facc'){
-  if(fr&&fr.st==='pending'&&fr.k&&m.k===fr.k){fr.st='ok';fr.name=nm;accSave();if(from.av)accThumb(from.av).then(t=>{if(t){fr.av=t;accSave();accPaintBox()}});toast({icon:'🤝',title:nm+' принял заявку',ttl:4500});accPaintBox()}
+  /* принять, если ждём подтверждения (взаимные заявки раньше ломались из‑за разных ключей) */
+  if(fr&&fr.st==='pending'){
+   fr.st='ok';fr.name=nm;if(m.k&&!fr.k)fr.k=String(m.k).slice(0,32);accSave();
+   if(from.av)accThumb(from.av).then(t=>{if(t){fr.av=t;accSave();accPaintBox()}});
+   toast({icon:'🤝',title:nm+' принял заявку',ttl:4500});accPaintBox();
+  }
   return;
  }
  if(m.t==='inv'){accOnInvite(fid,nm,m,c);return}
@@ -4492,8 +4509,11 @@ function accMsg(m,c,fid){
 /* --- друзья --- */
 function accOnFriendReq(fid,nm,m,c){
  const fr=ACC.friends[fid];
- if(fr&&fr.st==='ok'){if(fr.k&&m.k===fr.k){try{c.send({t:'facc',from:accSelf(),k:fr.k})}catch(e){}}return}
- if(fr&&fr.st==='pending'){fr.st='ok';fr.name=nm;fr.k=fr.k||String(m.k||'').slice(0,32);accSave();try{c.send({t:'facc',from:accSelf(),k:fr.k})}catch(e){}toast({icon:'🤝',title:'Вы с '+nm+' теперь друзья',ttl:4500});accPaintBox();return}
+ const theirK=String(m.k||'').slice(0,32);
+ /* уже друзья — всегда подтверждаем их ключом, чтобы у них снялся pending */
+ if(fr&&fr.st==='ok'){try{c.send({t:'facc',from:accSelf(),k:theirK||fr.k})}catch(e){}return}
+ /* взаимная заявка: оба pending → сразу друзья; в ответ шлём ИХ ключ, чтобы прошла проверка у них */
+ if(fr&&fr.st==='pending'){fr.st='ok';fr.name=nm;fr.k=fr.k||theirK;accSave();try{c.send({t:'facc',from:accSelf(),k:theirK||fr.k})}catch(e){}toast({icon:'🤝',title:'Вы с '+nm+' теперь друзья',ttl:4500});accPaintBox();return}
  ACC.reqs[fid]={id:fid,name:nm,k:String(m.k||'').slice(0,32),ts:Date.now(),av:null};
  if(m.from&&m.from.av)accThumb(m.from.av).then(t=>{if(t&&ACC.reqs[fid]){ACC.reqs[fid].av=t;accSave();accPaintBox()}});
  accSave();accPaintBox();
