@@ -769,6 +769,13 @@ input[type=range]{accent-color:var(--acc)}
 #netdock .nb.me .av{display:none}
 #netdock .nb .bubble{cursor:pointer}
 #netdock .nb .bubble:active{opacity:.92}
+#netdock .nb .media{display:block;margin:4px 0 2px;max-width:min(240px,70vw);border-radius:12px;overflow:hidden}
+#netdock .nb .media img,#netdock .nb .media video{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;background:transparent}
+#netdock .nb .media video{background:#000}
+#netdock .net-input{gap:4px}
+#netdock .net-input .att{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(12,18,36,.7);color:var(--fg);font-size:18px;flex-shrink:0;padding:0;display:flex;align-items:center;justify-content:center}
+#netdock .net-tabs{flex-wrap:wrap}
+#netdock .net-tabs button{min-width:calc(33% - 4px)}
 .pc.nat img{filter:none!important}
 
 label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;color:var(--dim);margin-top:2px}
@@ -3389,7 +3396,7 @@ function netApply(msg,fromPeerId){
  }
  if(msg.type==='chat'&&msg.text){
   if(msg.av&&msg.peerId){NET.avatars=NET.avatars||{};NET.avatars[msg.peerId]=msg.av}
-  const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text).slice(0,300),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId,reply:msg.reply||null};
+  const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text||'').slice(0,500),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId,reply:msg.reply||null,media:msg.media||null};
   NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
   if(line.who!=='me'&&line.who!=='sys'&&!NET.dockOpen)NET.unread=(NET.unread||0)+1;
   try{save()}catch(e){}
@@ -3596,20 +3603,193 @@ function syncNetName(){
  try{sessionStorage.setItem('netName',NET.myName)}catch(e){}
  return NET.myName;
 }
-function netChatSend(text){
- text=(text||'').trim();if(!text)return;
+
+/* --- вложения: картинки (с альфой) и видео --- */
+const MEDIA_IMG_MAX=280000,MEDIA_VID_MAX=900000,MEDIA_SIDE=960;
+function chatMediaHtml(m){
+ if(!m||!m.media||!m.media.data)return'';
+ const d=m.media;
+ if(d.kind==='video')return `<div class="media"><video src="${d.data}" controls playsinline preload="metadata"></video></div>`;
+ return `<div class="media"><img src="${d.data}" alt="" loading="lazy"></div>`;
+}
+function chatHasAlpha(img){
+ try{
+  const w=Math.min(img.naturalWidth||img.width,80),h=Math.min(img.naturalHeight||img.height,80);
+  if(!w||!h)return false;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(img,0,0,w,h);
+  const data=x.getImageData(0,0,w,h).data;
+  for(let i=3;i<data.length;i+=4)if(data[i]<248)return true;
+ }catch(e){}
+ return false;
+}
+function chatCompressImage(file){
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file);
+  const im=new Image();
+  im.onload=()=>{
+   try{
+    const hasA=chatHasAlpha(im)||/png|webp|gif/i.test(file.type);
+    let w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+    const scale=Math.min(1,MEDIA_SIDE/Math.max(w,h,1));
+    w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const x=c.getContext('2d');
+    if(!hasA){x.fillStyle='#0b1020';x.fillRect(0,0,w,h)}
+    x.drawImage(im,0,0,w,h);
+    let data='',mime='';
+    if(hasA){
+     /* прозрачность сохраняем */
+     data=c.toDataURL('image/png');mime='image/png';
+     if(data.length>MEDIA_IMG_MAX){
+      try{const w2=c.toDataURL('image/webp',0.9);if(w2&&w2.length<data.length){data=w2;mime='image/webp'}}catch(e){}
+     }
+     let side=Math.min(w,h);
+     while(data.length>MEDIA_IMG_MAX&&side>120){
+      side=Math.round(side*0.82);
+      const sc=side/Math.max(w,h);
+      const nw=Math.max(1,Math.round(w*sc)),nh=Math.max(1,Math.round(h*sc));
+      const c2=document.createElement('canvas');c2.width=nw;c2.height=nh;
+      c2.getContext('2d').drawImage(c,0,0,nw,nh);
+      data=c2.toDataURL('image/png');mime='image/png';
+      w=nw;h=nh;
+     }
+    }else{
+     let q=0.86;data=c.toDataURL('image/jpeg',q);mime='image/jpeg';
+     while(data.length>MEDIA_IMG_MAX&&q>0.45){q-=0.1;data=c.toDataURL('image/jpeg',q)}
+     let side=Math.min(w,h);
+     while(data.length>MEDIA_IMG_MAX&&side>120){
+      side=Math.round(side*0.8);
+      const sc=side/Math.max(w,h);
+      const nw=Math.max(1,Math.round(w*sc)),nh=Math.max(1,Math.round(h*sc));
+      const c2=document.createElement('canvas');c2.width=nw;c2.height=nh;
+      const x2=c2.getContext('2d');x2.fillStyle='#0b1020';x2.fillRect(0,0,nw,nh);x2.drawImage(im,0,0,nw,nh);
+      data=c2.toDataURL('image/jpeg',0.72);mime='image/jpeg';w=nw;h=nh;
+     }
+    }
+    URL.revokeObjectURL(url);
+    if(data.length>MEDIA_IMG_MAX*1.15)return rej(new Error('Картинка слишком большая даже после сжатия'));
+    res({kind:'image',mime,data,w,h,alpha:!!hasA});
+   }catch(e){URL.revokeObjectURL(url);rej(e)}
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Не удалось прочитать изображение'))};
+  im.src=url;
+ });
+}
+function chatCompressVideo(file){
+ return new Promise((res,rej)=>{
+  if(file.size>MEDIA_VID_MAX)return rej(new Error('Видео больше ~'+(MEDIA_VID_MAX/1000|0)+' КБ. Сожми или выбери короткое клип.'));
+  const rd=new FileReader();
+  rd.onload=()=>{
+   const data=rd.result;
+   if(typeof data!=='string'||data.length>MEDIA_VID_MAX*1.4)return rej(new Error('Видео слишком большое для отправки по сети'));
+   res({kind:'video',mime:file.type||'video/mp4',data,name:file.name||'video'});
+  };
+  rd.onerror=()=>rej(new Error('Не удалось прочитать видео'));
+  rd.readAsDataURL(file);
+ });
+}
+async function chatPrepareMedia(file){
+ if(!file)return null;
+ const t=(file.type||'').toLowerCase();
+ if(t.startsWith('image/'))return chatCompressImage(file);
+ if(t.startsWith('video/'))return chatCompressVideo(file);
+ /* неизвестный тип — пробуем как картинку, иначе как файл-видео по размеру */
+ if(/\.(png|jpe?g|gif|webp|bmp|heic)$/i.test(file.name||''))return chatCompressImage(file);
+ if(file.size<=MEDIA_VID_MAX)return chatCompressVideo(file);
+ throw new Error('Формат не поддерживается. Нужны изображение или небольшое видео.');
+}
+function chatSendMediaClick(){
+ const inp=document.getElementById('chatmedia');
+ if(inp){inp.value='';inp.click()}
+}
+async function chatOnMediaPicked(file){
+ if(!file)return;
+ try{
+  toast({icon:'⏳',title:'Готовлю файл…',ttl:2000});
+  const media=await chatPrepareMedia(file);
+  const text=(document.getElementById('netchatin')&&document.getElementById('netchatin').value)||'';
+  if(NET.chatMode==='friend'){
+   if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга',ttl:2500});return}
+   fchatSend(NET.chatFriend,text,media);
+  }else if(NET.chatMode==='ai'){
+   aiChatSend(text,media);
+  }else{
+   netChatSend(text,media);
+  }
+  const ti=document.getElementById('netchatin');if(ti)ti.value='';
+ }catch(e){toast({icon:'⚠',title:'Не отправилось',text:String(e.message||e),ttl:4500})}
+}
+
+/* отдельный чат с нейросетью */
+const AICHAT_KEY='mc_aichat_v1';
+let AICHAT=[];
+function aiChatLoad(){try{AICHAT=JSON.parse(localStorage.getItem(AICHAT_KEY)||'[]');if(!Array.isArray(AICHAT))AICHAT=[]}catch(e){AICHAT=[]}}
+function aiChatSave(){try{localStorage.setItem(AICHAT_KEY,JSON.stringify(AICHAT.slice(-120)))}catch(e){}}
+function aiChatSend(text,media){
+ text=String(text||'').trim();
+ if(!text&&!media)return;
+ if(!S.ai||!S.ai.url){toast({icon:'🤖',title:'Сначала укажи API нейросети в настройках',ttl:4000});return}
+ const rep=NET.replyTo?{text:String(NET.replyTo.text||'').slice(0,120),name:NET.replyTo.name||'',ts:NET.replyTo.ts}:null;
+ const mine={who:'me',name:NET.myName||(ACC&&ACC.name)||'Я',text,ts:Date.now(),reply:rep,media:media||null};
+ AICHAT.push(mine);if(AICHAT.length>120)AICHAT.shift();aiChatSave();
+ NET.replyTo=null;netPaintChat(true);netEnsureDock(1);
+ const wait={who:'ai',name:'Нейросеть',text:'Думаю…',ts:Date.now()+1};
+ AICHAT.push(wait);netPaintChat(true);
+ const userPayload=text||(media&&media.kind==='image'?'[картинка]':media&&media.kind==='video'?'[видео]':'');
+ /* vision: картинка в запросе, если включено или просто есть image */
+ const opts={timeout:90000,temperature:0.85};
+ const prevVision=S.ai.vision;
+ const run=async()=>{
+  try{
+   let r;
+   if(media&&media.kind==='image'&&media.data){
+    S.ai.vision=1;
+    /* временно подменим boardImageDataUrl через o.image */
+    r=await aiAskMedia(userPayload,media.data,opts);
+   }else if(media&&media.kind==='video'){
+    r=await aiAsk(userPayload+'\n(Пользователь приложил видео; опиши, что можно сказать по подписи, само видео модель может не видеть.)',opts);
+   }else r=await aiAsk(userPayload,opts);
+   const ans=r==null?('Ошибка: '+(AI_LAST_ERROR||'нет ответа')):String(r).trim();
+   wait.text=ans;aiChatSave();
+   CHAT.hist.push({role:'user',content:userPayload},{role:'assistant',content:ans});
+  }catch(e){wait.text='Ошибка: '+e}
+  finally{S.ai.vision=prevVision;netPaintChat(true)}
+ };
+ run();
+}
+async function aiAskMedia(userText,imgUrl,o={}){
+ const msgs=[];
+ msgs.push({role:'system',content:S.ai.persona||'Ты дружелюбный помощник в шахматной игре MetaChess.'});
+ try{msgs.push({role:'system',content:buildAiContext()})}catch(e){}
+ if(o.system)msgs.push({role:'system',content:o.system});
+ msgs.push(...(CHAT.hist||[]).slice(-6));
+ msgs.push({role:'user',content:[
+  {type:'text',text:String(userText||'Что на картинке?')},
+  {type:'image_url',image_url:{url:imgUrl}}
+ ]});
+ return aiPost(msgs,{timeout:o.timeout||90000,jsonMode:false,temperature:o.temperature!=null?o.temperature:0.85});
+}
+aiChatLoad();
+
+function netChatSend(text,media){
+ text=(text||'').trim();if(!text&&!media)return;
  const name=syncNetName();
  const av=myAvData();
  const rep=NET.replyTo?{text:String(NET.replyTo.text||'').slice(0,120),name:NET.replyTo.name||'',ts:NET.replyTo.ts}:null;
- const msg={type:'chat',text,name,peerId:netMyId(),av,reply:rep};
- const line={who:'me',name,text,ts:Date.now(),av,peerId:netMyId(),reply:rep};
+ const mediaSafe=media&&media.data&&media.data.length<(media.kind==='video'?MEDIA_VID_MAX*1.5:MEDIA_IMG_MAX*1.5)?{kind:media.kind,mime:media.mime,data:media.data,w:media.w,h:media.h,alpha:!!media.alpha}:null;
+ const msg={type:'chat',text,name,peerId:netMyId(),av,reply:rep,media:mediaSafe};
+ const line={who:'me',name,text,ts:Date.now(),av,peerId:netMyId(),reply:rep,media:mediaSafe};
  NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
  CHAT.log.push(line);if(CHAT.log.length>120)CHAT.log.shift();
  NET.replyTo=null;
- if(netIsHost())netBroadcast(msg);
- else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
- /* если чат с ИИ включён — дублируем вопрос нейросети */
- if(S.ai.chat&&S.ai.url&&!S.ai.silent&&typeof aiIsPlayer==='function'&&aiIsPlayer()){
+ try{
+  if(netIsHost())netBroadcast(msg);
+  else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg);
+ }catch(e){toast({icon:'⚠',title:'Не удалось отправить в комнату',text:'Файл слишком большой для канала',ttl:3500})}
+ /* старый режим: дублировать в ИИ только если не отдельный ИИ-чат */
+ if(NET.chatMode!=='ai'&&S.ai.chat&&S.ai.url&&!S.ai.silent&&typeof aiIsPlayer==='function'&&aiIsPlayer()){
   const i=CHAT.log.length;
   CHAT.log.push({who:'ai',name:'Нейросеть',text:'Нейросеть думает…',ts:Date.now()});
   NET.chat.push({who:'ai',name:'Нейросеть',text:'Нейросеть думает…',ts:Date.now()});
@@ -3631,9 +3811,20 @@ function netPaintChat(stickBottom){
  if(!body)return;
  const nearBottom=body.scrollHeight-body.scrollTop-body.clientHeight<80;
  let html='';
- if(NET.chatMode==='friend'){
+ if(NET.chatMode==='ai'){
+  html=(AICHAT||[]).slice(-100).map((m,idx)=>{
+   if(m.who==='sys')return `<div class="nb sys"><div class="bubble">${esc(m.text||'')}</div></div>`;
+   const kind=m.who==='ai'?'ai':(m.who==='me'?'me':'peer');
+   const name=m.who==='me'?'':`<span class="nm">${esc(m.name||'Нейросеть')}</span>`;
+   const rq=m.reply?`<span class="reply-q">${esc((m.reply.name?m.reply.name+': ':'')+(m.reply.text||''))}</span>`:'';
+   const av=kind==='me'?'':avHtml(kind,m);
+   const med=chatMediaHtml(m);
+   const txt=m.text?esc(m.text):'';
+   return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+  }).join('')||'<div class="nb sys"><div class="bubble">Чат с нейросетью. Можно слать текст и картинки (если API умеет vision). История хранится на устройстве.</div></div>';
+ }else if(NET.chatMode==='friend'){
   const fid=NET.chatFriend;
-  if(!fid){html='<div class="nb sys"><div class="bubble">Выбери друга выше — переписка хранится на устройстве и уходит, когда он в сети.</div></div>'}
+  if(!fid){html='<div class="nb sys"><div class="bubble">Выбери друга выше — переписка и вложения хранятся на устройстве.</div></div>'}
   else{
    const list=fchatList(fid).slice(-120);
    html=list.map((m,idx)=>{
@@ -3641,8 +3832,10 @@ function netPaintChat(stickBottom){
     const name=m.from==='me'?'':`<span class="nm">${esc(m.name||'Друг')}</span>`;
     const rq=m.reply?`<span class="reply-q">${esc((m.reply.name?m.reply.name+': ':'')+(m.reply.text||''))}</span>`:'';
     const av=kind==='me'?'':avHtml('peer',{av:m.av,name:m.name,peerId:null});
-    return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${esc(m.text)}</div></div>`;
-   }).join('')||'<div class="nb sys"><div class="bubble">Напиши первое сообщение другу. История не пропадёт после перезагрузки.</div></div>';
+    const med=chatMediaHtml(m);
+    const txt=m.text?esc(m.text):'';
+    return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+   }).join('')||'<div class="nb sys"><div class="bubble">Напиши или прикрепи фото/видео. История не пропадёт после перезагрузки.</div></div>';
   }
  }else{
   const merged=[];
@@ -3656,10 +3849,11 @@ function netPaintChat(stickBottom){
    const kind=m.who==='ai'?'ai':(m.who==='me'?'me':'peer');
    const name=m.who==='me'?'':`<span class="nm">${esc(m.name||(m.who==='ai'?'Нейросеть':'Игрок'))}</span>`;
    const rq=m.reply?`<span class="reply-q">${esc((m.reply.name?m.reply.name+': ':'')+(m.reply.text||''))}</span>`:'';
-   /* свои сообщения — только пузырь, без второй аватарки рядом */
    const av=kind==='me'?'':avHtml(kind,m);
-   return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${esc(m.text)}</div></div>`;
-  }).join('')||'<div class="nb sys"><div class="bubble">Общий чат комнаты. Можно отвечать на любые сообщения, включая свои.</div></div>';
+   const med=chatMediaHtml(m);
+   const txt=m.text?esc(m.text):'';
+   return `<div class="nb ${kind}" data-a="chatreply" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+  }).join('')||'<div class="nb sys"><div class="bubble">Чат комнаты: текст, фото и короткое видео. PNG/WebP с прозрачностью уходят без фона.</div></div>';
  }
  body.innerHTML=html;
  if(stickBottom||nearBottom)body.scrollTop=body.scrollHeight;
@@ -3822,23 +4016,23 @@ function netEnsureDock(force){
  dock.hidden=!NET.dockOpen;
  if(NET.dockOpen){
   fab.classList.remove('edge-hide','edge-left','edge-right');
-  const mode=NET.chatMode==='friend'?'friend':'room';
-  const title=mode==='friend'?'Чат с другом':(NET.peer?(NET.lobby?'Лобби':'Чат комнаты'):'Чат');
+  const mode=NET.chatMode==='friend'?'friend':(NET.chatMode==='ai'?'ai':'room');
+  const title=mode==='friend'?'Чат с другом':mode==='ai'?'Нейросеть':(NET.peer?(NET.lobby?'Лобби':'Чат комнаты'):'Чат');
   const focused=document.activeElement&&document.activeElement.id==='netchatin';
   const val=focused?document.activeElement.value:null;
   const needBuild=force||!document.getElementById('netchatlog')||!document.getElementById('netchatin')||dock.dataset.mode!==mode||dock.dataset.full!==String(!!NET.chatFull)||(!!NET.replyTo)!==!!dock.querySelector('.reply-bar');
   if(needBuild){
    const rbar=NET.replyTo?`<div class="reply-bar"><b>↩ ${esc((NET.replyTo.name?NET.replyTo.name+': ':'')+(NET.replyTo.text||''))}</b><button type="button" data-a="replyx" title="Отмена">✕</button></div>`:'';
    const frOk=ACC?Object.values(ACC.friends).filter(f=>f.st==='ok'):[];
-   const tabs=`<div class="net-tabs"><button type="button" data-a="chmode" data-v="room" class="${mode==='room'?'on':''}">Комната</button><button type="button" data-a="chmode" data-v="friend" class="${mode==='friend'?'on':''}">Друг</button></div>`;
+   const tabs=`<div class="net-tabs"><button type="button" data-a="chmode" data-v="room" class="${mode==='room'?'on':''}">Комната</button><button type="button" data-a="chmode" data-v="friend" class="${mode==='friend'?'on':''}">Друг</button><button type="button" data-a="chmode" data-v="ai" class="${mode==='ai'?'on':''}">ИИ</button></div>`;
    const fbar=mode==='friend'?`<div class="net-friendbar">${frOk.length?frOk.map(f=>`<button type="button" data-a="chfriend" data-v="${f.id}" class="${NET.chatFriend===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'<span class="hint" style="padding:4px 6px">Нет друзей — добавь в профиле</span>'}</div>`:'';
-   const ph=mode==='friend'?(NET.chatFriend?'Сообщение другу…':'Сначала выбери друга'):'Сообщение в комнату…';
-   const stLine=mode==='friend'?(NET.chatFriend?(ACCNET.online[NET.chatFriend]?'друг в сети':'не в сети — сообщение доставится позже'):''):(NET.status||'');
+   const ph=mode==='friend'?(NET.chatFriend?'Сообщение другу…':'Сначала выбери друга'):mode==='ai'?'Спросить нейросеть…':'Сообщение в комнату…';
+   const stLine=mode==='friend'?(NET.chatFriend?(ACCNET.online[NET.chatFriend]?'друг в сети':'не в сети — доставится позже'):''):mode==='ai'?(S.ai&&S.ai.url?'API подключен':'укажи API в настройках'):(NET.status||'');
    dock.innerHTML=`<div class="net-head"><b>${esc(title)}</b><span class="net-st" style="opacity:.85;font-size:12px">${esc(stLine)}</span><span class="net-tools"><button type="button" data-a="chfull" title="${NET.chatFull?'Свернуть':'На весь экран'}">${NET.chatFull?'❐':'⛶'}</button><button type="button" data-a="netdockmin" class="net-x" title="Закрыть">✕</button></span></div>
 ${tabs}${fbar}
 <div class="net-body" id="netchatlog"></div>
 ${rbar}
-<div class="net-input"><input id="netchatin" type="text" maxlength="500" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="send"><button type="button" data-a="netchatsend" title="Отправить">➤</button></div>`;
+<div class="net-input"><button type="button" class="att" data-a="chatmedia" title="Фото или видео">📎</button><input id="chatmedia" type="file" accept="image/*,video/*" hidden><input id="netchatin" type="text" maxlength="500" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="send"><button type="button" data-a="netchatsend" title="Отправить">➤</button></div>`;
    dock.dataset.mode=mode;dock.dataset.full=String(!!NET.chatFull);
    netPaintChat(true);
   }else{
@@ -4234,24 +4428,28 @@ document.addEventListener('click',e=>{
  else if(a=='netinvite'){const t='Приглашение в шахматы!\nКод комнаты: '+(NET.room||'')+'\nОткрой ту же игру → Игра по сети → Войти по коду.';try{navigator.clipboard.writeText(t)}catch(e){}alert(t);return}
  else if(a=='netclaim'){netClaim(v);return}
  else if(a=='netstart'){netStartGame();return}
- else if(a=='netchatsend'){const inp=$('#netchatin');const t=inp&&inp.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга для чата',ttl:2500});return}fchatSend(NET.chatFriend,t)}else netChatSend(t);return}
+ else if(a=='netchatsend'){const inp=$('#netchatin');const t=inp&&inp.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга для чата',ttl:2500});return}fchatSend(NET.chatFriend,t)}else if(NET.chatMode==='ai')aiChatSend(t);else netChatSend(t);return}
+ else if(a=='chatmedia'){chatSendMediaClick();return}
  else if(a=='netdockmin'){NET.dockOpen=0;NET.chatFull=0;NET.unread=0;netEnsureDock();return}
  else if(a=='chatreply'){
   let msg=null;
   if(NET.chatMode==='friend'&&NET.chatFriend){
    msg=fchatList(NET.chatFriend).slice(-120)[+v];
-   if(msg)NET.replyTo={text:msg.text,name:msg.from==='me'?(ACC&&ACC.name)||'Я':(msg.name||'Друг'),ts:msg.ts};
+   if(msg)NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.from==='me'?(ACC&&ACC.name)||'Я':(msg.name||'Друг'),ts:msg.ts};
+  }else if(NET.chatMode==='ai'){
+   msg=(AICHAT||[]).slice(-100)[+v];
+   if(msg&&msg.who!=='sys')NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.name||(msg.who==='me'?'Я':'Нейросеть'),ts:msg.ts};
   }else{
    const merged=[];(NET.chat||[]).forEach(x=>merged.push(x));
    (CHAT.log||[]).forEach(x=>{if(!merged.some(y=>y.ts===x.ts&&y.text===x.text&&y.who===x.who))merged.push(x)});
    merged.sort((a,b)=>(a.ts||0)-(b.ts||0));
    msg=merged.slice(-80)[+v];
-   if(msg&&msg.who!=='sys')NET.replyTo={text:msg.text,name:msg.name||(msg.who==='me'?(NET.myName||'Я'):msg.who==='ai'?'Нейросеть':'Игрок'),ts:msg.ts};
+   if(msg&&msg.who!=='sys')NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name:msg.name||(msg.who==='me'?(NET.myName||'Я'):msg.who==='ai'?'Нейросеть':'Игрок'),ts:msg.ts};
   }
   if(NET.replyTo){netEnsureDock(1);const inp=document.getElementById('netchatin');if(inp)inp.focus()}
   return}
  else if(a=='replyx'){NET.replyTo=null;netEnsureDock(1);return}
- else if(a=='chmode'){NET.chatMode=v==='friend'?'friend':'room';NET.replyTo=null;if(NET.chatMode==='friend'&&!NET.chatFriend&&ACC){const f=Object.values(ACC.friends).find(x=>x.st==='ok');if(f)NET.chatFriend=f.id}netEnsureDock(1);netPaintChat(true);return}
+ else if(a=='chmode'){NET.chatMode=v==='friend'?'friend':(v==='ai'?'ai':'room');NET.replyTo=null;if(NET.chatMode==='friend'&&!NET.chatFriend&&ACC){const f=Object.values(ACC.friends).find(x=>x.st==='ok');if(f)NET.chatFriend=f.id}netEnsureDock(1);netPaintChat(true);return}
  else if(a=='chfriend'){NET.chatFriend=v;NET.chatMode='friend';NET.replyTo=null;NET.unread=0;netEnsureDock(1);netPaintChat(true);return}
  else if(a=='chfull'){NET.chatFull=NET.chatFull?0:1;netEnsureDock(1);layoutChatChrome();return}
  else if(a=='savepos'){savePositionToFolder();return}
@@ -4535,7 +4733,9 @@ try{
   }
 }catch(e){}
 if(location.hash.startsWith('#g='))unpackAny(location.hash.slice(3)).then(()=>render()).catch(()=>{});
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='chatin'){e.preventDefault();sendChat()}if(e.key=='Enter'&&e.target.id=='netchatin'){e.preventDefault();const t=e.target.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга',ttl:2500});return}fchatSend(NET.chatFriend,t)}else{syncNetName();netChatSend(t)}e.target.value=''}});
+
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='chatmedia'&&t.files&&t.files[0]){chatOnMediaPicked(t.files[0]);t.value='';}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='chatin'){e.preventDefault();sendChat()}if(e.key=='Enter'&&e.target.id=='netchatin'){e.preventDefault();const t=e.target.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга',ttl:2500});return}fchatSend(NET.chatFriend,t)}else if(NET.chatMode==='ai')aiChatSend(t);else{syncNetName();netChatSend(t)}e.target.value=''}});
 /* ===== v2.33: аккаунт, друзья, приглашения, привязка устройств ===== */
 const ACC_KEY='mc_acc_v1',ACC_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const FCHAT_KEY='mc_fchat_v1';let FCHATS={},FCHAT_OUT={};
@@ -4646,21 +4846,24 @@ function fchatFlush(fid){
  const left=[];
  (async()=>{
   for(const m of q){
-   const ok=await accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:{id:m.id,text:m.text,ts:m.ts,reply:m.reply||null,name:ACC.name}});
+   const ok=await accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:{id:m.id,text:m.text,ts:m.ts,reply:m.reply||null,name:ACC.name,media:m.media||null}});
    if(!ok)left.push(m);
   }
   FCHAT_OUT[fid]=left;fchatSave();
  })();
 }
-function fchatSend(fid,text){
+function fchatSend(fid,text,media){
  if(!ACC||!fid)return;
- text=String(text||'').trim();if(!text)return;
+ text=String(text||'').trim();
+ if(!text&&!media)return;
  const rep=NET.replyTo?{text:String(NET.replyTo.text||'').slice(0,120),name:NET.replyTo.name||'',ts:NET.replyTo.ts}:null;
- const line={id:accRand(8)+Date.now().toString(36),from:'me',text,ts:Date.now(),reply:rep,name:ACC.name,av:S.avMe||null};
+ const mediaSafe=media&&media.data?{kind:media.kind,mime:media.mime,data:media.data,w:media.w,h:media.h,alpha:!!media.alpha}:null;
+ const line={id:accRand(8)+Date.now().toString(36),from:'me',text,ts:Date.now(),reply:rep,name:ACC.name,av:S.avMe||null,media:mediaSafe};
  fchatPush(fid,line);
  NET.replyTo=null;
- accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:{id:line.id,text:line.text,ts:line.ts,reply:line.reply,name:ACC.name}}).then(ok=>{
-  if(!ok){if(!FCHAT_OUT[fid])FCHAT_OUT[fid]=[];FCHAT_OUT[fid].push(line);if(FCHAT_OUT[fid].length>50)FCHAT_OUT[fid].shift();fchatSave();toast({icon:'📤',title:'Сообщение уйдёт, когда друг будет в сети',ttl:2800})}
+ const payload={id:line.id,text:line.text,ts:line.ts,reply:line.reply,name:ACC.name,media:mediaSafe};
+ accSendOnce(fid,{t:'fmsg',from:accSelfFull(),msg:payload}).then(ok=>{
+  if(!ok){if(!FCHAT_OUT[fid])FCHAT_OUT[fid]=[];FCHAT_OUT[fid].push(line);if(FCHAT_OUT[fid].length>40)FCHAT_OUT[fid].shift();fchatSave();toast({icon:'📤',title:'Уйдёт, когда друг будет в сети',ttl:2800})}
  });
  netPaintChat(true);netEnsureDock(1);
  const inp=document.getElementById('netchatin');if(inp){inp.value='';inp.focus()}
@@ -4668,7 +4871,7 @@ function fchatSend(fid,text){
 function fchatOnMsg(fid,m){
  if(!ACC||!fid||!m||!m.msg)return;
  const msg=m.msg;
- const line={id:msg.id||('f'+Date.now().toString(36)),from:'them',text:String(msg.text||'').slice(0,500),ts:msg.ts||Date.now(),reply:msg.reply||null,name:String((m.from&&m.from.name)||msg.name||'Друг').slice(0,20),av:(m.from&&m.from.av)||null};
+ const line={id:msg.id||('f'+Date.now().toString(36)),from:'them',text:String(msg.text||'').slice(0,500),ts:msg.ts||Date.now(),reply:msg.reply||null,name:String((m.from&&m.from.name)||msg.name||'Друг').slice(0,20),av:(m.from&&m.from.av)||null,media:msg.media||null};
  fchatPush(fid,line);
  if(m.from)accApplyFriendProfile(fid,m.from);
  if(!(NET.dockOpen&&NET.chatMode==='friend'&&NET.chatFriend===fid)){
