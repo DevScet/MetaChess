@@ -749,6 +749,11 @@ input[type=range]{accent-color:var(--acc)}
 .sheet .stats div{padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);text-align:center}
 .sheet .stats b{display:block;font:800 18px/1.1 Manrope,sans-serif}
 .sheet .stats small{font-size:11px}
+.sheet .hist-list{max-height:min(42dvh,300px);overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 0 0;padding-right:2px}
+.sheet .hist-list .fr{margin:0 0 6px}
+.sheet .hist-list .fr:last-child{margin-bottom:0}
+.sheet button .ico-copy{display:inline-flex;vertical-align:-3px;margin-right:6px}
+.sheet button .ico-copy svg{display:block;width:15px;height:15px}
 .pc.nat img{filter:none!important}
 
 label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;color:var(--dim);margin-top:2px}
@@ -4908,16 +4913,19 @@ function accSheetNew(){return `<div class="sh-h"><h3>Создай профиль
 <div class="row"><button class="ghost sm" data-a="accjoin">У меня уже есть аккаунт</button></div>`}
 function accSheetMain(){
  const s=ACC.stats,st=accState();
- const hist=ACC.hist.slice(0,5).map(h=>`<div class="fr"><span>${h.res==='w'?'🏆':h.res==='l'?'💀':'🤝'}</span><div class="fi"><b>${esc((h.opp&&h.opp.name)||'—')}</b><small>${new Date(h.ts).toLocaleDateString('ru')} · ${h.mv} ходов</small></div></div>`).join('');
+ const histAll=ACC.hist||[];
+ const hist=histAll.slice(0,40).map(h=>`<div class="fr"><span>${h.res==='w'?'🏆':h.res==='l'?'💀':'🤝'}</span><div class="fi"><b>${esc((h.opp&&h.opp.name)||'—')}</b><small>${new Date(h.ts).toLocaleDateString('ru')} · ${h.mv} ходов</small></div></div>`).join('');
+ const copyIco=`<span class="ico-copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" opacity=".95"/><rect x="4" y="4" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>`;
  return `<div class="sh-h">${accAv(ACC.name,S.avMe,'')}<h3>Профиль</h3><span class="pill ${st.cls}">${st.t}</span><button class="ghost" data-a="sheetx">✕</button></div>
 <label class="fld wide"><span>Имя</span><input id="accname" type="text" maxlength="20" value="${esc(ACC.name)}"></label>
 <div class="row"><label class="btn sm" for="avme2" style="margin:0">🖼 Сменить аватар</label><input type="file" accept="image/*" id="avme2" hidden></div>
 <div class="sub">Твой код друга</div>
 <div class="big" style="font-size:22px;letter-spacing:.12em">${accFmt(ACC.id)}</div>
-<div class="row"><button class="sm" data-a="acccopy">⧉ Копировать код</button><button class="sm" data-a="fshare">📨 Ссылка для друга</button></div>
-<div class="sub">Статистика</div>
+<div class="row"><button class="sm" data-a="acccopy">${copyIco}Копировать код</button><button class="sm" data-a="fshare">📨 Ссылка для друга</button></div>
+<details class="fold" id="foldaccstats" ${foldOpen('foldaccstats')}><summary>📊 Статистика · ${s.g} партий</summary><div class="fold-b">
 <div class="stats"><div><b>${s.g}</b><small>партий</small></div><div><b>${s.w}</b><small>побед</small></div><div><b>${s.l}</b><small>поражений</small></div><div><b>${s.d}</b><small>ничьих</small></div></div>
-${hist?`<div class="fl">${hist}</div>`:''}
+${hist?`<div class="hist-list fl">${hist}</div>`:`<p class="hint">Пока нет сыгранных партий.</p>`}
+</div></details>
 <div class="sub">Другие устройства</div>
 <p class="hint">В этот аккаунт можно войти с любого устройства: покажи код привязки здесь и введи его на новом. В сети одновременно может быть одно устройство.</p>
 <div class="row"><button class="prim" data-a="pairhost">Привязать устройство</button><button data-a="accjoin">Войти по коду</button></div>
