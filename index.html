@@ -769,6 +769,16 @@ input[type=range]{accent-color:var(--acc)}
 #netdock .nb.me .av{display:none}
 #netdock .nb .bubble{cursor:pointer}
 #netdock .nb .bubble:active{opacity:.92}
+.msg-menu{position:fixed;z-index:96;min-width:148px;max-width:200px;padding:4px;
+ background:rgba(14,20,38,.98);border:1px solid rgba(148,163,255,.35);border-radius:12px;
+ box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:2px;
+ animation:msgMenuIn .12s ease-out}
+@keyframes msgMenuIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.msg-menu button{display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--fg);
+ padding:10px 12px;border-radius:8px;font:600 13.5px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
+.msg-menu button:hover,.msg-menu button:active{background:rgba(99,102,241,.22)}
+.msg-menu button.danger{color:#fda4af}
+.msg-menu-bg{position:fixed;inset:0;z-index:95;background:transparent}
 #medialight{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 #medialight img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 #medialight button{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
@@ -2987,12 +2997,18 @@ function buildAiContext(){
 }
 async function aiAsk(userText,o={}){
  const msgs=[];
- msgs.push({role:'system',content:S.ai.persona||'Ты сильный шахматный движок. Играй осторожно, не отдавай фигуры бесплатно.'});
- msgs.push({role:'system',content:buildAiContext()});
- if(o.system)msgs.push({role:'system',content:o.system});
+ if(o.chatMode){
+  msgs.push({role:'system',content:o.system||'Ты дружелюбный помощник в игре MetaChess. Отвечай на вопросы и болтай. Не предлагай и не озвучивай шахматные ходы, если тебя об этом прямо не попросили. Не отвечай JSON-ом с полем move.'});
+  if(o.withBoard){try{msgs.push({role:'system',content:'Справка о позиции (не ходи сам, только если спросят):\n'+buildAiContext()})}catch(e){}}
+ }else{
+  msgs.push({role:'system',content:S.ai.persona||'Ты сильный шахматный движок. Играй осторожно, не отдавай фигуры бесплатно.'});
+  if(!o.noBoard){try{msgs.push({role:'system',content:buildAiContext()})}catch(e){}}
+  if(o.system)msgs.push({role:'system',content:o.system});
+ }
  if(o.jsonMode)msgs.push({role:'system',content:'Ответь только валидным JSON-объектом, без markdown и без текста вокруг.'});
- msgs.push(...CHAT.hist.slice(-6));
- if(S.ai.vision){
+ const hist=o.hist||((o.chatMode||o.noHist)?[]:CHAT.hist.slice(-6));
+ if(hist&&hist.length)msgs.push(...hist);
+ if(!o.chatMode&&S.ai.vision&&!o.image){
   const img=boardImageDataUrl();
   if(img){
    msgs.push({role:'user',content:[
@@ -3000,6 +3016,11 @@ async function aiAsk(userText,o={}){
     {type:'image_url',image_url:{url:img}}
    ]});
   }else msgs.push({role:'user',content:String(userText)});
+ }else if(o.image){
+  msgs.push({role:'user',content:[
+   {type:'text',text:String(userText||'Что на картинке?')},
+   {type:'image_url',image_url:{url:o.image}}
+  ]});
  }else msgs.push({role:'user',content:String(userText)});
  return aiPost(msgs,{timeout:o.timeout||60000,jsonMode:!!o.jsonMode,temperature:o.temperature!=null?o.temperature:0.75});
 }
@@ -3026,8 +3047,8 @@ async function botAI(){
   txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому по оценке движка): '+listStr+'. Выбери один.',{system:sysStrict,jsonMode:true,temperature:0.15});
   j=parseJ(txt);k=j&&normMove(j.move);say=j&&j.say;
   chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk||S.ai.chat)chatAdd('ai',err);else $('#st').textContent=err;return false;}
-  if(!chosen){chosen=best;extra=(S.ai.talk||S.ai.chat)?'Ход модели вне списка — беру лучший по оценке движка ('+best.str+').':null}
+  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk)chatAdd('ai',err);else $('#st').textContent=err;return false;}
+  if(!chosen){chosen=best;extra=S.ai.talk?('Ход модели вне списка — беру лучший по оценке движка ('+best.str+').'):null}
   /* hybrid: если модель выбрала ход сильно хуже лучшего — подмена */
   if(S.ai.hybrid&&chosen&&best&&ranked.length>1){
    const idx=rk.indexOf(chosen);
@@ -3037,8 +3058,8 @@ async function botAI(){
   txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Предложи ход.',{system:sysFree,jsonMode:true,temperature:0.3});
   j=parseJ(txt);k=j&&normMove(j.move);say=j&&j.say;
   chosen=k&&L.find(x=>x.key==k);
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk||S.ai.chat)chatAdd('ai',err);else $('#st').textContent=err;return false;}
-  if(!chosen){chosen=best;extra=(S.ai.talk||S.ai.chat)?'Нелегальный ход модели — '+best.str+' от движка.':null}
+  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk)chatAdd('ai',err);else $('#st').textContent=err;return false;}
+  if(!chosen){chosen=best;extra=S.ai.talk?('Нелегальный ход модели — '+best.str+' от движка.'):null}
  }
  if(!ok())return false;
  if(S.ai.talk){if(say){chatAdd('ai',String(say));CHAT.hist.push({role:'assistant',content:String(say)})}if(extra)chatAdd('ai',extra)}
@@ -3100,9 +3121,9 @@ async function sendChat(){
  if(S.ai.chat&&S.ai.url&&aiIsPlayer()){
   chatAdd('me',t);
   const i=chatAdd('ai','Нейросеть думает…');
-  const r=await aiAsk(t,{timeout:60000,temperature:0.85});
+  const r=await aiAsk(t,{timeout:60000,temperature:0.85,chatMode:1,noHist:1});
   if(r==null){CHAT.log[i].text='Ошибка API: '+(AI_LAST_ERROR||'нет ответа');if(NET.chat&&NET.chat[NET.chat.length-1])NET.chat[NET.chat.length-1].text=CHAT.log[i].text}
-  else{CHAT.log[i].text=r.trim();CHAT.hist.push({role:'user',content:t},{role:'assistant',content:r.trim()});if(NET.chat){const last=NET.chat.filter(x=>x.who==='ai').pop();if(last&&last.text==='Нейросеть думает…')last.text=r.trim()}}
+  else{CHAT.log[i].text=r.trim();if(NET.chat){const last=NET.chat.filter(x=>x.who==='ai').pop();if(last&&last.text==='Нейросеть думает…')last.text=r.trim()}}
   try{netPaintChat(true);chatRender()}catch(e){}
  }else if(!NET.peer){
   chatAdd('me',t);
@@ -3738,6 +3759,9 @@ const AICHAT_KEY='mc_aichat_v1';
 let AICHAT=[];
 function aiChatLoad(){try{AICHAT=JSON.parse(localStorage.getItem(AICHAT_KEY)||'[]');if(!Array.isArray(AICHAT))AICHAT=[]}catch(e){AICHAT=[]}}
 function aiChatSave(){try{localStorage.setItem(AICHAT_KEY,JSON.stringify(AICHAT.slice(-120)))}catch(e){}}
+function aiChatHist(){
+ return (AICHAT||[]).filter(m=>m&&(m.who==='me'||m.who==='ai')&&m.text&&m.text!=='Думаю…').slice(-8).map(m=>({role:m.who==='me'?'user':'assistant',content:String(m.text).slice(0,800)}));
+}
 function aiChatSend(text,media){
  text=String(text||'').trim();
  if(!text&&!media)return;
@@ -3749,38 +3773,21 @@ function aiChatSend(text,media){
  const wait={who:'ai',name:'Нейросеть',text:'Думаю…',ts:Date.now()+1};
  AICHAT.push(wait);netPaintChat(true);
  const userPayload=text||(media&&media.kind==='image'?'[картинка]':media&&media.kind==='video'?'[видео]':'');
- /* vision: картинка в запросе, если включено или просто есть image */
- const opts={timeout:90000,temperature:0.85};
- const prevVision=S.ai.vision;
+ const chatOpts={timeout:90000,temperature:0.85,chatMode:1,hist:aiChatHist(),noBoard:1};
  const run=async()=>{
   try{
    let r;
    if(media&&media.kind==='image'&&media.data){
-    S.ai.vision=1;
-    /* временно подменим boardImageDataUrl через o.image */
-    r=await aiAskMedia(userPayload,media.data,opts);
+    r=await aiAsk(userPayload,{...chatOpts,image:media.data});
    }else if(media&&media.kind==='video'){
-    r=await aiAsk(userPayload+'\n(Пользователь приложил видео; опиши, что можно сказать по подписи, само видео модель может не видеть.)',opts);
-   }else r=await aiAsk(userPayload,opts);
+    r=await aiAsk(userPayload+'\n(Пользователь приложил видео; ответь по подписи, само видео ты можешь не видеть.)',chatOpts);
+   }else r=await aiAsk(userPayload,chatOpts);
    const ans=r==null?('Ошибка: '+(AI_LAST_ERROR||'нет ответа')):String(r).trim();
    wait.text=ans;aiChatSave();
-   CHAT.hist.push({role:'user',content:userPayload},{role:'assistant',content:ans});
   }catch(e){wait.text='Ошибка: '+e}
-  finally{S.ai.vision=prevVision;netPaintChat(true)}
+  finally{netPaintChat(true)}
  };
  run();
-}
-async function aiAskMedia(userText,imgUrl,o={}){
- const msgs=[];
- msgs.push({role:'system',content:S.ai.persona||'Ты дружелюбный помощник в шахматной игре MetaChess.'});
- try{msgs.push({role:'system',content:buildAiContext()})}catch(e){}
- if(o.system)msgs.push({role:'system',content:o.system});
- msgs.push(...(CHAT.hist||[]).slice(-6));
- msgs.push({role:'user',content:[
-  {type:'text',text:String(userText||'Что на картинке?')},
-  {type:'image_url',image_url:{url:imgUrl}}
- ]});
- return aiPost(msgs,{timeout:o.timeout||90000,jsonMode:false,temperature:o.temperature!=null?o.temperature:0.85});
 }
 aiChatLoad();
 
@@ -3801,15 +3808,13 @@ function netChatSend(text,media){
  }catch(e){toast({icon:'⚠',title:'Не удалось отправить в комнату',text:'Файл слишком большой для канала',ttl:3500})}
  /* старый режим: дублировать в ИИ только если не отдельный ИИ-чат */
  if(NET.chatMode!=='ai'&&S.ai.chat&&S.ai.url&&!S.ai.silent&&typeof aiIsPlayer==='function'&&aiIsPlayer()){
-  const i=CHAT.log.length;
   CHAT.log.push({who:'ai',name:'Нейросеть',text:'Нейросеть думает…',ts:Date.now()});
   NET.chat.push({who:'ai',name:'Нейросеть',text:'Нейросеть думает…',ts:Date.now()});
   netPaintChat(true);
-  aiAsk(text,{timeout:60000,temperature:0.85}).then(r=>{
+  aiAsk(text,{timeout:60000,temperature:0.85,chatMode:1,noHist:1}).then(r=>{
    const ans=r==null?('Ошибка: '+(AI_LAST_ERROR||'нет ответа')):r.trim();
    const last=CHAT.log[CHAT.log.length-1];if(last&&last.who==='ai')last.text=ans;
    const nl=NET.chat.filter(x=>x.who==='ai').pop();if(nl)nl.text=ans;
-   if(r)CHAT.hist.push({role:'user',content:text},{role:'assistant',content:ans});
    netPaintChat(true);
   });
  }else netPaintChat(true);
@@ -3869,13 +3874,18 @@ function chatDeleteMsg(idx){
  }
  netPaintChat(true);
 }
-function chatMsgActions(idx){
+function chatMenuClose(){
+ const m=document.getElementById('msgmenu');if(m)m.remove();
+ const b=document.getElementById('msgmenubg');if(b)b.remove();
+}
+function chatMsgActions(idx,ev){
+ chatMenuClose();
  const g=chatGetMsg(idx);const msg=g.msg;if(!msg)return;
  if(msg.who==='sys')return;
  const hasText=!!(msg.text&&String(msg.text).trim());
  const hasImg=!!(msg.media&&msg.media.kind==='image'&&msg.media.data);
  const acts=[];
- acts.push({t:'Ответить',cls:'prim',fn:()=>{
+ acts.push({t:'↩ Ответить',fn:()=>{
   let name='Игрок';
   if(g.mode==='friend')name=msg.from==='me'?((ACC&&ACC.name)||'Я'):(msg.name||'Друг');
   else if(g.mode==='ai')name=msg.name||(msg.who==='me'?'Я':'Нейросеть');
@@ -3883,10 +3893,31 @@ function chatMsgActions(idx){
   NET.replyTo={text:msg.text||(msg.media?'[вложение]':''),name,ts:msg.ts};
   netEnsureDock(1);const inp=document.getElementById('netchatin');if(inp)inp.focus();
  }});
- if(hasText)acts.push({t:'Скопировать',fn:()=>{try{navigator.clipboard.writeText(String(msg.text))}catch(e){}toast({icon:'📋',title:'Скопировано',ttl:1800})}});
- if(hasImg)acts.push({t:'Открыть',fn:()=>chatOpenMedia(msg)});
- acts.push({t:'Удалить',fn:()=>{if(confirm('Удалить сообщение?'))chatDeleteMsg(idx)}});
- toast({id:'msgact',icon:'💬',title:'Сообщение',text:(hasText?String(msg.text).slice(0,60):(hasImg?'Фото':'Вложение')),ttl:0,actions:acts});
+ if(hasText)acts.push({t:'📋 Копировать',fn:()=>{try{navigator.clipboard.writeText(String(msg.text))}catch(e){}toast({icon:'📋',title:'Скопировано',ttl:1600})}});
+ if(hasImg)acts.push({t:'🖼 Открыть',fn:()=>chatOpenMedia(msg)});
+ acts.push({t:'🗑 Удалить',cls:'danger',fn:()=>{if(confirm('Удалить сообщение?'))chatDeleteMsg(idx)}});
+ const bg=document.createElement('div');bg.id='msgmenubg';bg.className='msg-menu-bg';
+ bg.addEventListener('pointerdown',e=>{e.preventDefault();chatMenuClose()},{once:true});
+ const menu=document.createElement('div');menu.id='msgmenu';menu.className='msg-menu';menu.setAttribute('role','menu');
+ menu.innerHTML=acts.map((a,i)=>`<button type="button" data-mi="${i}" class="${a.cls||''}">${esc(a.t)}</button>`).join('');
+ menu.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('[data-mi]');if(!b)return;
+  e.stopPropagation();const a=acts[+b.dataset.mi];chatMenuClose();try{a&&a.fn&&a.fn()}catch(x){}
+ });
+ document.body.appendChild(bg);document.body.appendChild(menu);
+ /* позиция рядом с пузырьком, как в Telegram */
+ let x=12,y=80;
+ try{
+  const t=(ev&&ev.target&&(ev.target.closest&&ev.target.closest('.nb')))||document.querySelector(`#netchatlog [data-v="${idx}"]`);
+  const r=t&&t.getBoundingClientRect();
+  if(r){
+   const mw=menu.offsetWidth||160,mh=menu.offsetHeight||acts.length*42;
+   x=Math.min(window.innerWidth-mw-8,Math.max(8,r.left+(r.width>mw?r.width-mw:0)));
+   y=r.top-mh-6;
+   if(y<8)y=Math.min(window.innerHeight-mh-8,r.bottom+6);
+  }
+ }catch(e){}
+ menu.style.left=x+'px';menu.style.top=y+'px';
 }
 function netPaintChat(stickBottom){
  const body=document.getElementById('netchatlog');
@@ -4513,7 +4544,7 @@ document.addEventListener('click',e=>{
  else if(a=='netchatsend'){const inp=$('#netchatin');const t=inp&&inp.value;if(NET.chatMode==='friend'){if(!NET.chatFriend){toast({icon:'👤',title:'Выбери друга для чата',ttl:2500});return}fchatSend(NET.chatFriend,t)}else if(NET.chatMode==='ai')aiChatSend(t);else netChatSend(t);return}
  else if(a=='chatmedia'){chatSendMediaClick();return}
  else if(a=='netdockmin'){NET.dockOpen=0;NET.chatFull=0;NET.unread=0;netEnsureDock();return}
- else if(a=='chatmsg'){chatMsgActions(v);return}
+ else if(a=='chatmsg'){chatMsgActions(v,e);return}
  else if(a=='medialightx'){const el=document.getElementById('medialight');if(el)el.remove();return}
  else if(a=='replyx'){NET.replyTo=null;netEnsureDock(1);return}
  else if(a=='chmode'){NET.chatMode=v==='friend'?'friend':(v==='ai'?'ai':'room');NET.replyTo=null;if(NET.chatMode==='friend'&&!NET.chatFriend&&ACC){const f=Object.values(ACC.friends).find(x=>x.st==='ok');if(f)NET.chatFriend=f.id}netEnsureDock(1);netPaintChat(true);return}
