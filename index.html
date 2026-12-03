@@ -2069,11 +2069,9 @@ function savePositionToFolder(){
 }
 function loadPosition(id){
  ensurePositions();
- if(netInGame()){toast({icon:'🔒',title:'Нельзя загружать позицию во время сетевой партии',ttl:3500});return}
+ if(typeof netInGame==='function'&&netInGame()){toast({icon:'🔒',title:'Нельзя загружать позицию во время сетевой партии',ttl:3500});return}
  const p=S.positions[id];if(!p||!p.data)return;
  try{unpack(p.data);tab='play';note='Загружена позиция: '+p.name;render()}
- catch(e){alert('Не удалось загрузить позицию')}
-}
  catch(e){alert('Не удалось загрузить позицию')}
 }
 function delPosition(id){
@@ -3254,7 +3252,7 @@ function netSendState(){
   }finally{_netStateBusy=0}
  },120);
 }
-const netInGame=()=>!!(NET.peer&&!NET.lobby);
+function netInGame(){return !!(NET&&NET.peer&&!NET.lobby)}
 function netApplySeatsToCtl(){
  const pl=playersList();
  S.ctl={};
