@@ -4204,7 +4204,7 @@ document.addEventListener('click',e=>{
 
  else if(a=='analyze'){runAnalysis();return}
  else if(a=='send'){sendChat();return}
- else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
+ else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null;try{accPushProfile()}catch(e){}}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
  else if(a=='gz'){if(!E)return;gvBtn(t.dataset.q,v);return}
  else if(a=='aival'){estimatePieceValue();return}
  else if(a=='aitest'){aiTest();return}
@@ -4328,7 +4328,7 @@ return}
      let q=0.82,url=cv.toDataURL('image/jpeg',q);
      /* если вдруг всё ещё жирно — сильнее жмём */
      while(url.length>60000&&q>0.4){q-=0.12;url=cv.toDataURL('image/jpeg',q)}
-     if(side==='me'){S.avMe=url;S.avMeEmoji=null;if(NET.peer){const msg={type:'profile',name:NET.myName,av:url,peerId:netMyId()};if(netIsHost())netBroadcast(msg);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg)}}else{S.avAI=url;S.avAIEmoji=null}
+     if(side==='me'){S.avMe=url;S.avMeEmoji=null;if(NET.peer){const msg={type:'profile',name:NET.myName,av:url,peerId:netMyId()};if(netIsHost())netBroadcast(msg);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(msg)}try{accPushProfile()}catch(e){}}else{S.avAI=url;S.avAIEmoji=null}
      save();render();
     }catch(e){alert('Ошибка сжатия: '+e)}
    };
@@ -4496,7 +4496,7 @@ function accLoad(){try{const r=localStorage.getItem(ACC_KEY)||localStorage.getIt
 function accSave(){if(!ACC)return;try{const s=JSON.stringify(ACC);localStorage.setItem(ACC_KEY,s);localStorage.setItem(ACC_KEY+'_bak',s)}catch(e){}}
 function accApplyName(){if(!ACC)return;NET.myName=ACC.name;try{sessionStorage.setItem('netName',ACC.name)}catch(e){}}
 function accCreate(name){name=String(name||'').trim().slice(0,20)||'Игрок';ACC={v:1,id:accNewId(),name,secret:accRand(16),created:Date.now(),friends:{},reqs:{},blocked:{},stats:{g:0,w:0,l:0,d:0},hist:[],lastKey:accKey()};accSave();accApplyName();accStart();accPaint();render()}
-function accRename(v){v=String(v||'').trim().slice(0,20);if(!ACC||!v||v===ACC.name)return;ACC.name=v;accSave();accApplyName();try{if(NET.peer){const m={type:'profile',name:v,av:myAvData(),peerId:netMyId(),acc:accSelf()};if(netIsHost())netBroadcast(m);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(m)}}catch(e){}accPaint()}
+function accRename(v){v=String(v||'').trim().slice(0,20);if(!ACC||!v||v===ACC.name)return;ACC.name=v;accSave();accApplyName();try{if(NET.peer){const m={type:'profile',name:v,av:myAvData(),peerId:netMyId(),acc:accSelf()};if(netIsHost())netBroadcast(m);else if(NET.conns[0]&&NET.conns[0].conn)NET.conns[0].conn.send(m)}}catch(e){}try{accPushProfile()}catch(e){}accPaint()}
 function accLogout(){accStop();ACC=null;try{localStorage.removeItem(ACC_KEY);localStorage.removeItem(ACC_KEY+'_bak')}catch(e){}sheetClose();accPaint();render()}
 
 /* --- постоянная точка в сети для друзей (отдельный Peer, id = mcx-КОД) --- */
@@ -4545,7 +4545,7 @@ function accDial(fid,msg,onMsg,timeoutMs){
  });
 }
 function accSendOnce(fid,msg){return accDial(fid,msg,null,7000).then(c=>{if(c)setTimeout(()=>{try{c.close()}catch(e){}},1500);return!!c})}
-function accProbe(fid){return accDial(fid,{t:'ping',from:accSelf()},null,5000).then(c=>{if(c){setTimeout(()=>{try{c.close()}catch(e){}},400);return true}return false})}
+function accProbe(fid){return accDial(fid,{t:'ping',from:accSelfFull()},(d)=>{if(d&&(d.t==='pong'||d.t==='prof')&&d.from)accApplyFriendProfile(fid,d.from)},5000).then(c=>{if(c){setTimeout(()=>{try{c.close()}catch(e){}},600);return true}return false})}
 async function accRefresh(force){
  if(!ACC||ACCNET.state!=='on'||ACCNET.probing)return;
  if(!force&&Date.now()-ACCNET.seen<20000)return;
@@ -4555,11 +4555,36 @@ async function accRefresh(force){
   const ok=await accProbe(id);
   ACCNET.online[id]=ok?Date.now():0;
   if(ok&&ACC.friends[id]&&ACC.friends[id].st==='pending')accSendOnce(id,{t:'freq',from:accSelfFull(),k:ACC.friends[id].k});
+  if(ok&&ACC.friends[id]&&ACC.friends[id].st==='ok')accSendOnce(id,{t:'prof',from:accSelfFull()});
   accPaintBox();
  }
  ACCNET.probing=0;accPaintBox();
 }
 
+/* --- профиль для друзей: имя и аватар --- */
+function accApplyFriendProfile(fid,from){
+ if(!ACC||!fid||!from||typeof from!=='object')return;
+ const fr=ACC.friends[fid];if(!fr)return;
+ let ch=0;
+ const nm=String(from.name||'').trim().slice(0,20);
+ if(nm&&nm!==fr.name){fr.name=nm;ch=1}
+ if(from.av&&typeof from.av==='string'&&from.av.length>32){
+  accThumb(from.av).then(t=>{
+   if(!t||!ACC||!ACC.friends[fid])return;
+   if(ACC.friends[fid].av===t)return;
+   ACC.friends[fid].av=t;accSave();accPaintBox();
+  });
+ }else if(from.av===null||from.av===''){
+  if(fr.av){fr.av=null;ch=1}
+ }
+ if(ch){accSave();accPaintBox()}
+}
+function accPushProfile(){
+ if(!ACC||ACCNET.state!=='on')return;
+ const msg={t:'prof',from:accSelfFull()};
+ const ids=Object.keys(ACC.friends).filter(id=>ACC.friends[id]&&ACC.friends[id].st==='ok').slice(0,40);
+ ids.forEach(id=>{try{accSendOnce(id,msg)}catch(e){}});
+}
 /* --- входящие сообщения --- */
 function accIncoming(c){
  const fid=String(c.peer||'').replace(/^mcx-/,'');
@@ -4572,7 +4597,9 @@ function accMsg(m,c,fid){
  const fr=ACC.friends[fid];
  const from=(m.from&&m.from.id===fid)?m.from:{id:fid,name:(fr&&fr.name)||'Игрок'};
  const nm=String(from.name||'Игрок').slice(0,20);
- if(m.t==='ping'){try{c.send({t:'pong',from:accSelf()})}catch(e){}if(fr){ACCNET.online[fid]=Date.now();accPaintBox()}return}
+ if(m.t==='ping'){try{c.send({t:'pong',from:accSelfFull()})}catch(e){}if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);accPaintBox()}return}
+ if(m.t==='pong'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);accPaintBox()}return}
+ if(m.t==='prof'){if(fr){ACCNET.online[fid]=Date.now();accApplyFriendProfile(fid,from);accPaintBox()}return}
  if(m.t==='freq'){accOnFriendReq(fid,nm,m,c);return}
  if(m.t==='facc'){
   /* принять, если ждём подтверждения (взаимные заявки раньше ломались из‑за разных ключей) */
@@ -4580,6 +4607,9 @@ function accMsg(m,c,fid){
    fr.st='ok';fr.name=nm;if(m.k&&!fr.k)fr.k=String(m.k).slice(0,32);accSave();
    if(from.av)accThumb(from.av).then(t=>{if(t){fr.av=t;accSave();accPaintBox()}});
    toast({icon:'🤝',title:nm+' принял заявку',ttl:4500});accPaintBox();
+  }else if(fr&&fr.st==='ok'){
+   /* уже друзья — обновим имя/аватар с подтверждения */
+   accApplyFriendProfile(fid,from);
   }
   return;
  }
