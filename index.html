@@ -1004,7 +1004,7 @@ const std=()=>{
  }
  return b};
 
-const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];linkPlay=0;CHAT.hist=[];CHAT.log=[];try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
+const newG=()=>{stripExtraColors(start);B=clone(start);turn='w';over=note='';last=ep=pend=null;sel=null;mv=[];CAPT={};S.checksCount={};playersList().forEach(c=>{CAPT[c]=[];S.checksCount[c]=0});fogged=0;duck=null;duckPend=0;dropSel=null;freeMv=[];S.crystalHold={};if(S.rules.duck){const H=BH(),W=BW();duck={r:(H/2)|0,c:(W/2)|0}}if(S.rules.win==='crystal')ensureCrystal();REC=[snap()];cur=0;MOVES=[];linkPlay=0;CHAT.hist=[];CHAT.log=[];_aiEndKey='';try{const el=$('#chatlog');if(el)el.innerHTML=''}catch(e){}};
 const save=()=>{try{
   const game={b:enc(B),turn,ep,last,over,note,cap:CAPT,duck,duckPend,moves:MOVES,rec:REC,cur,fogged};
   localStorage.setItem('cp3',JSON.stringify({C,start,S,specials,game}));
@@ -1825,6 +1825,7 @@ function fin(cp){
  if(NET.peer&&!NET.lobby)try{netSendState()}catch(e){}
  if(linkPlay&&!(NET.peer)){playersList().forEach(c=>{S.ctl[c]='lock'});}
  render();
+ if(over){try{aiMaybeEndComment(over)}catch(e){console.warn('ai end',e)}}
 }
 const cnt=X=>{const m={};X.forEach(row=>row.forEach(q=>{if(q){const k=q.c+q.t;m[k]=(m[k]||0)+1}}));return m};
 function capDiff(before,t0,mc,p){
@@ -3146,6 +3147,84 @@ const promoSym=()=>{const k=bestPromo();return STD[k]?k.toUpperCase():P[k].name}
 const isPromo=(r,c,i,k)=>{const d=P[B[r][c].t];if(!d.ev||d.ev.do!='pick')return false;return!!mvApply(clone(B),r,c,i,k)};
 function aiMoves(){const L=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c==turn)safe(r,c).forEach(([i,k])=>{const key=sqName(r,c)+sqName(i,k);L.push({a:r,b:c,r:i,c:k,key,str:key+(isPromo(r,c,i,k)?'='+promoSym():'')})})}));return L}
 function doMove(m){sel=[m.a,m.b];mv=[];go(m.r,m.c);if(pend)pick(bestPromo())}
+
+let _aiEndKey='';
+function aiAnDigest(){
+ try{
+  if(!anData||!anData.length)return '';
+  const lines=[];
+  const bad=anData.filter(d=>d.cl&&(d.cl.tag==='??'||d.cl.tag==='?'||d.cl.tag==='?!'));
+  const good=anData.filter(d=>d.cl&&(d.cl.name==='Brilliant'||d.cl.name==='Best'||d.cl.tag===''||d.cl.name==='Good'));
+  lines.push('Краткая сводка анализатора ('+anData.length+' ходов):');
+  bad.slice(0,8).forEach(d=>{
+   lines.push('· Ход '+d.i+' ('+colName(d.col)+') '+d.label+' — '+(d.cl.name||d.cl.tag)+', лучше было: '+(d.bestLabel||'—'));
+  });
+  if(!bad.length)lines.push('· Грубых ошибок анализатор почти не нашёл.');
+  const st=typeof anStats==='function'?anStats():null;
+  if(st){
+   lines.push('Счётчики: белые ош/неточн/хор '+st.w.b+'/'+st.w.i+'/'+st.w.g+'; чёрные '+st.b.b+'/'+st.b.i+'/'+st.b.g);
+  }
+  return lines.join('\\n');
+ }catch(e){return ''}
+}
+function aiLastMovesText(n){
+ n=n||10;
+ const out=[];
+ try{
+  const startIdx=Math.max(0,(MOVES||[]).length-n);
+  for(let i=startIdx;i<(MOVES||[]).length;i++){
+   const m=MOVES[i];
+   if(!m)continue;
+   if(m[0]==='d'){out.push((i+1)+'. сброс '+m[1]+' → '+sqName(m[2],m[3]));continue}
+   if(typeof m[0]==='number')out.push((i+1)+'. '+sqName(m[0],m[1])+'→'+sqName(m[2],m[3]));
+  }
+ }catch(e){}
+ return out.join('; ')||'нет';
+}
+async function aiMaybeEndComment(result){
+ if(!result)return;
+ if(!S.ai||!(S.ai.talk||S.ai.chat))return;
+ if(!S.ai.url)return;
+ const aiCols=playersList().filter(c=>(S.ctl[c]||'')==='a');
+ if(!aiCols.length)return; /* нейросеть не играла */
+ const key=String(result)+'|'+((MOVES&&MOVES.length)||0)+'|'+aiCols.join(',');
+ if(_aiEndKey===key)return;
+ _aiEndKey=key;
+ const aiNames=aiCols.map(colName).join(', ');
+ let role='Нейросеть играла за: '+aiNames+'.';
+ if(/мат/i.test(result)){
+  const lost=aiCols.some(c=>result.toLowerCase().includes(colName(c).toLowerCase()));
+  role+=(lost?' Это мат нейросети.':' Это мат сопернику нейросети.');
+ }else if(/пат/i.test(result)){
+  role+=' Партия закончилась патом (ничья).';
+ }else role+=' Итог: '+result;
+ const digest=aiAnDigest();
+ const user=[
+  'Партия окончена. НЕ предлагай ход и НЕ пиши JSON хода.',
+  role,
+  'Результат: '+result,
+  'Последние ходы: '+aiLastMovesText(12),
+  'Материал сейчас: '+(typeof materialText==='function'?materialText():''),
+  digest?('Данные анализатора (если есть):\\n'+digest):'Анализатор ещё не запускали — опирайся на итог и последние ходы.',
+  'Напиши 2–5 предложений по-русски: что решили, 1–2 ключевых момента, без предложений следующего хода.'
+ ].filter(Boolean).join('\\n');
+ const waitI=chatAdd('ai','Нейросеть комментирует итог…');
+ try{
+  const r=await aiAsk(user,{
+   system:'Партия уже окончена матом, патом или другим правилом. Ты НЕ ходишь. Только краткий комментарий результата. Без JSON ходов.',
+   jsonMode:false,
+   temperature:0.75,
+   timeout:S.ai.timeout||60000
+  });
+  const ans=r==null?('Не удалось получить комментарий: '+(AI_LAST_ERROR||'нет ответа')):String(r).trim();
+  if(waitI>=0&&CHAT.log[waitI])CHAT.log[waitI].text=ans;
+  if(NET.chat){const last=NET.chat.filter(x=>x.who==='ai').pop();if(last&&last.text==='Нейросеть комментирует итог…')last.text=ans}
+  try{netPaintChat(true);chatRender()}catch(e){}
+ }catch(e){
+  if(waitI>=0&&CHAT.log[waitI])CHAT.log[waitI].text='Ошибка комментария: '+e;
+  try{netPaintChat(true)}catch(x){}
+ }
+}
 async function botAI(){
  const key=snap(),L=aiMoves();
  const ok=()=>!over&&!pend&&!S.paused&&!anMode&&cur==REC.length-1&&snap()==key&&S.ctl[turn]=='a';
@@ -3432,8 +3511,7 @@ const aiSettings=()=>{
  const preset=S.ai.preset||'zveno';
  const opts=Object.entries(AI_PRESETS).map(([id,p])=>`<option value="${id}" ${preset===id?'selected':''}>${esc(p.name)}</option>`).join('');
  const ph=AI_PRESETS[preset]||AI_PRESETS.custom;
- return `<h3>Настройка нейросети</h3>
-<p class="hint">Поддержка OpenAI-совместимых API: <b>Zveno.ai</b>, OpenRouter, OpenAI, Pollinations и любой свой endpoint. Настройки хранятся только в этом браузере.</p>
+ return `<p class="hint">Поддержка OpenAI-совместимых API: <b>Zveno.ai</b>, OpenRouter, OpenAI, Pollinations и любой свой endpoint. Настройки хранятся только в этом браузере.</p>
 <label>Провайдер<select id="aipreset" style="display:block;width:100%">${opts}</select></label>
 <div class="row"><button data-a="aipreset" class="on">Применить шаблон</button><button data-a="aireset">Сбросить</button></div>
 <p class="hint">${esc(ph.hint||'')}</p>
@@ -4479,7 +4557,8 @@ function netEnsureDock(force){
    const fbar=mode==='friend'?`<div class="net-friendbar">${frOk.length?frOk.map(f=>`<button type="button" data-a="chfriend" data-v="${f.id}" class="${NET.chatFriend===f.id?'on':''}">${esc(f.name)}</button>`).join(''):'<span class="hint" style="padding:4px 6px">Нет друзей — добавь в профиле</span>'}</div>`:'';
    const ph=mode==='friend'?(NET.chatFriend?'Сообщение другу…':'Сначала выбери друга'):mode==='ai'?'Спросить нейросеть…':'Сообщение в комнату…';
    const stLine=mode==='friend'?(NET.chatFriend?(ACCNET.online[NET.chatFriend]?'друг в сети':'не в сети — доставится позже'):''):mode==='ai'?(S.ai&&S.ai.url?'API подключен':'укажи API в настройках'):(NET.status||'');
-   dock.innerHTML=`<div class="net-head"><b>${esc(title)}</b><span class="net-st">${esc(stLine)}</span><span class="net-tools"><button type="button" data-a="chfull" title="${NET.chatFull?'Свернуть':'На весь экран'}">${NET.chatFull?SVG_EXIT_FULL:SVG_FULL}</button><button type="button" data-a="netdockmin" class="net-x" title="Закрыть">${SVG_CLOSE}</button></span></div>
+   const clrBtn=(mode==='room'||mode==='ai')?`<button type="button" data-a="chatclr" title="Очистить чат">${SVG_TRASH}</button>`:'';
+   dock.innerHTML=`<div class="net-head"><b>${esc(title)}</b><span class="net-st">${esc(stLine)}</span><span class="net-tools">${clrBtn}<button type="button" data-a="chfull" title="${NET.chatFull?'Свернуть':'На весь экран'}">${NET.chatFull?SVG_EXIT_FULL:SVG_FULL}</button><button type="button" data-a="netdockmin" class="net-x" title="Закрыть">${SVG_CLOSE}</button></span></div>
 ${tabs}${fbar}
 <div class="net-body" id="netchatlog"></div>
 ${rbar}
@@ -4892,6 +4971,19 @@ document.addEventListener('click',e=>{
  else if(a=='replyx'){NET.replyTo=null;netEnsureDock(1);return}
  else if(a=='chmode'){NET.chatMode=v==='friend'?'friend':(v==='ai'?'ai':'room');NET.replyTo=null;if(NET.chatMode==='friend'&&!NET.chatFriend&&ACC){const f=Object.values(ACC.friends).find(x=>x.st==='ok');if(f)NET.chatFriend=f.id}netEnsureDock(1);netPaintChat(true);return}
  else if(a=='chfriend'){NET.chatFriend=v;NET.chatMode='friend';NET.replyTo=null;NET.unread=0;netEnsureDock(1);netPaintChat(true);return}
+ else if(a=='chatclr'){
+  if(NET.chatMode==='friend'){toast({icon:'💬',title:'Очистка только для чата комнаты / ИИ',ttl:2500});return}
+  if(!confirm(NET.chatMode==='ai'?'Очистить чат с нейросетью?':'Очистить чат комнаты?'))return;
+  if(NET.chatMode==='ai'){
+   AICHAT=[];try{aiChatSave()}catch(e){}
+  }else{
+   NET.chat=[];CHAT.log=(CHAT.log||[]).filter(m=>m.who!=='ai'&&m.who!=='me'&&m.who!=='peer'&&m.who!=='sys');
+   /* room chat: clear room messages */
+   CHAT.log=[];NET.chat=[];
+  }
+  NET.unread=0;try{updateFabBadge()}catch(e){}
+  netPaintChat(true);toast({icon:'🗑',title:'Чат очищен',ttl:1800});return
+}
  else if(a=='chfull'){NET.chatFull=NET.chatFull?0:1;netEnsureDock(1);layoutChatChrome();return}
  else if(a=='savepos'){savePositionToFolder();return}
  else if(a=='loadpos'){loadPosition(v);return}
@@ -5886,7 +5978,7 @@ U.set=()=>`${accProfileCard()}
 <section class="card" style="--hue:#f472b6">${cardH('🎨','Цвета')}<div class="sub">Доска</div>${boardSwatches()}<div class="sub">Интерфейс</div>${uiSwatches()}</section>
 <section class="card" style="--hue:#38bdf8">${cardH('🖼','Аватарки')}${avatarBody()}</section>
 <section class="card" style="--hue:#38bdf8">${cardH('📡','Сервер связи')}<p class="hint">Профиль, друзья и приглашения работают через этот адрес. Задай адрес своего сервера (Cloudflare Worker mc-signal). Пусто — публичный сервер PeerJS.</p><label class="fld wide"><span>Адрес сервера</span><input id="sigin" type="text" value="${esc(sigGet())}" placeholder="mc-signal.ваш-ник.workers.dev" autocapitalize="off" autocomplete="off"></label><div class="row"><button type="button" data-a="sigcheck" class="prim">Проверить</button><button type="button" data-a="sigclear">Сбросить</button></div><p id="sigstat" class="hint"></p></section>
-<details class="fold" id="foldai" ${foldOpen('foldai')}><summary>🤖 Нейросеть</summary><div class="fold-b">${aiSettings()}</div></details>`;
+<section class="card" style="--hue:#a78bfa">${cardH('🤖','Нейросеть')}${aiSettings()}</section>`;
 
 /* --- Игра --- */
 U.play=()=>{
