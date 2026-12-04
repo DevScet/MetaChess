@@ -2911,7 +2911,22 @@ async function aiPost(messages,{timeout=S.ai.timeout||60000,jsonMode=false,tempe
     if(r.status===404)AI_LAST_ERROR+=' (неверный URL; для Zveno: https://api.zveno.ai/v1/chat/completions)';
     return{bad:r.status,wait,freeLimit:r.status===402&&(/free limit|per ip|quota/i.test(msg))};
    }
-   let j;try{j=await r.json()}catch(e){AI_LAST_ERROR='Ответ не JSON';return{bad:0}}
+   const raw=await r.text();
+   let j=null;
+   try{j=JSON.parse(raw)}catch(e){
+    /* иногда прокси отдаёт текст/HTML — вытащим JSON из середины */
+    const m=raw&&raw.match(/\{[\s\S]*"choices"[\s\S]*\}/);
+    if(m){try{j=JSON.parse(m[0])}catch(_){}}
+    if(!j){
+     const plain=(raw||'').trim();
+     if(plain&&plain.length<4000&&!/^\s*</.test(plain)){
+      /* голый текст модели без обёртки OpenAI */
+      return{t:plain};
+     }
+     AI_LAST_ERROR='Ответ не JSON'+(plain?(' — '+plain.slice(0,120)):'');
+     return{bad:0};
+    }
+   }
    const t=aiExtractContent(j);
    if(t)return{t};
    AI_LAST_ERROR='API вернул пустой ответ (choices пуст или другой формат)';
@@ -3100,8 +3115,24 @@ async function aiAsk(userText,o={}){
  }else msgs.push({role:'user',content:String(userText)});
  return aiPost(msgs,{timeout:o.timeout||60000,jsonMode:!!o.jsonMode,temperature:o.temperature!=null?o.temperature:0.75});
 }
-const parseJ=t=>{if(!t)return null;const m=String(t).replace(/```(?:json)?/gi,'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
+const parseJ=t=>{if(!t)return null;let s=String(t).replace(/```(?:json)?/gi,'').trim();
+ const m=s.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){/* try fix trailing commas */try{return JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}catch(e2){}}}
+ return null};
 const normMove=x=>{const m=String(x||'').toLowerCase().replace(/\s/g,'').match(/([a-p][1-9][0-6]?)[-x:]?([a-p][1-9][0-6]?)/);return m?m[1]+m[2]:null};
+const extractMoveLoose=t=>{
+ if(!t)return null;
+ const j=parseJ(t);
+ if(j){
+  if(j.move||j.uci||j.fromto)return j;
+  if(j.place||j.drop)return j;
+ }
+ const s=String(t);
+ const m=s.toLowerCase().match(/\b([a-p][1-9][0-6]?)\s*[-x:to]*\s*([a-p][1-9][0-6]?)\b/);
+ if(m)return{move:m[1]+m[2],say:s.slice(0,240)};
+ const m2=s.match(/\b(?:place|drop|поставь|ставлю)\s+([\wа-яё]+)\s+(?:на\s+)?([a-p][1-9][0-6]?)/i);
+ if(m2)return{place:m2[1],at:m2[2],say:s.slice(0,240)};
+ return null;
+};
 const promoSym=()=>{const k=bestPromo();return STD[k]?k.toUpperCase():P[k].name};
 const isPromo=(r,c,i,k)=>{const d=P[B[r][c].t];if(!d.ev||d.ev.do!='pick')return false;return!!mvApply(clone(B),r,c,i,k)};
 function aiMoves(){const L=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c==turn)safe(r,c).forEach(([i,k])=>{const key=sqName(r,c)+sqName(i,k);L.push({a:r,b:c,r:i,c:k,key,str:key+(isPromo(r,c,i,k)?'='+promoSym():'')})})}));return L}
@@ -3189,11 +3220,11 @@ async function botAI(){
   const sysStrict=wantSay
    ?'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4","say":"краткий комментарий по-русски"}.'
    :'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4"}. Без комментариев.';
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому): '+(listStr||'нет')+'. Выбери один.',{system:sysStrict,jsonMode:true,temperature:0.15});
-  if(!ok())return false;
-  j=parseJ(txt);say=j&&j.say;k=j&&normMove(j.move);
-  chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
+  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому): '+(listStr||'нет')+'. Выбери один. Ответ JSON {"move":"e2e4","say":"..."} или просто ход вроде e2e4.',{system:sysStrict,jsonMode:false,temperature:0.2});
+  if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;k=j&&normMove(j.move);
+  chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
   if(!chosen){chosen=best;extra=wantSay&&best?('Ход модели вне списка — беру '+best.str):null}
   if(hybrid&&chosen&&best&&ranked.length>1){
    const idx=rk.indexOf(chosen);
@@ -3203,10 +3234,10 @@ async function botAI(){
   const sysFree=wantSay
    ?'Ты играешь в MetaChess. Можно ходить любой своей фигурой на любую клетку. Можно поставить фигуру из каталога: {"place":"id","at":"e4","say":"..."}. Обычный ход: {"move":"e2e4","say":"..."}. id бери из каталога. Соблюдай стиль из system persona. Ответ только JSON.'
    :'Ты играешь в MetaChess. Ход любой своей фигурой или постановка из каталога. JSON: {"move":"e2e4"} или {"place":"id","at":"e4"}. Без лишнего текста.';
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Сделай ход или постановку.',{system:sysFree,jsonMode:true,temperature:0.55});
-  if(!ok())return false;
-  j=parseJ(txt);say=j&&j.say;
+  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Сделай ход или постановку. Можно JSON {"move":"e2e4"} / {"place":"n","at":"e4"} или просто текст с ходом e2e4.',{system:sysFree,jsonMode:false,temperature:0.55});
+  if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;
   const inter=interpret(j);
   if(inter&&inter.kind==='place'){
    placed=inter;
