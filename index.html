@@ -66,18 +66,20 @@ button[data-a="undo"],button[data-a="sundo"],button[data-a="eundo"]{border-radiu
 
 /* чат: fab + dock */
 #netfab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
- z-index:45;width:56px;height:56px;border-radius:18px;border:1px solid rgba(165,180,252,.35);
+ z-index:45;width:56px;height:56px;border-radius:18px;border:1px solid rgba(165,180,252,.35);overflow:visible;
  background:linear-gradient(145deg,#4f46e5 0%,#7c3aed 55%,#6366f1 100%);color:#fff;
  box-shadow:0 8px 28px rgba(99,102,241,.45),inset 0 1px 0 rgba(255,255,255,.25);
  display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;
  transition:box-shadow .15s,transform .12s}
 #netfab:active{cursor:grabbing;transform:scale(.96)}
 #netfab svg{display:block;width:26px;height:26px;pointer-events:none}
-#netfab .badge{position:absolute;top:-3px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;
- min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;
- box-shadow:0 2px 6px rgba(0,0,0,.35);right:-3px;left:auto}
+#netfab .badge{position:absolute;top:-4px;min-width:18px;height:18px;border-radius:9px;
+ display:flex;align-items:center;justify-content:center;padding:0 5px;z-index:2;
+ background:#e11d48;color:#fff;font-size:11px;font-weight:800;line-height:1;
+ box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;right:-3px;left:auto}
 #netfab .badge.on-left{left:-3px;right:auto}
 #netfab .badge.on-right{right:-3px;left:auto}
+#netfab .badge[hidden]{display:none!important}
 #netdock{position:fixed;right:max(10px,env(safe-area-inset-right));left:auto;
  bottom:max(10px,env(safe-area-inset-bottom));
  z-index:46;width:min(360px,calc(100vw - 20px));
@@ -426,10 +428,13 @@ input[type=password]{font:inherit;padding:8px;border-radius:8px;border:1px solid
 #netdock .net-input input{flex:1;min-width:0;border-radius:20px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
 #netdock .net-input button{border-radius:50%;width:40px;height:40px;padding:0;border:none;background:var(--acc);color:#fff;font-size:18px;flex-shrink:0}
 #netfab{/* base overridden above */}
-#netfab .badge{position:absolute;top:-2px;background:#e74c3c;color:#fff;font-size:11px;font-weight:800;
- min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;right:-2px;left:auto}
-#netfab .badge.on-left{left:-2px;right:auto}
-#netfab .badge.on-right{right:-2px;left:auto}
+#netfab .badge{position:absolute;top:-4px;min-width:18px;height:18px;border-radius:9px;
+ display:flex;align-items:center;justify-content:center;padding:0 5px;z-index:2;
+ background:#e11d48;color:#fff;font-size:11px;font-weight:800;line-height:1;
+ box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;right:-3px;left:auto}
+#netfab .badge.on-left{left:-3px;right:auto}
+#netfab .badge.on-right{right:-3px;left:auto}
+#netfab .badge[hidden]{display:none!important}
 
 
 #netdock .nb{display:flex;gap:8px;align-items:flex-end;max-width:90%;background:transparent;box-shadow:none;padding:0}
@@ -3151,7 +3156,14 @@ async function botAI(){
  const best=rk[0]||L[0]||null;
  let chosen=null,say=null,extra=null,txt,j,k,placed=null;
  const top=(rk.length?rk:L).slice(0,10);
- const listStr=top.map((x,i)=>(i+1)+') '+x.str).join(', ');
+ const moveLabel=m=>{
+  try{
+   const p=B[m.a]&&B[m.a][m.b];
+   const nm=p&&P[p.t]?P[p.t].name:(p?p.t:'фигура');
+   return nm+' '+sqName(m.a,m.b)+'→'+sqName(m.r,m.c)+(m.str&&m.str.includes('=')?' (превращение)':'');
+  }catch(e){return m.str||'?'}
+ };
+ const listStr=top.map((x,i)=>(i+1)+') '+moveLabel(x)+' ['+x.str+']').join(', ');
  const wantSay=!!(S.ai.talk||S.ai.chat);
  const strict=!!S.ai.strict;
  const hybrid=!!S.ai.hybrid;
@@ -3222,8 +3234,8 @@ async function botAI(){
 
  if(strict){
   const sysStrict=wantSay
-   ?'Ты за одну из сторон в партии. Ответь одним сообщением: сделай ход и при желании коротко прокомментируй его тем же текстом. Удобный вид: {"move":"e2e4","say":"твой текст"}.'
-   :'Ты за одну из сторон в партии. Сделай ход. Удобный вид: {"move":"e2e4"}.';
+   ?'Ты за одну из сторон. Выбери ход ТОЛЬКО из списка кандидатов. Один ответ JSON: {"move":"e2e4","say":"Конь b1→c3, развиваю"} — в say укажи фигуру.'
+   :'Выбери ход только из списка кандидатов. JSON: {"move":"e2e4"}.';
   txt=await aiAsk('Ход '+colGen(turn)+'. Кандидаты: '+(listStr||'—')+'.',{system:sysStrict,jsonMode:false,temperature:0.2});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
@@ -3236,9 +3248,10 @@ async function botAI(){
   }
  }else{
   const sysFree=wantSay
-   ?'Ты за одну из сторон в партии MetaChess. Ответь одним сообщением: ход и при желании комментарий в том же ответе. Ориентируйся на позицию и список фигур. Удобный вид: {"move":"e2e4","say":"текст"}.'
-   :'Ты за одну из сторон в партии MetaChess. Сделай ход, ориентируясь на позицию. Удобный вид: {"move":"e2e4"}.';
-  txt=await aiAsk('Ход '+colGen(turn)+'.',{system:sysFree,jsonMode:false,temperature:0.55});
+   ?'Ты за одну из сторон в MetaChess. В одном ответе и ход, и фраза. JSON: {"move":"e2e4","say":"Пешка e2 идёт на e4"} — в say обязательно название фигуры. Можно place: {"place":"n","at":"e4","say":"Ставлю коня"}.'
+   :'MetaChess. Один ход JSON {"move":"e2e4"} или {"place":"id","at":"e4"}.';
+  const myPieces=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c===turn)myPieces.push((P[p.t]?P[p.t].name:p.t)+'('+p.t+') на '+sqName(r,c))}));
+  txt=await aiAsk('Ход '+colGen(turn)+'. Твои фигуры: '+(myPieces.join(', ')||'нет')+'. Примеры записи хода: e2e4 или {"move":"e2e4","say":"Пешка e2→e4"}.',{system:sysFree,jsonMode:false,temperature:0.55});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
   j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;
@@ -3261,13 +3274,30 @@ async function botAI(){
   }
  }
 
+ /* одно сообщение: что ходит + комментарий (описываем ДО хода) */
+ let head='';
+ if(placed){
+  head='Ставлю '+(P[placed.t]?P[placed.t].name:placed.t)+' на '+sqName(placed.r,placed.c);
+ }else if(chosen){
+  try{
+   const p=B[chosen.a]&&B[chosen.a][chosen.b];
+   const nm=p&&P[p.t]?P[p.t].name:(p?p.t:'Фигура');
+   head=nm+' '+sqName(chosen.a,chosen.b)+' → '+sqName(chosen.r,chosen.c);
+  }catch(e){head=chosen.str||'Ход'}
+ }
+ let comment='';
+ if(say)comment=String(say).trim();
+ else if(txt){
+  comment=String(txt).replace(/```[\s\S]*?```/g,'').replace(/\{[\s\S]*\}/g,'').trim();
+ }
+ /* убрать дубли, если say уже содержит head */
+ if(comment&&head){
+  const cl=comment.toLowerCase(),hl=head.toLowerCase();
+  if(cl.includes(hl)||hl.includes(cl.slice(0,Math.min(12,cl.length)))){/* keep comment as is */}
+ }
+ if(extra)comment=(comment?comment+' ':'')+String(extra).trim();
  if(wantSay){
-  let msg='';
-  if(say)msg=String(say).trim();
-  else if(txt){
-   msg=String(txt).replace(/```[\s\S]*?```/g,'').replace(/\{[\s\S]*\}/g,'').trim();
-  }
-  if(extra)msg=(msg?msg+' ':'')+String(extra).trim();
+  const msg=[head,comment].filter(Boolean).join(comment&&head?'. ':'');
   if(msg){chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
  }
 
@@ -3305,17 +3335,31 @@ function avHtml(kind,m){
 }
 function updateFabBadge(){
  const fab=document.getElementById('netfab');
- const badge=fab&&fab.querySelector('.badge');
- if(!badge)return;
- const u=NET.unread||0;
- badge.hidden=!u;
- badge.textContent=u>9?'9+':String(u);
+ if(!fab)return;
+ let badge=fab.querySelector('.badge');
+ if(!badge){
+  badge=document.createElement('span');
+  badge.className='badge';
+  fab.appendChild(badge);
+ }
+ const u=Math.max(0,NET.unread|0);
+ if(u>0){
+  badge.hidden=false;
+  badge.removeAttribute('hidden');
+  badge.textContent=u>9?'9+':String(u);
+  badge.style.display='flex';
+ }else{
+  badge.hidden=true;
+  badge.setAttribute('hidden','');
+  badge.textContent='';
+  badge.style.display='none';
+ }
  let fabLeft=false;
  try{
-  if(NET.fabX!=null)fabLeft=NET.fabX<window.innerWidth/2;
+  if(NET.fabX!=null)fabLeft=(+NET.fabX)<window.innerWidth/2;
   else{const r=fab.getBoundingClientRect();fabLeft=(r.left+r.width/2)<window.innerWidth/2}
- }catch(e){}
- /* кнопка слева → метка справа; кнопка справа → метка слева */
+ }catch(e){fabLeft=false}
+ /* кнопка слева → метка справа от значка; справа → метка слева */
  badge.classList.toggle('on-right',!!fabLeft);
  badge.classList.toggle('on-left',!fabLeft);
 }
@@ -4347,7 +4391,7 @@ function bindFabDrag(fab){
   fab._dragging=0;
   if(!was){
    fab.classList.remove('edge-hide','edge-left','edge-right');
-   NET.dockOpen=1;NET.unread=0;netEnsureDock();netPaintChat(true);layoutChatChrome();
+   NET.dockOpen=1;NET.unread=0;netEnsureDock();netPaintChat(true);layoutChatChrome();try{updateFabBadge()}catch(e){}
    return;
   }
   /* магнит к ближнему краю по горизонтали */
@@ -4401,6 +4445,7 @@ function netEnsureDock(force){
   fab.innerHTML=CHAT_ICON;
   document.body.appendChild(fab);
   bindFabDrag(fab);
+  try{updateFabBadge()}catch(e){}
  }
  fab.hidden=!!NET.dockOpen;
  if(!chatOn){
