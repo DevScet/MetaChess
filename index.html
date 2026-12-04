@@ -3046,6 +3046,28 @@ function boardImageDataUrl(){
  }catch(e){return null}
 }
 const fogMovesNote=()=>S.fog.on?' Туман войны: в списке только легальные ходы; чужие фигуры вне обзора неизвестны.':'';
+function pieceCatalogText(){
+ const ids=Object.keys(P||{});
+ return ids.map(id=>{
+  const d=P[id]||{};
+  return id+'=«'+(d.name||id)+'»'+(d.royal?'[королевская]':'')+(d.val!=null?'★'+d.val:'');
+ }).join('; ')||'нет';
+}
+function startPosText(){
+ const o=[];
+ if(typeof start==='undefined'||!start)return 'нет';
+ start.forEach((row,r)=>row.forEach((p,c)=>{
+  if(p)o.push(colName(p.c)+' '+(P[p.t]?P[p.t].name:p.t)+'('+p.t+') '+sqName(r,c));
+ }));
+ return o.join(', ')||'пусто';
+}
+function handText(){
+ try{
+  const h=CAPT&&CAPT[turn];
+  if(!h||!h.length)return 'пусто';
+  return h.map(x=>(P[x.t]?P[x.t].name:x.t)+'('+x.t+')').join(', ');
+ }catch(e){return 'пусто'}
+}
 function buildAiContext(){
  return [
   'Правила: '+rulesBlurb()+'.',
@@ -3053,9 +3075,12 @@ function buildAiContext(){
   'Материал: '+materialText()+'.',
   'Твои фигуры под боем: '+threatsText()+'.',
   boardAscii(),
-  'Список фигур: '+posText()+'.',
+  'Фигуры сейчас на доске: '+posText()+'.',
+  'Стартовая расстановка этой партии: '+startPosText()+'.',
+  'Каталог типов фигур (id=название): '+pieceCatalogText()+'.',
+  'Съеденные у тебя в руке (сброс): '+handText()+'.',
   fogMovesNote()
- ].filter(Boolean).join('\\n');
+ ].filter(Boolean).join('\n');
 }
 async function aiAsk(userText,o={}){
  const msgs=[];
@@ -3084,55 +3109,152 @@ function doMove(m){sel=[m.a,m.b];mv=[];go(m.r,m.c);if(pend)pick(bestPromo())}
 async function botAI(){
  const key=snap(),L=aiMoves();
  const ok=()=>!over&&!pend&&!S.paused&&!anMode&&cur==REC.length-1&&snap()==key&&S.ctl[turn]=='a';
- if(!L.length){status();render();return}
+ if(!L.length&&S.ai.strict){status();render();return false}
  const byKey=m=>m&&L.find(x=>x.a==m[0]&&x.b==m[1]&&x.r==m[2]&&x.c==m[3]);
  const ranked=botSmart(1)||[];
  const rk=ranked.map(x=>byKey(x[0])).filter(Boolean);
- const best=rk[0]||L[0];
- let chosen=null,say=null,extra=null,txt,j,k;
+ const best=rk[0]||L[0]||null;
+ let chosen=null,say=null,extra=null,txt,j,k,placed=null;
  const top=(rk.length?rk:L).slice(0,10);
  const listStr=top.map((x,i)=>(i+1)+') '+x.str).join(', ');
  const wantSay=!!(S.ai.talk||S.ai.chat);
- const sysStrict=wantSay?'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка (лучшая оценка сверху). Ответ строго JSON: {"move":"e2e4","say":"краткий комментарий по-русски"}.':'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка (лучшая оценка сверху). Ответ строго JSON: {"move":"e2e4"}. Без комментариев.';
- const sysFree=wantSay?'Ты играешь в шахматы. Не отдавай фигуры даром. Назови легальный ход. JSON: {"move":"e2e4","say":"краткий комментарий по-русски"}.':'Ты играешь в шахматы. Не отдавай фигуры даром. Назови легальный ход. JSON: {"move":"e2e4"}. Без комментариев.';
- if(S.ai.strict!==0){
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому по оценке движка): '+listStr+'. Выбери один.',{system:sysStrict,jsonMode:true,temperature:0.15});
-  j=parseJ(txt);k=j&&normMove(j.move);say=j&&j.say;
+ const strict=!!S.ai.strict;
+ const hybrid=!!S.ai.hybrid;
+
+ const parseSq=s=>{
+  const m=String(s||'').toLowerCase().trim().match(/^([a-p])([1-9][0-6]?)$/);
+  if(!m)return null;
+  const letters=(typeof COLS_LETTERS!=='undefined'?COLS_LETTERS:'abcdefghijklmnop');
+  const c=letters.indexOf(m[1]);
+  const row=BH()-parseInt(m[2],10);
+  if(c<0||row<0||row>=BH()||c>=BW())return null;
+  return [row,c];
+ };
+ const resolveType=raw=>{
+  const s=String(raw||'').trim().toLowerCase();
+  if(!s)return null;
+  if(P[s])return s;
+  for(const id of Object.keys(P)){
+   const n=String(P[id].name||'').toLowerCase();
+   if(n===s||n.includes(s)||s.includes(n))return id;
+  }
+  return null;
+ };
+ const interpret=j=>{
+  if(!j)return null;
+  const placeT=j.place||j.drop||j.piece||j.spawn;
+  const at=j.at||j.sq||j.to||j.square;
+  if(placeT&&at){
+   const t=resolveType(placeT);
+   const sq=parseSq(at);
+   if(t&&sq)return {kind:'place',t,r:sq[0],c:sq[1]};
+  }
+  const mv=normMove(j.move||j.uci||j.fromto||'');
+  if(mv&&mv.length>=4){
+   const a=parseSq(mv.slice(0,2)),b=parseSq(mv.slice(2,4));
+   if(a&&b)return {kind:'move',a:a[0],b:a[1],r:b[0],c:b[1],key:mv.slice(0,2)+mv.slice(2,4)};
+  }
+  const m2=String(j.move||'').toLowerCase().match(/^([a-z0-9_а-яё]+)[@\s]+([a-p][1-9][0-6]?)$/i);
+  if(m2){
+   const t=resolveType(m2[1]);
+   const sq=parseSq(m2[2]);
+   if(t&&sq)return {kind:'place',t,r:sq[0],c:sq[1]};
+  }
+  return null;
+ };
+ const applyPlace=(t,r,c)=>{
+  if(!P[t]||r<0||c<0||r>=BH()||c>=BW())return false;
+  const hand=CAPT[turn]||[];
+  const idx=hand.findIndex(x=>x.t===t);
+  if(idx>=0){
+   dropSel=t;mv=[[r,c]];doDrop(r,c);return true;
+  }
+  B[r][c]={t,c:turn,m:1,hp:(P[t]&&P[t].lives)?P[t].lives:undefined};
+  last=[['drop',t],[r,c]];MOVES.push(['d',t,r,c]);
+  note='Постановка: '+(P[t].name||t);
+  dropSel=null;sel=null;mv=[];
+  if(S.rules.duck){duckPend=1;render();return true}
+  fin(false);return true;
+ };
+ const applyMoveObj=m=>{
+  if(!m)return false;
+  if(m.kind==='place')return applyPlace(m.t,m.r,m.c);
+  const p=B[m.a]&&B[m.a][m.b];
+  if(!p||p.c!==turn)return false;
+  doMove({a:m.a,b:m.b,r:m.r,c:m.c,key:m.key,str:m.key});
+  return true;
+ };
+
+ if(strict){
+  const sysStrict=wantSay
+   ?'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4","say":"краткий комментарий по-русски"}.'
+   :'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4"}. Без комментариев.';
+  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому): '+(listStr||'нет')+'. Выбери один.',{system:sysStrict,jsonMode:true,temperature:0.15});
+  if(!ok())return false;
+  j=parseJ(txt);say=j&&j.say;k=j&&normMove(j.move);
   chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk||S.ai.chat)chatAdd('ai',err);else $('#st').textContent=err;return false;}
-  if(!chosen){chosen=best;extra=(S.ai.talk||S.ai.chat)?'Ход модели вне списка — беру лучший по оценке движка ('+best.str+').':null}
-  /* hybrid: если модель выбрала ход сильно хуже лучшего — подмена */
-  if(S.ai.hybrid&&chosen&&best&&ranked.length>1){
+  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  if(!chosen){chosen=best;extra=wantSay&&best?('Ход модели вне списка — беру '+best.str):null}
+  if(hybrid&&chosen&&best&&ranked.length>1){
    const idx=rk.indexOf(chosen);
-   if(idx>4){extra=(extra?extra+' ':'')+'Гибрид: '+chosen.str+' слабее топа — играю '+best.str+'.';chosen=best}
+   if(idx>4){extra=(extra?extra+' ':'')+'Гибрид: '+chosen.str+' слабее топа — играю '+best.str;chosen=best}
   }
  }else{
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Предложи ход.',{system:sysFree,jsonMode:true,temperature:0.3});
-  j=parseJ(txt);k=j&&normMove(j.move);say=j&&j.say;
-  chosen=k&&L.find(x=>x.key==k);
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(S.ai.talk||S.ai.chat)chatAdd('ai',err);else $('#st').textContent=err;return false;}
-  if(!chosen){chosen=best;extra=(S.ai.talk||S.ai.chat)?'Нелегальный ход модели — '+best.str+' от движка.':null}
+  const sysFree=wantSay
+   ?'Ты играешь в MetaChess. Можно ходить любой своей фигурой на любую клетку. Можно поставить фигуру из каталога: {"place":"id","at":"e4","say":"..."}. Обычный ход: {"move":"e2e4","say":"..."}. id бери из каталога. Соблюдай стиль из system persona. Ответ только JSON.'
+   :'Ты играешь в MetaChess. Ход любой своей фигурой или постановка из каталога. JSON: {"move":"e2e4"} или {"place":"id","at":"e4"}. Без лишнего текста.';
+  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Сделай ход или постановку.',{system:sysFree,jsonMode:true,temperature:0.55});
+  if(!ok())return false;
+  j=parseJ(txt);say=j&&j.say;
+  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  const inter=interpret(j);
+  if(inter&&inter.kind==='place'){
+   placed=inter;
+  }else if(inter&&inter.kind==='move'){
+   chosen=L.find(x=>x.a===inter.a&&x.b===inter.b&&x.r===inter.r&&x.c===inter.c)
+     ||{a:inter.a,b:inter.b,r:inter.r,c:inter.c,key:inter.key,str:inter.key};
+  }else{
+   if(best){chosen=best;extra=wantSay?('Не понял ход модели — играю '+best.str):null}
+   else{extra=wantSay?'Не понял ход модели и нет запасного.':null;if(extra)chatAdd('ai',extra);return false}
+  }
+  if(hybrid&&chosen&&best&&!placed&&ranked.length>1){
+   const legal=L.find(x=>x.a===chosen.a&&x.b===chosen.b&&x.r===chosen.r&&x.c===chosen.c);
+   if(legal){
+    const idx=rk.indexOf(legal);
+    if(idx>4){extra=(extra?extra+' ':'')+'Гибрид: '+legal.str+' слабее топа — '+best.str;chosen=best}
+   }
+  }
  }
- if(!ok())return false;
+
  if(wantSay){
   const bits=[];
   if(say)bits.push(String(say).trim());
+  else if(placed)bits.push('Ставлю '+(P[placed.t]?P[placed.t].name:placed.t)+' на '+sqName(placed.r,placed.c));
   else if(chosen&&chosen.str)bits.push('Мой ход: '+chosen.str);
   if(extra)bits.push(String(extra).trim());
   if(bits.length){const msg=bits.join(' ');chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
  }
- doMove(chosen);
- /* после хода нейросети нужно переставить утку, если правило активно */
+
+ if(!ok())return false;
+ if(placed){
+  if(!applyPlace(placed.t,placed.r,placed.c)){if(wantSay)chatAdd('ai','Не удалось поставить фигуру');return false}
+ }else if(chosen){
+  if(!applyMoveObj({kind:'move',a:chosen.a,b:chosen.b,r:chosen.r,c:chosen.c,key:chosen.key||chosen.str})){
+   if(wantSay)chatAdd('ai','Не удалось сделать ход');return false;
+  }
+ }else return false;
+
  if(S.rules.duck&&duckPend){
   const H=BH(),W=BW(),opts=[];
   for(let i=0;i<H;i++)for(let k=0;k<W;k++)if(!B[i][k]&&!(duck&&duck.r===i&&duck.c===k))opts.push([i,k]);
   if(opts.length){
-   /* чуть умнее: не рядом с нашим королём опционально — пока случайно среди дальних */
    const[r,c]=opts[Math.floor(Math.random()*opts.length)];
    go(r,c);
   }else{duckPend=0;fin(false)}
  }
- return true}
+ return true;
+}
+
 function myAvData(){return S.avMe||null}
 function avHtml(kind,m){
  let src=null,letter='?';
@@ -3236,8 +3358,9 @@ const aiSettings=()=>{
 <label style="margin:0"><input type="checkbox" data-ai="chat" ${S.ai.chat?'checked':''}> <b>Нейросеть пишет в чат</b></label>
 <p class="hint" style="margin:6px 0 0">Вкл — комментирует свои ходы и отвечает в чате. Выкл — только ходит, без текста.</p>
 </div>
-<label><input type="checkbox" data-ai="strict" ${S.ai.strict?'checked':''}> Строгий режим: только легальные ходы</label>
-<label><input type="checkbox" data-ai="hybrid" ${S.ai.hybrid?'checked':''}> Гибрид с движком</label>
+<label><input type="checkbox" data-ai="strict" ${S.ai.strict?'checked':''}> Строгий режим: только легальные ходы из списка</label>
+<label><input type="checkbox" data-ai="hybrid" ${S.ai.hybrid?'checked':''}> Гибрид: подменять очень слабые легальные ходы</label>
+<p class="hint">Выключи оба — нейросеть ходит как сказала (можно ставить фигуры из каталога). Подмена только если ход вообще не разобрать.</p>
 <label><input type="checkbox" data-ai="vision" ${S.ai.vision?'checked':''}> Картинка доски (vision-модели)</label>
 <div class="row"><button data-a="aitest" class="on">Проверить подключение</button></div>
 <p id="aistat" class="hint">Проверка шлёт короткий запрос. Итоговый URL: <code style="word-break:break-all">${esc(aiEndpoint()||'—')}</code></p>
@@ -4891,7 +5014,7 @@ try{
  C=s.C||{};
 }catch(e){}
 ensureBoards();
-S.ai={...AI_DEF,...(S.ai||{})};if(!S.ai.preset)S.ai.preset='zveno';if(!S.avMeEmoji&&!S.avMe)S.avMeEmoji='😀';if(!S.avAIEmoji&&!S.avAI)S.avAIEmoji='🤖';if(S.ai.proxy==null)S.ai.proxy='';if(!S.ai.proxyMig){if(/^https?:\/\/corsproxy\.io\/?\??$/i.test(S.ai.proxy||''))S.ai.proxy='';S.ai.proxyMig=1}if(S.ai.hybrid==null)S.ai.hybrid=1;if(S.ai.vision==null)S.ai.vision=0;if(S.ai.talk==null)S.ai.talk=0;if(S.ai.chat==null)S.ai.chat=0;
+S.ai={...AI_DEF,...(S.ai||{})};if(!S.ai.preset)S.ai.preset='zveno';if(!S.avMeEmoji&&!S.avMe)S.avMeEmoji='😀';if(!S.avAIEmoji&&!S.avAI)S.avAIEmoji='🤖';if(S.ai.proxy==null)S.ai.proxy='';if(!S.ai.proxyMig){if(/^https?:\/\/corsproxy\.io\/?\??$/i.test(S.ai.proxy||''))S.ai.proxy='';S.ai.proxyMig=1}if(S.ai.hybrid==null)S.ai.hybrid=0;if(S.ai.vision==null)S.ai.vision=0;if(S.ai.talk==null)S.ai.talk=0;if(S.ai.chat==null)S.ai.chat=0;
 S.bh=8;S.bw=8;S.players=2;S.curBoard='std';
 S.rules={...DEF_RULES};S.fog={on:0,pass:0,radius:2,lines:1,diag:1,around:1,hidePieces:1,silhouettes:0,autoHide:1,delay:400};
 S.checksCount={w:0,b:0};specials=[];
