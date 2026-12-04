@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.34</title>
+<title>MetaChess v2.35</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -819,6 +819,30 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 .dockbar button[data-a=std]{flex:1.9}
 
 #accchip:empty{display:none}
+
+/* ===== v2.35: чат ===== */
+#netdock .net-tabs{display:flex;gap:6px;margin:12px 12px 10px;padding:4px;border-radius:14px;background:rgba(6,10,24,.62);border:1px solid rgba(148,163,255,.16);flex-wrap:nowrap}
+#netdock .net-tabs button{flex:1;border:none;background:transparent;box-shadow:none;color:rgba(220,230,250,.78);border-radius:11px;padding:9px 6px;font:700 12px/1.1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#netdock .net-tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.4)}
+#netdock .net-friendbar{padding:0 12px 10px;gap:8px}
+#netdock .net-body{padding:6px 12px 12px;gap:10px}
+#netdock .nb{animation:nbIn .18s ease-out}
+@keyframes nbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#netdock .nb .bubble .ts{display:block;margin-top:4px;font:500 10.5px/1 Manrope,system-ui,sans-serif;opacity:.55;text-align:right}
+#netdock .nb.sys .bubble{display:inline-block;padding:7px 12px;border-radius:12px;background:rgba(148,163,255,.08);border:1px solid rgba(148,163,255,.14);opacity:.85}
+#netdock .net-head .net-tools{gap:8px}
+#netdock .net-head .net-tools button{width:34px;height:34px;border-radius:11px}
+#netdock .net-input{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+.msg-menu{min-width:196px;padding:6px;border-radius:18px;gap:2px}
+.msg-menu button{padding:7px 14px 7px 7px!important;border-radius:12px;font-size:14px!important;gap:12px!important}
+.msg-menu button svg{width:32px!important;height:32px!important;padding:8px;border-radius:10px;background:rgba(148,163,255,.14);opacity:1!important;box-sizing:border-box}
+.msg-menu button.danger{margin-top:7px;position:relative;color:#fecdd3}
+.msg-menu button.danger svg{background:rgba(244,63,94,.2);color:#fb7185}
+.msg-menu button.danger::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:1px;background:rgba(148,163,255,.2)}
+.msg-menu button.danger:hover,.msg-menu button.danger:active{background:rgba(244,63,94,.16)}
+.msg-menu button{background:transparent!important;border:none!important;box-shadow:none!important}
+.msg-menu button:hover,.msg-menu button:active{background:rgba(99,102,241,.2)!important}
+.msg-menu button.danger:hover,.msg-menu button.danger:active{background:rgba(244,63,94,.16)!important}
 </style>
 <script>
 /* PeerJS 1.5.4 inlined — works from content:// and file:// */
@@ -836,8 +860,8 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 </head>
 <body>
 <header id="topbar">
-<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.34</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
-<div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico tab-pawn" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a3.1 3.1 0 0 1 1.55 5.8c1.35.45 2.25 1.7 2.25 3.15 0 .7-.25 1.35-.65 1.85h1.75a.9.9 0 1 1 0 1.8h-9.8a.9.9 0 1 1 0-1.8H9.9c-.4-.5-.65-1.15-.65-1.85 0-1.45.9-2.7 2.25-3.15A3.1 3.1 0 0 1 12 2.2zm-3.2 13.3 1.15 3.3h4.1l1.15-3.3H8.8z"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
+<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.35</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
+<div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico tab-pawn" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6.4" r="3.2"/><path d="M9.2 10.2h5.6a.9.9 0 0 1 0 1.8h-.5c.5 1.3 1.6 3.4 3.2 5.6H6.5C8.2 15.4 9.3 13.3 9.7 12h-.5a.9.9 0 0 1 0-1.8z"/><rect x="5.6" y="18.1" width="12.8" height="2.7" rx="1.35"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
 </header>
 <main>
 <p id="st"></p><p id="mt" class="hint"></p><div id="capT" class="capstrip"></div><div id="bdwrap"><div id="bd"></div></div><div id="promoHost"></div><div id="capB" class="capstrip"></div>
@@ -3967,7 +3991,7 @@ function chatMsgActions(idx,ev){
  }});
  if(hasText)items.push({t:'Скопировать',ico:SVG_COPY,fn:()=>{try{navigator.clipboard.writeText(String(msg.text))}catch(e){}toast({icon:'📋',title:'Скопировано',ttl:1600})}});
  if(hasImg)items.push({t:'Открыть',ico:SVG_OPEN,fn:()=>chatOpenMedia(msg)});
- items.push({t:'Удалить',cls:'danger',ico:SVG_TRASH,fn:()=>{if(confirm('Удалить сообщение?'))chatDeleteMsg(idx)}});
+ items.push({t:'Удалить',cls:'danger',ico:SVG_TRASH,fn:()=>toast({icon:'🗑',title:'Удалить сообщение?',text:'Это действие нельзя отменить.',ttl:0,actions:[{t:'Удалить',cls:'danger',fn:()=>chatDeleteMsg(idx)},{t:'Отмена'}]})});
 
  const bg=document.createElement('div');bg.id='msgmenubg';bg.className='msg-menu-bg';
  const menu=document.createElement('div');menu.id='msgmenu';menu.className='msg-menu';
@@ -3995,6 +4019,7 @@ function chatMsgActions(idx,ev){
   try{it&&it.fn&&it.fn()}catch(err){console.warn(err)}
  });
 }
+const chatTime=m=>(m&&m.ts)?`<time class="ts">${new Date(m.ts).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time>`:'';
 function netPaintChat(stickBottom){
  const body=document.getElementById('netchatlog');
  if(!body)return;
@@ -4009,7 +4034,7 @@ function netPaintChat(stickBottom){
    const av=kind==='me'?'':avHtml(kind,m);
    const med=chatMediaHtml(m);
    const txt=m.text?esc(m.text):'';
-   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}${chatTime(m)}</div></div>`;
   }).join('')||'<div class="nb sys"><div class="bubble">Чат с нейросетью. Можно слать текст и картинки (если API умеет vision). История хранится на устройстве.</div></div>';
  }else if(NET.chatMode==='friend'){
   const fid=NET.chatFriend;
@@ -4023,7 +4048,7 @@ function netPaintChat(stickBottom){
     const av=kind==='me'?'':avHtml('peer',{av:m.av,name:m.name,peerId:null});
     const med=chatMediaHtml(m);
     const txt=m.text?esc(m.text):'';
-    return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+    return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}${chatTime(m)}</div></div>`;
    }).join('')||'<div class="nb sys"><div class="bubble">Напиши или прикрепи фото/видео. История не пропадёт после перезагрузки.</div></div>';
   }
  }else{
@@ -4041,7 +4066,7 @@ function netPaintChat(stickBottom){
    const av=kind==='me'?'':avHtml(kind,m);
    const med=chatMediaHtml(m);
    const txt=m.text?esc(m.text):'';
-   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}</div></div>`;
+   return `<div class="nb ${kind}" data-a="chatmsg" data-v="${idx}" title="Ответить">${av}<div class="bubble">${name}${rq}${med}${txt}${chatTime(m)}</div></div>`;
   }).join('')||'<div class="nb sys"><div class="bubble">Чат комнаты: текст, фото и короткое видео. PNG/WebP с прозрачностью уходят без фона.</div></div>';
  }
  body.innerHTML=html;
@@ -4059,7 +4084,7 @@ const SVG_CLOSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="current
 const SVG_REPLY='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 8V5.4a1 1 0 0 0-1.7-.7L2.6 10.4a1 1 0 0 0 0 1.4l5.7 5.7a1 1 0 0 0 1.7-.7V14c5.2.2 8.5 1.8 10.5 5.2.2.4.8.3.8-.2C21.3 12.6 16.8 8.4 10 8z"/></svg>';
 const SVG_COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor"/><rect x="4" y="4" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const SVG_OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h6v2H7v4H5V5zm8 0h6v6h-2V7h-4V5zM5 13h2v4h4v2H5v-6zm12 0h2v6h-6v-2h4v-4z"/></svg>';
-const SVG_TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 3.2h5.6c.4 0 .8.2 1 .6L16.5 5H20a1 1 0 1 1 0 2h-1.1l-.9 11.2A2.5 2.5 0 0 1 15.5 20.5h-7A2.5 2.5 0 0 1 6 18.2L5.1 7H4a1 1 0 1 1 0-2h3.5l.7-1.2c.2-.4.6-.6 1-.6zM9 9.5a.9.9 0 0 1 .9.9v6.2a.9.9 0 1 1-1.8 0V10.4a.9.9 0 0 1 .9-.9zm3 0a.9.9 0 0 1 .9.9v6.2a.9.9 0 1 1-1.8 0V10.4a.9.9 0 0 1 .9-.9zm3 0a.9.9 0 0 1 .9.9v6.2a.9.9 0 1 1-1.8 0V10.4a.9.9 0 0 1 .9-.9z"/></svg>';
+const SVG_TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3.2A1.2 1.2 0 0 1 10.2 2h3.6A1.2 1.2 0 0 1 15 3.2V4h4.4a.9.9 0 1 1 0 1.8H4.6a.9.9 0 1 1 0-1.8H9v-.8z"/><path fill="currentColor" fill-rule="evenodd" d="M5.9 7.6h12.2l-.8 10.9A2.6 2.6 0 0 1 14.7 21H9.3a2.6 2.6 0 0 1-2.6-2.5L5.9 7.6zM10 10.4a.8.8 0 0 0-.8.8v5.2a.8.8 0 1 0 1.6 0v-5.2a.8.8 0 0 0-.8-.8zm4 0a.8.8 0 0 0-.8.8v5.2a.8.8 0 1 0 1.6 0v-5.2a.8.8 0 0 0-.8-.8z"/></svg>';
 const SVG_ROOM='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5.2L7 20.5V17H6a2 2 0 0 1-2-2V6zm3 3v2h10V9H7zm0 4v2h7v-2H7z"/></svg>';
 const SVG_USER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>';
 const SVG_BOT='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.1A7 7 0 0 1 19 11v1h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-6 6.9V24h-2v-2.1A7 7 0 0 1 5 15v-1H4a1 1 0 0 1 0-2h1v-1a7 7 0 0 1 6-6.9V3a1 1 0 0 1 1-1zm-3 9a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 9 11zm6 0a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 15 11z"/></svg>';
@@ -5848,7 +5873,7 @@ document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
 accInit();
 
-/* ===== v2.34: свой сервер связи ===== */
+/* ===== v2.35: свой сервер связи ===== */
 const SIG_KEY='mc_sig_v1';
 function sigGet(){try{return localStorage.getItem(SIG_KEY)||''}catch(e){return ''}}
 function sigNorm(v){return String(v||'').trim().replace(/^https?:\/\//i,'').replace(/[\/\s].*$/,'').toLowerCase()}
