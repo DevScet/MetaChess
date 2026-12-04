@@ -73,9 +73,11 @@ button[data-a="undo"],button[data-a="sundo"],button[data-a="eundo"]{border-radiu
  transition:box-shadow .15s,transform .12s}
 #netfab:active{cursor:grabbing;transform:scale(.96)}
 #netfab svg{display:block;width:26px;height:26px;pointer-events:none}
-#netfab .badge{position:absolute;top:-3px;right:-3px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;
+#netfab .badge{position:absolute;top:-3px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;
  min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;
- box-shadow:0 2px 6px rgba(0,0,0,.35)}
+ box-shadow:0 2px 6px rgba(0,0,0,.35);right:-3px;left:auto}
+#netfab .badge.on-left{left:-3px;right:auto}
+#netfab .badge.on-right{right:-3px;left:auto}
 #netdock{position:fixed;right:max(10px,env(safe-area-inset-right));left:auto;
  bottom:max(10px,env(safe-area-inset-bottom));
  z-index:46;width:min(360px,calc(100vw - 20px));
@@ -424,8 +426,10 @@ input[type=password]{font:inherit;padding:8px;border-radius:8px;border:1px solid
 #netdock .net-input input{flex:1;min-width:0;border-radius:20px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
 #netdock .net-input button{border-radius:50%;width:40px;height:40px;padding:0;border:none;background:var(--acc);color:#fff;font-size:18px;flex-shrink:0}
 #netfab{/* base overridden above */}
-#netfab .badge{position:absolute;top:-2px;right:-2px;background:#e74c3c;color:#fff;font-size:11px;font-weight:800;
- min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#netfab .badge{position:absolute;top:-2px;background:#e74c3c;color:#fff;font-size:11px;font-weight:800;
+ min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;right:-2px;left:auto}
+#netfab .badge.on-left{left:-2px;right:auto}
+#netfab .badge.on-right{right:-2px;left:auto}
 
 
 #netdock .nb{display:flex;gap:8px;align-items:flex-end;max-width:90%;background:transparent;box-shadow:none;padding:0}
@@ -3218,9 +3222,9 @@ async function botAI(){
 
  if(strict){
   const sysStrict=wantSay
-   ?'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4","say":"краткий комментарий по-русски"}.'
-   :'Ты играешь в шахматы. Не отдавай фигуры даром. Выбирай ТОЛЬКО ход из списка кандидатов. Ответ строго JSON: {"move":"e2e4"}. Без комментариев.';
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Кандидаты (от сильного к слабому): '+(listStr||'нет')+'. Выбери один. Ответ JSON {"move":"e2e4","say":"..."} или просто ход вроде e2e4.',{system:sysStrict,jsonMode:false,temperature:0.2});
+   ?'Ты за одну из сторон в партии. Ответь одним сообщением: сделай ход и при желании коротко прокомментируй его тем же текстом. Удобный вид: {"move":"e2e4","say":"твой текст"}.'
+   :'Ты за одну из сторон в партии. Сделай ход. Удобный вид: {"move":"e2e4"}.';
+  txt=await aiAsk('Ход '+colGen(turn)+'. Кандидаты: '+(listStr||'—')+'.',{system:sysStrict,jsonMode:false,temperature:0.2});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
   j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;k=j&&normMove(j.move);
@@ -3232,9 +3236,9 @@ async function botAI(){
   }
  }else{
   const sysFree=wantSay
-   ?'Ты играешь в MetaChess. Можно ходить любой своей фигурой на любую клетку. Можно поставить фигуру из каталога: {"place":"id","at":"e4","say":"..."}. Обычный ход: {"move":"e2e4","say":"..."}. id бери из каталога. Соблюдай стиль из system persona. Ответ только JSON.'
-   :'Ты играешь в MetaChess. Ход любой своей фигурой или постановка из каталога. JSON: {"move":"e2e4"} или {"place":"id","at":"e4"}. Без лишнего текста.';
-  txt=await aiAsk('Сейчас твой ход ('+colGen(turn)+'). Сделай ход или постановку. Можно JSON {"move":"e2e4"} / {"place":"n","at":"e4"} или просто текст с ходом e2e4.',{system:sysFree,jsonMode:false,temperature:0.55});
+   ?'Ты за одну из сторон в партии MetaChess. Ответь одним сообщением: ход и при желании комментарий в том же ответе. Ориентируйся на позицию и список фигур. Удобный вид: {"move":"e2e4","say":"текст"}.'
+   :'Ты за одну из сторон в партии MetaChess. Сделай ход, ориентируясь на позицию. Удобный вид: {"move":"e2e4"}.';
+  txt=await aiAsk('Ход '+colGen(turn)+'.',{system:sysFree,jsonMode:false,temperature:0.55});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
   j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;
@@ -3258,12 +3262,13 @@ async function botAI(){
  }
 
  if(wantSay){
-  const bits=[];
-  if(say)bits.push(String(say).trim());
-  else if(placed)bits.push('Ставлю '+(P[placed.t]?P[placed.t].name:placed.t)+' на '+sqName(placed.r,placed.c));
-  else if(chosen&&chosen.str)bits.push('Мой ход: '+chosen.str);
-  if(extra)bits.push(String(extra).trim());
-  if(bits.length){const msg=bits.join(' ');chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
+  let msg='';
+  if(say)msg=String(say).trim();
+  else if(txt){
+   msg=String(txt).replace(/```[\s\S]*?```/g,'').replace(/\{[\s\S]*\}/g,'').trim();
+  }
+  if(extra)msg=(msg?msg+' ':'')+String(extra).trim();
+  if(msg){chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
  }
 
  if(!ok())return false;
@@ -3298,11 +3303,30 @@ function avHtml(kind,m){
  if(src)return `<span class="av"><img src="${src}" alt=""></span>`;
  return `<span class="av" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:11px;font-weight:800">${letter}</span>`;
 }
+function updateFabBadge(){
+ const fab=document.getElementById('netfab');
+ const badge=fab&&fab.querySelector('.badge');
+ if(!badge)return;
+ const u=NET.unread||0;
+ badge.hidden=!u;
+ badge.textContent=u>9?'9+':String(u);
+ let fabLeft=false;
+ try{
+  if(NET.fabX!=null)fabLeft=NET.fabX<window.innerWidth/2;
+  else{const r=fab.getBoundingClientRect();fabLeft=(r.left+r.width/2)<window.innerWidth/2}
+ }catch(e){}
+ /* кнопка слева → метка справа; кнопка справа → метка слева */
+ badge.classList.toggle('on-right',!!fabLeft);
+ badge.classList.toggle('on-left',!fabLeft);
+}
 function chatAdd(who,text,name){
  const line={who,text,name:name||(who==='ai'?'Нейросеть':who==='me'?(NET.myName||'Я'):''),ts:Date.now()};
  CHAT.log.push(line);if(CHAT.log.length>120)CHAT.log.shift();
- /* зеркало в сетевой лог для общего дока */
  if(who==='ai'||who==='me'){NET.chat=NET.chat||[];NET.chat.push({who,name:line.name,text,ts:line.ts});if(NET.chat.length>100)NET.chat.shift()}
+ if(who!=='me'&&who!=='sys'&&!NET.dockOpen){
+  NET.unread=(NET.unread||0)+1;
+  try{updateFabBadge()}catch(e){}
+ }
  try{netPaintChat(true)}catch(e){}
  try{chatRender()}catch(e){}
  return CHAT.log.length-1;
@@ -3642,7 +3666,7 @@ function netApply(msg,fromPeerId){
   if(msg.av&&msg.peerId){NET.avatars=NET.avatars||{};NET.avatars[msg.peerId]=msg.av}
   const line={who:msg.sys?'sys':(msg.peerId===netMyId()?'me':'peer'),name:msg.name||'',text:String(msg.text||'').slice(0,500),ts:Date.now(),av:msg.av||null,peerId:msg.peerId||fromPeerId,reply:msg.reply||null,media:msg.media||null};
   NET.chat.push(line);if(NET.chat.length>100)NET.chat.shift();
-  if(line.who!=='me'&&line.who!=='sys'&&!NET.dockOpen)NET.unread=(NET.unread||0)+1;
+  if(line.who!=='me'&&line.who!=='sys'&&!NET.dockOpen){NET.unread=(NET.unread||0)+1;try{updateFabBadge()}catch(e){}}
   try{save()}catch(e){}
   netPaintChat(true);
   if(netIsHost()&&fromPeerId)netBroadcast({...msg,peerId:fromPeerId},fromPeerId);
@@ -4225,8 +4249,7 @@ function netPaintChat(stickBottom){
  }
  body.innerHTML=html;
  if(stickBottom||nearBottom)body.scrollTop=body.scrollHeight;
- const badge=document.querySelector('#netfab .badge');
- if(badge){const u=NET.unread||0;badge.hidden=!u;badge.textContent=u>9?'9+':String(u)}
+ try{updateFabBadge()}catch(e){}
 }
 const SVG_CHAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-6.2L7 21.5V18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 5v2h10V8H7zm0 4v2h7v-2H7z"/></svg>';
 const CHAT_ICON=SVG_CHAT+'<span class="badge" hidden>0</span>';
@@ -4336,7 +4359,7 @@ function bindFabDrag(fab){
   NET.fabX=edge;NET.fabY=ny;
   fab.style.left=edge+'px';fab.style.top=ny+'px';
   fab.style.right='auto';fab.style.bottom='auto';
-  setTimeout(()=>{if(fab)fab.style.transition=''},400);
+  setTimeout(()=>{if(fab)fab.style.transition='';try{updateFabBadge()}catch(e){}},400);
   scheduleFabHide();
  };
  const onDown2=e=>{
@@ -5264,12 +5287,11 @@ function fchatOnMsg(fid,m){
  fchatPush(fid,line);
  if(m.from)accApplyFriendProfile(fid,m.from);
  if(!(NET.dockOpen&&NET.chatMode==='friend'&&NET.chatFriend===fid)){
-  NET.unread=(NET.unread||0)+1;
+  NET.unread=(NET.unread||0)+1;try{updateFabBadge()}catch(e){}
   toast({icon:'💬',title:line.name,text:line.text.slice(0,80),ttl:3500});
  }
  netPaintChat(true);
- const badge=document.querySelector('#netfab .badge');
- if(badge){const u=NET.unread||0;badge.hidden=!u;badge.textContent=u>9?'9+':String(u)}
+ try{updateFabBadge()}catch(e){}
 }
 fchatLoad();
 /* --- профиль для друзей: имя и аватар --- */
