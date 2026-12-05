@@ -73,10 +73,10 @@ button[data-a="undo"],button[data-a="sundo"],button[data-a="eundo"]{border-radiu
  transition:box-shadow .15s,transform .12s}
 #netfab:active{cursor:grabbing;transform:scale(.96)}
 #netfab svg{display:block;width:26px;height:26px;pointer-events:none}
-#netfab .badge{position:absolute;top:-4px;min-width:18px;height:18px;border-radius:9px;
- display:flex;align-items:center;justify-content:center;padding:0 5px;z-index:2;
- background:#e11d48;color:#fff;font-size:11px;font-weight:800;line-height:1;
- box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;right:-3px;left:auto}
+#netfab .badge{position:absolute;top:-3px;width:16px;height:16px;min-width:16px;max-width:16px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;padding:0;z-index:2;box-sizing:border-box;
+ background:#e11d48;color:#fff;font-size:9px;font-weight:800;line-height:1;
+ box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;right:-2px;left:auto}
 #netfab .badge.on-left{left:-3px;right:auto}
 #netfab .badge.on-right{right:-3px;left:auto}
 #netfab .badge[hidden]{display:none!important}
@@ -221,8 +221,8 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 }
 .sq .pc{position:relative;z-index:1}
 .sq.go::after{content:"";position:absolute;width:30%;aspect-ratio:1;border-radius:50%;background:var(--go);opacity:.85;z-index:2}
-.sq.go-free::after{content:"";position:absolute;width:28%;aspect-ratio:1;border-radius:2px;background:#e67e22;opacity:.9;transform:rotate(45deg);z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.sq.cap-free{box-shadow:inset 0 0 0 4px #e67e22}
+.sq.go-free::after{content:"";position:absolute;width:28%;aspect-ratio:1;border-radius:2px;background:#e67e22;opacity:.42;transform:rotate(45deg);z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.sq.cap-free{box-shadow:inset 0 0 0 3px rgba(230,126,34,.45)}
 .hand{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 .hand button{padding:4px 8px;min-width:0}
 .hand .on{outline:2px solid var(--sel)}
@@ -428,10 +428,10 @@ input[type=password]{font:inherit;padding:8px;border-radius:8px;border:1px solid
 #netdock .net-input input{flex:1;min-width:0;border-radius:20px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
 #netdock .net-input button{border-radius:50%;width:40px;height:40px;padding:0;border:none;background:var(--acc);color:#fff;font-size:18px;flex-shrink:0}
 #netfab{/* base overridden above */}
-#netfab .badge{position:absolute;top:-4px;min-width:18px;height:18px;border-radius:9px;
- display:flex;align-items:center;justify-content:center;padding:0 5px;z-index:2;
- background:#e11d48;color:#fff;font-size:11px;font-weight:800;line-height:1;
- box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;right:-3px;left:auto}
+#netfab .badge{position:absolute;top:-3px;width:16px;height:16px;min-width:16px;max-width:16px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;padding:0;z-index:2;box-sizing:border-box;
+ background:#e11d48;color:#fff;font-size:9px;font-weight:800;line-height:1;
+ box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;right:-2px;left:auto}
 #netfab .badge.on-left{left:-3px;right:auto}
 #netfab .badge.on-right{right:-3px;left:auto}
 #netfab .badge[hidden]{display:none!important}
@@ -1705,7 +1705,8 @@ const mvApply=(X,a,b,r,c,opts={})=>{
  /* шах: королевская с жизнями может ходить под шах, теряя жизнь */
  const wasSafe=!inCheck(X,p.c);
  X[r][c]=p;X[a][b]=null;p.m=1;
- if(d&&d.royal&&a===r&&Math.abs(c-b)===2){
+ /* рокировка ладьёй только если ход помечен как рокировка (не свободный «король на 2 клетки») */
+ if(opts.castle&&d&&d.royal&&a===r&&Math.abs(c-b)===2){
   const dir=c>b?1:-1;
   let rookC=-1;
   for(let x=c+dir;x>=0&&x<BW();x+=dir){
@@ -1825,7 +1826,7 @@ function fin(cp){
  if(NET.peer&&!NET.lobby)try{netSendState()}catch(e){}
  if(linkPlay&&!(NET.peer)){playersList().forEach(c=>{S.ctl[c]='lock'});}
  render();
- if(over){try{aiMaybeEndComment(over)}catch(e){console.warn('ai end',e)}}
+ if(over){setTimeout(()=>{try{aiMaybeEndComment(over)}catch(e){console.warn('ai end',e)}},400)}
 }
 const cnt=X=>{const m={};X.forEach(row=>row.forEach(q=>{if(q){const k=q.c+q.t;m[k]=(m[k]||0)+1}}));return m};
 function capDiff(before,t0,mc,p){
@@ -1993,7 +1994,8 @@ function go(r,c){
    sel=null;mv=[];fin(false);return;
   }
  }
- note=mvApply(B,a,b,r,c,sit?{sit:1}:{})||'';
+ const isCastle=!!(P[p.t]&&P[p.t].royal&&a===r&&Math.abs(c-b)===2&&castle(a,b).some(([i,k])=>i===r&&k===c));
+ note=mvApply(B,a,b,r,c,{sit:sit?1:0,castle:isCastle?1:0})||'';
  capDiff(before,t0,p.c,p);
  if(B[r]&&B[r][c]){B[r][c].movedCount=(p.movedCount||0)+1;B[r][c].ageTurns=0}
 
@@ -2039,6 +2041,18 @@ function tap(r,c){if(anMode||cur!=REC.length-1||over||pend||S.ctl[turn]!='h'||fo
  }
  if(sel&&(mv.some(m=>m[0]==r&&m[1]==c)||freeMv.some(m=>m[0]==r&&m[1]==c)))return go(r,c);
  const p=B[r][c];
+ /* повторный тап по выбранной фигуре — снять выбор */
+ if(sel&&p&&sel[0]===r&&sel[1]===c){sel=null;mv=[];freeMv=[];dropSel=null;render();return}
+ /* король выбран + тап по своей ладье → рокировка (в строгом/легальном режиме) */
+ if(sel&&p&&p.c===turn){
+  const[sr,sc]=sel;const kp=B[sr]&&B[sr][sc];
+  if(kp&&P[kp.t]&&P[kp.t].royal&&P[p.t]&&P[p.t].rookish&&S.rules.castle){
+   const lands=castle(sr,sc);
+   const dir=c>sc?1:-1;
+   const land=lands.find(([i,k])=>i===sr&&(k-sc)*dir>0);
+   if(land)return go(land[0],land[1]);
+  }
+ }
  if(p&&p.c==turn){
   if(!pieceCanMoveNow(p)){sel=null;mv=[];freeMv=[];note='Эта фигура ещё не может ходить';render();return}
   sel=[r,c];dropSel=null;mv=safe(r,c);
@@ -3094,11 +3108,13 @@ function handText(){
  }catch(e){return 'пусто'}
 }
 function buildAiContext(){
+ const end=over?('ПАРТИЯ ОКОНЧЕНА: '+over+' (ходов больше нет).'):'';
  return [
+  end,
   'Правила: '+rulesBlurb()+'.',
-  'Ход: '+colGen(turn)+'.',
+  over?'':'Ход: '+colGen(turn)+'.',
   'Материал: '+materialText()+'.',
-  'Твои фигуры под боем: '+threatsText()+'.',
+  over?'':'Твои фигуры под боем: '+threatsText()+'.',
   boardAscii(),
   'Фигуры сейчас на доске: '+posText()+'.',
   'Стартовая расстановка этой партии: '+startPosText()+'.',
@@ -3192,12 +3208,17 @@ async function aiMaybeEndComment(result){
  _aiEndKey=key;
  const aiNames=aiCols.map(colName).join(', ');
  let role='Нейросеть играла за: '+aiNames+'.';
+ const resL=String(result).toLowerCase();
  if(/мат/i.test(result)){
-  const lost=aiCols.some(c=>result.toLowerCase().includes(colName(c).toLowerCase()));
-  role+=(lost?' Это мат нейросети.':' Это мат сопернику нейросети.');
+  const lost=aiCols.some(c=>resL.includes(colName(c).toLowerCase())||resL.includes('проиграли')&&resL.includes(colName(c).toLowerCase()));
+  /* «Мат! Белые проиграли» → белые в мате */
+  const matedCol=playersList().find(c=>resL.includes(colName(c).toLowerCase()));
+  const aiMated=matedCol&&aiCols.includes(matedCol);
+  if(aiMated)role+=' Итог: нейросеть ПОЛУЧИЛА МАТ и ПРОИГРАЛА.';
+  else role+=' Итог: нейросеть ПОСТАВИЛА МАТ и ПОБЕДИЛА. Соперник в мате ('+result+').';
  }else if(/пат/i.test(result)){
-  role+=' Партия закончилась патом (ничья).';
- }else role+=' Итог: '+result;
+  role+=' Партия закончилась ПАТОМ (ничья). Никто не победил.';
+ }else role+=' Итог партии: '+result;
  const digest=aiAnDigest();
  const user=[
   'Партия окончена. НЕ предлагай ход и НЕ пиши JSON хода.',
@@ -3205,13 +3226,13 @@ async function aiMaybeEndComment(result){
   'Результат: '+result,
   'Последние ходы: '+aiLastMovesText(12),
   'Материал сейчас: '+(typeof materialText==='function'?materialText():''),
-  digest?('Данные анализатора (если есть):\\n'+digest):'Анализатор ещё не запускали — опирайся на итог и последние ходы.',
+  digest?('Данные анализатора (если есть):\n'+digest):'Анализатор ещё не запускали — опирайся на итог и последние ходы.',
   'Напиши 2–5 предложений по-русски: что решили, 1–2 ключевых момента, без предложений следующего хода.'
- ].filter(Boolean).join('\\n');
+ ].filter(Boolean).join('\n');
  const waitI=chatAdd('ai','Нейросеть комментирует итог…');
  try{
   const r=await aiAsk(user,{
-   system:'Партия уже окончена матом, патом или другим правилом. Ты НЕ ходишь. Только краткий комментарий результата. Без JSON ходов.',
+   system:'Партия УЖЕ ОКОНЧЕНА. Это факт, не оспаривай. Если написано что нейросеть победила — поздравь/прокомментируй победу. Если проиграла — признай. НЕ предлагай ход, НЕ пиши что партия ещё идёт. 2–5 предложений по-русски.',
    jsonMode:false,
    temperature:0.75,
    timeout:S.ai.timeout||60000
@@ -3427,6 +3448,7 @@ function updateFabBadge(){
   badge.removeAttribute('hidden');
   badge.textContent=u>9?'9+':String(u);
   badge.style.display='flex';
+  if(u>9){badge.style.width='18px';badge.style.minWidth='18px';badge.style.maxWidth='18px';badge.style.fontSize='8px'}else{badge.style.width='16px';badge.style.minWidth='16px';badge.style.maxWidth='16px';badge.style.fontSize='9px'}
  }else{
   badge.hidden=true;
   badge.setAttribute('hidden','');
