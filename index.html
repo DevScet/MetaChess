@@ -3089,8 +3089,26 @@ function boardImageDataUrl(){
   x.fillStyle='#9ab';x.font='11px monospace';
   for(let c=0;c<W;c++)x.fillText(COLS_LETTERS[c]||'',pad+c*cell+cell/2,pad+H*cell+10);
   for(let r=0;r<H;r++)x.fillText(String(H-r),8,pad+r*cell+cell/2);
-  return cv.toDataURL('image/png');
+  try{return cv.toDataURL('image/jpeg',0.72)}catch(e2){return cv.toDataURL('image/png')}
  }catch(e){return null}
+}
+function boardImageDataUrlFast(){
+ try{
+  const H=BH(),W=BW(),cell=18,pad=6;
+  const cv=document.createElement('canvas');
+  cv.width=W*cell+pad*2;cv.height=H*cell+pad*2;
+  const x=cv.getContext('2d');
+  x.fillStyle='#1a252e';x.fillRect(0,0,cv.width,cv.height);
+  const light=S.l||'#3d5a80',dark=S.d||'#1a2744';
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+   x.fillStyle=(r+c)%2?dark:light;x.fillRect(pad+c*cell,pad+r*cell,cell,cell);
+   const p=B[r][c];if(!p)continue;
+   x.fillStyle=p.c==='w'||p.c==='y'?'#f5f5f5':(p.c==='r'?'#c44':(p.c==='g'?'#48f':'#222'));
+   x.font='bold 11px monospace';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(pieceLetter(p),pad+c*cell+cell/2,pad+r*cell+cell/2+1);
+  }
+  return cv.toDataURL('image/jpeg',0.65);
+ }catch(e){return boardImageDataUrl()}
 }
 const fogMovesNote=()=>S.fog.on?' Туман войны: в списке только легальные ходы; чужие фигуры вне обзора неизвестны.':'';
 function pieceCatalogText(){
@@ -3115,29 +3133,38 @@ function handText(){
   return h.map(x=>(P[x.t]?P[x.t].name:x.t)+'('+x.t+')').join(', ');
  }catch(e){return 'пусто'}
 }
+function aiSideText(){
+ try{
+  const cols=playersList().filter(c=>(S.ctl[c]||'')==='a');
+  if(!cols.length)return 'Нейросеть сейчас НЕ играет ни за одну сторону (только чат).';
+  return 'Ты (нейросеть) играешь за: '+cols.map(c=>colName(c)+' ('+c+')').join(', ')+'. Это ТВОИ фигуры. Не путай с другими цветами. Сейчас ход: '+colGen(turn)+' ('+turn+').';
+ }catch(e){return ''}
+}
 function buildAiContext(){
  const end=over?('ПАРТИЯ ОКОНЧЕНА: '+over+' (ходов больше нет).'):'';
  return [
   end,
+  aiSideText(),
   'Правила: '+rulesBlurb()+'.',
-  over?'':'Ход: '+colGen(turn)+'.',
+  over?'':'Сейчас ход стороны: '+colGen(turn)+' ('+turn+').',
   'Материал: '+materialText()+'.',
-  over?'':'Твои фигуры под боем: '+threatsText()+'.',
+  over?'':'Под боем у стороны хода: '+threatsText()+'.',
   boardAscii(),
   'Фигуры сейчас на доске: '+posText()+'.',
   'Стартовая расстановка этой партии: '+startPosText()+'.',
   'Каталог типов фигур (id=название): '+pieceCatalogText()+'.',
-  'Съеденные у тебя в руке (сброс): '+handText()+'.',
+  'Съеденные в руке у стороны хода: '+handText()+'.',
   fogMovesNote()
  ].filter(Boolean).join('\n');
 }
 async function aiAsk(userText,o={}){
  const msgs=[];
  if(o.lite){
-  msgs.push({role:'system',content:'Ты играешь в MetaChess. Отвечай коротко. Только русский язык.'});
+  msgs.push({role:'system',content:'Ты играешь в MetaChess. Только русский. '+aiSideText()});
   try{
    msgs.push({role:'system',content:[
-    over?('ПАРТИЯ ОКОНЧЕНА: '+over):('Ход: '+colGen(turn)),
+    over?('ПАРТИЯ ОКОНЧЕНА: '+over):('Сейчас ходит: '+colGen(turn)+' ('+turn+')'),
+    aiSideText(),
     'Позиция:\n'+boardAscii(),
     'Фигуры: '+posText()
    ].filter(Boolean).join('\n')});
@@ -3152,7 +3179,7 @@ async function aiAsk(userText,o={}){
  if(!o.lite){/* hist already for non-lite */}
  /* vision для ходов тоже: модель видит доску, текст при lite короткий */
  if(S.ai.vision){
-  const img=boardImageDataUrl();
+  const img=o.lite&&typeof boardImageDataUrlFast==='function'?boardImageDataUrlFast():boardImageDataUrl();
   if(img){
    msgs.push({role:'user',content:[
     {type:'text',text:String(userText)},
@@ -3378,12 +3405,15 @@ async function botAI(){
   }
  }else{
   const sysFree=(wantSay
-   ?'Ты сторона в MetaChess. Один JSON: {"move":"e2e4","say":"кратко по-русски"} или {"place":"id","at":"e4","say":"…"}. say обязательно, только русский язык (не китайский).'
+   ?'Ты сторона в MetaChess. JSON {"move":"e2e4","say":"мысль"}. say по-русски, не копируй ход. '+aiSideText()
    :'MetaChess. JSON {"move":"e2e4"} или {"place":"id","at":"e4"}.')+' Только русский в любом тексте.';
   const myPieces=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c===turn)myPieces.push((P[p.t]?P[p.t].name:p.t)+'('+p.t+') на '+sqName(r,c))}));
-  const askMove=async(prompt,sys,temp)=>aiAsk(prompt,{system:sys,jsonMode:false,temperature:temp,lite:true,max_tokens:S.ai.vision?220:160,timeout:S.ai.vision?+(S.ai.timeout||60000):Math.min(45000,+(S.ai.timeout||60000))});
-  txt=await askMove('Ход '+colGen(turn)+'. Твои: '+(myPieces.slice(0,16).join(', ')||'нет')+'. JSON ход.',sysFree,0.35);
-  if(txt==null){txt=await askMove('Ответь быстро JSON {"move":"e2e4","say":"ход"} за '+colGen(turn)+'. Фигуры: '+(myPieces.slice(0,12).join(', ')||'нет'),sysFree,0.2)}
+  const askMove=async(prompt,sys,temp,noVis)=>{
+   const prev=S.ai.vision;if(noVis)S.ai.vision=0;
+   try{return await aiAsk(prompt,{system:sys,jsonMode:false,temperature:temp,lite:true,max_tokens:200,timeout:Math.min(S.ai.vision&&!noVis?+(S.ai.timeout||60000):35000,+(S.ai.timeout||60000))})}finally{if(noVis)S.ai.vision=prev}
+  };
+  txt=await askMove('Ход '+colGen(turn)+'. Твои: '+(myPieces.slice(0,16).join(', ')||'нет')+'. JSON.',sysFree,0.35,false);
+  if(txt==null){txt=await askMove('Быстро JSON {"move":"e2e4","say":"..."} '+colGen(turn)+'.',sysFree,0.2,true)}
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){
    if(best){chosen=best;extra='API не ответил ('+(AI_LAST_ERROR||'таймаут')+') — ход движка '+best.str;}
@@ -3433,9 +3463,14 @@ async function botAI(){
    head=nm+' '+sqName(chosen.a,chosen.b)+' → '+sqName(chosen.r,chosen.c);
   }catch(e){head=chosen.str||'Ход'}
  }
+ /* если say только повторяет ход — считаем пустым */
+ if(comment&&head){
+  const norm=s=>String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi,'');
+  if(norm(comment)===norm(head)||norm(comment).includes(norm(head))&&comment.length<head.length+8)comment='';
+ }
  if(wantSay&&head&&!comment){
-  /* локальный короткий комментарий, если модель молчит или ответила не по-русски */
-  comment='Делаю ход.';
+  const tips=['Развиваю фигуры.','Смотрю за центром.','Давлю на позицию.','Укрепляю оборону.','Ищу активную игру.','Не даю расслабиться.'];
+  comment=tips[(Date.now()+((chosen&&chosen.a)||0)*7)%tips.length];
  }
 
  if(!ok())return false;
@@ -4219,7 +4254,8 @@ async function aiAskChat(userText,o={}){
  const msgs=[];
  const persona=(S.ai&&String(S.ai.persona||'').trim())||'Ты умный собеседник в шахматном приложении MetaChess. Отвечай только по-русски, по делу, с характером, без воды.';
  msgs.push({role:'system',content:persona});
- msgs.push({role:'system',content:'Язык ответа: только русский. Не используй китайский, английский и другие языки, кроме русских имён ходов вроде e2e4.'});
+ msgs.push({role:'system',content:'Язык ответа: только русский. Не используй китайский и английский.'});
+ try{msgs.push({role:'system',content:aiSideText()+' Если пишешь «мои фигуры» — только свой цвет. Не называй себя белыми, если играешь чёрными, и наоборот.'})}catch(e){}
  msgs.push({role:'system',content:'Это чат, а не ход в партии. Не выдавай JSON-ходы и не пиши «я хожу…», если тебя об этом не просили. Отвечай именно на последнее сообщение: если вопрос содержательный — рассуждай кратко и по существу (можно 3–8 предложений); если шутка или короткое приветствие — ответь коротко. Не повторяй одни и те же заготовки.'});
  /* лёгкий контекст позиции — только если есть доска, без принуждения ходить */
  try{
