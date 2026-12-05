@@ -3338,22 +3338,29 @@ async function botAI(){
    :'Выбери ход только из списка кандидатов. JSON: {"move":"e2e4"}.';
   txt=await aiAsk('Ход '+colGen(turn)+'. Кандидаты: '+(listStr||'—')+'.',{system:sysStrict,jsonMode:false,temperature:0.2});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
-  j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;k=j&&normMove(j.move);
-  chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
-  if(!chosen){chosen=best;extra=wantSay&&best?('Ход модели вне списка — беру '+best.str):null}
+  if(txt==null){
+   if(best){chosen=best;extra='API не ответил ('+(AI_LAST_ERROR||'таймаут')+') — ход движка '+best.str;}
+   else{const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  }else{
+   j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;k=j&&normMove(j.move);
+   chosen=(k&&top.find(x=>x.key==k||x.str.startsWith(k)))||(k&&L.find(x=>x.key==k))||null;
+   if(!chosen){chosen=best;extra=wantSay&&best?('Ход модели вне списка — беру '+best.str):null}
+  }
   if(hybrid&&chosen&&best&&ranked.length>1){
    const idx=rk.indexOf(chosen);
    if(idx>4){extra=(extra?extra+' ':'')+'Гибрид: '+chosen.str+' слабее топа — играю '+best.str;chosen=best}
   }
  }else{
-  const sysFree=wantSay
-   ?'Ты за одну из сторон в MetaChess. В одном ответе и ход, и фраза. JSON: {"move":"e2e4","say":"Пешка e2 идёт на e4"} — в say обязательно название фигуры. Можно place: {"place":"n","at":"e4","say":"Ставлю коня"}.'
-   :'MetaChess. Один ход JSON {"move":"e2e4"} или {"place":"id","at":"e4"}.';
+  const sysFree=(wantSay
+   ?'Ты сторона в MetaChess. Один JSON: {"move":"e2e4","say":"кратко по-русски"} или {"place":"id","at":"e4","say":"…"}. say обязательно, только русский язык (не китайский).'
+   :'MetaChess. JSON {"move":"e2e4"} или {"place":"id","at":"e4"}.')+' Только русский в любом тексте.';
   const myPieces=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c===turn)myPieces.push((P[p.t]?P[p.t].name:p.t)+'('+p.t+') на '+sqName(r,c))}));
   txt=await aiAsk('Ход '+colGen(turn)+'. Твои фигуры: '+(myPieces.join(', ')||'нет')+'. Примеры записи хода: e2e4 или {"move":"e2e4","say":"Пешка e2→e4"}.',{system:sysFree,jsonMode:false,temperature:0.55});
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
-  if(txt==null){const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  if(txt==null){
+   if(best){chosen=best;extra='API не ответил ('+(AI_LAST_ERROR||'таймаут')+') — ход движка '+best.str;}
+   else{const err='API: '+(AI_LAST_ERROR||'нет ответа')+'. Ход не сделан.';if(wantSay)chatAdd('ai',err);else{const st=document.querySelector('#st');if(st)st.textContent=err}return false}
+  }else{
   j=extractMoveLoose(txt)||parseJ(txt);say=(j&&j.say)||null;
   const inter=interpret(j);
   if(inter&&inter.kind==='place'){
@@ -3372,9 +3379,22 @@ async function botAI(){
     if(idx>4){extra=(extra?extra+' ':'')+'Гибрид: '+legal.str+' слабее топа — '+best.str;chosen=best}
    }
   }
+  }
  }
 
- /* одно сообщение: что ходит + комментарий (описываем ДО хода) */
+ /* нормализуем комментарий: только кириллица/базовый текст, иначе свой */
+ const looksZh=/[\u4e00-\u9fff]/.test(String(say||txt||''));
+ let comment='';
+ if(say)comment=String(say).trim();
+ else if(txt){
+  comment=String(txt).replace(/```[\s\S]*?```/g,'').replace(/\{[\s\S]*\}/g,'').trim();
+ }
+ if(looksZh||!comment){
+  comment='';
+ }
+ if(extra)comment=(comment?comment+' ':'')+String(extra).trim();
+
+ /* одно сообщение: что ходит + комментарий (ДО хода) */
  let head='';
  if(placed){
   head='Ставлю '+(P[placed.t]?P[placed.t].name:placed.t)+' на '+sqName(placed.r,placed.c);
@@ -3385,30 +3405,48 @@ async function botAI(){
    head=nm+' '+sqName(chosen.a,chosen.b)+' → '+sqName(chosen.r,chosen.c);
   }catch(e){head=chosen.str||'Ход'}
  }
- let comment='';
- if(say)comment=String(say).trim();
- else if(txt){
-  comment=String(txt).replace(/```[\s\S]*?```/g,'').replace(/\{[\s\S]*\}/g,'').trim();
- }
- /* убрать дубли, если say уже содержит head */
- if(comment&&head){
-  const cl=comment.toLowerCase(),hl=head.toLowerCase();
-  if(cl.includes(hl)||hl.includes(cl.slice(0,Math.min(12,cl.length)))){/* keep comment as is */}
- }
- if(extra)comment=(comment?comment+' ':'')+String(extra).trim();
- if(wantSay){
-  const msg=[head,comment].filter(Boolean).join(comment&&head?'. ':'');
-  if(msg){chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
+ if(wantSay&&head&&!comment){
+  /* локальный короткий комментарий, если модель молчит или ответила не по-русски */
+  comment='Делаю ход.';
  }
 
  if(!ok())return false;
+
+ let moved=false;
  if(placed){
-  if(!applyPlace(placed.t,placed.r,placed.c)){if(wantSay)chatAdd('ai','Не удалось поставить фигуру');return false}
- }else if(chosen){
-  if(!applyMoveObj({kind:'move',a:chosen.a,b:chosen.b,r:chosen.r,c:chosen.c,key:chosen.key||chosen.str})){
-   if(wantSay)chatAdd('ai','Не удалось сделать ход');return false;
+  moved=!!applyPlace(placed.t,placed.r,placed.c);
+  if(!moved&&best){
+   chosen=best;placed=null;extra=(extra?extra+' ':'')+'Постановка не вышла — ход движка '+best.str;
+   try{
+    const p=B[chosen.a]&&B[chosen.a][chosen.b];
+    const nm=p&&P[p.t]?P[p.t].name:(p?p.t:'Фигура');
+    head=nm+' '+sqName(chosen.a,chosen.b)+' → '+sqName(chosen.r,chosen.c);
+   }catch(e){}
+   moved=!!applyMoveObj({kind:'move',a:chosen.a,b:chosen.b,r:chosen.r,c:chosen.c,key:chosen.key||chosen.str});
   }
- }else return false;
+ }else if(chosen){
+  moved=!!applyMoveObj({kind:'move',a:chosen.a,b:chosen.b,r:chosen.r,c:chosen.c,key:chosen.key||chosen.str});
+  if(!moved&&best&&(chosen.a!==best.a||chosen.b!==best.b||chosen.r!==best.r||chosen.c!==best.c)){
+   chosen=best;
+   extra=(extra?extra+' ':'')+'Ход модели не применился — играю '+best.str;
+   try{
+    const p=B[chosen.a]&&B[chosen.a][chosen.b];
+    const nm=p&&P[p.t]?P[p.t].name:(p?p.t:'Фигура');
+    head=nm+' '+sqName(chosen.a,chosen.b)+' → '+sqName(chosen.r,chosen.c);
+   }catch(e){}
+   moved=!!applyMoveObj({kind:'move',a:chosen.a,b:chosen.b,r:chosen.r,c:chosen.c,key:chosen.key||chosen.str});
+  }
+ }
+ if(!moved){
+  if(wantSay)chatAdd('ai','Не удалось сделать ход'+(extra?': '+extra:''));
+  return false;
+ }
+ if(wantSay){
+  if(extra&&comment&&!comment.includes(extra))comment=(comment?comment+' ':'')+extra;
+  else if(extra&&!comment)comment=extra;
+  const msg=[head,comment].filter(Boolean).join(comment&&head?'. ':'');
+  if(msg){chatAdd('ai',msg);CHAT.hist.push({role:'assistant',content:msg})}
+ }
 
  if(S.rules.duck&&duckPend){
   const H=BH(),W=BW(),opts=[];
@@ -4151,8 +4189,9 @@ function aiChatHist(){
 }
 async function aiAskChat(userText,o={}){
  const msgs=[];
- const persona=(S.ai&&String(S.ai.persona||'').trim())||'Ты умный собеседник в шахматном приложении MetaChess. Отвечай по-русски, по делу, с характером, без воды.';
+ const persona=(S.ai&&String(S.ai.persona||'').trim())||'Ты умный собеседник в шахматном приложении MetaChess. Отвечай только по-русски, по делу, с характером, без воды.';
  msgs.push({role:'system',content:persona});
+ msgs.push({role:'system',content:'Язык ответа: только русский. Не используй китайский, английский и другие языки, кроме русских имён ходов вроде e2e4.'});
  msgs.push({role:'system',content:'Это чат, а не ход в партии. Не выдавай JSON-ходы и не пиши «я хожу…», если тебя об этом не просили. Отвечай именно на последнее сообщение: если вопрос содержательный — рассуждай кратко и по существу (можно 3–8 предложений); если шутка или короткое приветствие — ответь коротко. Не повторяй одни и те же заготовки.'});
  /* лёгкий контекст позиции — только если есть доска, без принуждения ходить */
  try{
