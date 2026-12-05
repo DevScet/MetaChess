@@ -2903,7 +2903,10 @@ async function aiPost(messages,{timeout=S.ai.timeout||60000,jsonMode=false,tempe
    let fetchUrl=endpoint;
    if(S.ai.proxy&&String(S.ai.proxy).trim()){
     let px=String(S.ai.proxy).trim();
-    if(/corsproxy\.io/i.test(px)){
+    if(/metachess-proxy\.scet\.workers\.dev/i.test(px)){
+     const base=px.includes('url=')?px.replace(/url=.*$/,'').replace(/\?$/,'')+'?url=':(px.endsWith('?')||px.endsWith('url=')?px:'https://metachess-proxy.scet.workers.dev/?url=');
+     fetchUrl=base+encodeURIComponent(endpoint);
+    }else if(/corsproxy\.io/i.test(px)){
      fetchUrl='https://corsproxy.io/?'+encodeURIComponent(endpoint);
     }else if(/corsproxy\.org/i.test(px)){
      fetchUrl='https://corsproxy.org/?'+encodeURIComponent(endpoint);
@@ -2973,8 +2976,13 @@ async function aiPost(messages,{timeout=S.ai.timeout||60000,jsonMode=false,tempe
   r=await once(jsonMode);
   if(r.bad===400&&jsonMode)r=await once(false);
  }
- const retryable=r.err==='network'||r.err==='timeout'||(r.bad&&(r.bad>=500||r.bad===429));
- if(retryable){await new Promise(resolve=>setTimeout(resolve,800));r=await once(jsonMode&&!(r.bad&&r.bad<500));}
+ let retryable=r.err==='network'||r.err==='timeout'||(r.bad&&(r.bad>=500||r.bad===429));
+ if(retryable){
+  await new Promise(resolve=>setTimeout(resolve,500));
+  r=await once(jsonMode&&!(r.bad&&r.bad<500));
+  retryable=r.err==='network'||r.err==='timeout'||(r.bad&&(r.bad>=500||r.bad===429));
+  if(retryable){await new Promise(resolve=>setTimeout(resolve,700));r=await once(false)}
+ }
  if(!r.t&&r.err==='network'){
   const d=await aiDiag();
   AI_LAST_ERROR=d+' ['+(AI_LAST_ERROR||'')+']';
@@ -3125,11 +3133,24 @@ function buildAiContext(){
 }
 async function aiAsk(userText,o={}){
  const msgs=[];
- msgs.push({role:'system',content:S.ai.persona||'Ты сильный шахматный движок. Играй осторожно, не отдавай фигуры бесплатно.'});
- msgs.push({role:'system',content:buildAiContext()});
+ if(o.lite){
+  msgs.push({role:'system',content:'Ты играешь в MetaChess. Отвечай коротко. Только русский язык.'});
+  try{
+   msgs.push({role:'system',content:[
+    over?('ПАРТИЯ ОКОНЧЕНА: '+over):('Ход: '+colGen(turn)),
+    'Позиция:\n'+boardAscii(),
+    'Фигуры: '+posText()
+   ].filter(Boolean).join('\n')});
+  }catch(e){}
+ }else{
+  msgs.push({role:'system',content:S.ai.persona||'Ты сильный шахматный движок. Играй осторожно, не отдавай фигуры бесплатно. Только русский.'});
+  msgs.push({role:'system',content:buildAiContext()});
+  msgs.push(...CHAT.hist.slice(-4));
+ }
  if(o.system)msgs.push({role:'system',content:o.system});
  if(o.jsonMode)msgs.push({role:'system',content:'Ответь только валидным JSON-объектом, без markdown и без текста вокруг.'});
- msgs.push(...CHAT.hist.slice(-6));
+ if(!o.lite){/* hist already for non-lite */}
+ /* vision для ходов тоже: модель видит доску, текст при lite короткий */
  if(S.ai.vision){
   const img=boardImageDataUrl();
   if(img){
@@ -3139,7 +3160,12 @@ async function aiAsk(userText,o={}){
    ]});
   }else msgs.push({role:'user',content:String(userText)});
  }else msgs.push({role:'user',content:String(userText)});
- return aiPost(msgs,{timeout:o.timeout||60000,jsonMode:!!o.jsonMode,temperature:o.temperature!=null?o.temperature:0.75});
+ return aiPost(msgs,{
+  timeout:o.timeout||60000,
+  jsonMode:!!o.jsonMode,
+  temperature:o.temperature!=null?o.temperature:0.75,
+  max_tokens:o.max_tokens!=null?o.max_tokens:(o.lite?(S.ai.vision?220:160):900)
+ });
 }
 const parseJ=t=>{if(!t)return null;let s=String(t).replace(/```(?:json)?/gi,'').trim();
  const m=s.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){/* try fix trailing commas */try{return JSON.parse(m[0].replace(/,\s*([}\]])/g,'$1'))}catch(e2){}}}
@@ -3355,7 +3381,9 @@ async function botAI(){
    ?'Ты сторона в MetaChess. Один JSON: {"move":"e2e4","say":"кратко по-русски"} или {"place":"id","at":"e4","say":"…"}. say обязательно, только русский язык (не китайский).'
    :'MetaChess. JSON {"move":"e2e4"} или {"place":"id","at":"e4"}.')+' Только русский в любом тексте.';
   const myPieces=[];B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c===turn)myPieces.push((P[p.t]?P[p.t].name:p.t)+'('+p.t+') на '+sqName(r,c))}));
-  txt=await aiAsk('Ход '+colGen(turn)+'. Твои фигуры: '+(myPieces.join(', ')||'нет')+'. Примеры записи хода: e2e4 или {"move":"e2e4","say":"Пешка e2→e4"}.',{system:sysFree,jsonMode:false,temperature:0.55});
+  const askMove=async(prompt,sys,temp)=>aiAsk(prompt,{system:sys,jsonMode:false,temperature:temp,lite:true,max_tokens:S.ai.vision?220:160,timeout:S.ai.vision?+(S.ai.timeout||60000):Math.min(45000,+(S.ai.timeout||60000))});
+  txt=await askMove('Ход '+colGen(turn)+'. Твои: '+(myPieces.slice(0,16).join(', ')||'нет')+'. JSON ход.',sysFree,0.35);
+  if(txt==null){txt=await askMove('Ответь быстро JSON {"move":"e2e4","say":"ход"} за '+colGen(turn)+'. Фигуры: '+(myPieces.slice(0,12).join(', ')||'нет'),sysFree,0.2)}
   if(!ok()){if(wantSay)chatAdd('ai','Ход отменён: позиция изменилась, пока думала нейросеть.');return false}
   if(txt==null){
    if(best){chosen=best;extra='API не ответил ('+(AI_LAST_ERROR||'таймаут')+') — ход движка '+best.str;}
@@ -3581,8 +3609,8 @@ const aiSettings=()=>{
 <label>API-ключ<input id="aikey" type="password" data-ai="key" value="${esc(S.ai.key)}" autocomplete="off" style="display:block;width:100%" placeholder="Bearer-ключ из кабинета провайдера"></label>
 <button data-a="aishowkey">Показать / скрыть ключ</button>
 <label>CORS-прокси <small class="hint">нужен, если с GitHub Pages/телефона API режет CORS</small>
-<input type="url" data-ai="proxy" value="${esc(S.ai.proxy||'')}" placeholder="https://corsproxy.io/?" style="display:block;width:100%"></label>
-<div class="row"><button type="button" data-a="aiproxy" data-v="https://corsproxy.io/?">Поставить corsproxy.io</button><button type="button" data-a="aiproxy" data-v="">Без прокси</button></div>
+<input type="url" data-ai="proxy" value="${esc(S.ai.proxy||'')}" placeholder="https://metachess-proxy.scet.workers.dev/?url=" style="display:block;width:100%"></label>
+<div class="row"><button type="button" data-a="aiproxy" data-v="https://metachess-proxy.scet.workers.dev/?url=">Поставить прокси</button><button type="button" data-a="aiproxy" data-v="">Без прокси</button></div>
 <label>Таймаут<select data-ai="timeout" style="display:block;width:100%">
 <option value="20000" ${+S.ai.timeout==20000?'selected':''}>20 с</option>
 <option value="40000" ${+S.ai.timeout==40000?'selected':''}>40 с</option>
