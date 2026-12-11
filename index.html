@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.35</title>
+<title>MetaChess v2.36</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -829,7 +829,7 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 
 #accchip:empty{display:none}
 
-/* ===== v2.35: чат ===== */
+/* ===== v2.36: чат ===== */
 #netdock .net-tabs{display:flex;gap:6px;margin:12px 12px 10px;padding:4px;border-radius:14px;background:rgba(6,10,24,.62);border:1px solid rgba(148,163,255,.16);flex-wrap:nowrap}
 #netdock .net-tabs button{flex:1;border:none;background:transparent;box-shadow:none;color:rgba(220,230,250,.78);border-radius:11px;padding:9px 6px;font:700 12px/1.1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #netdock .net-tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.4)}
@@ -852,6 +852,121 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 .msg-menu button{background:transparent!important;border:none!important;box-shadow:none!important}
 .msg-menu button:hover,.msg-menu button:active{background:rgba(99,102,241,.2)!important}
 .msg-menu button.danger:hover,.msg-menu button.danger:active{background:rgba(244,63,94,.16)!important}
+
+/* ===== v2.36: минимальный стиль (плоский, спокойный) ===== */
+:root{--bg:#161512;--panel:#262421;--panel2:#2e2c29;--field:#1c1b19;--line:#3b3936;--txt:#c4c4c4;--txt2:#8c8a86;--hi:#ececec;--r:6px;
+ --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+ --acc:#629924;--acc2:#629924;--glow:transparent;--stroke:#3b3936;--dim:#8c8a86;--fg:#c4c4c4;--hue:#629924;--panel-bg:#262421}
+html,body{background:var(--bg)!important;background-image:none!important;color:var(--txt)}
+body,button,input,select,textarea,h1,h2,h3,h4,label,span,div,p,small,b,summary,td,th{font-family:var(--f)!important}
+code,.code,.big,.roomcode code,pre,#spcode,#bkout,#bkin,#sharelink{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
+body::before,body::after{display:none!important}
+
+/* шапка */
+#topbar{background:var(--bg)!important;border-bottom:1px solid var(--line);box-shadow:none!important;backdrop-filter:none!important;padding:8px 12px 0}
+#topbar h1{font:700 19px/1 var(--f)!important;color:var(--hi)!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;letter-spacing:0}
+#topbar h1 small{color:var(--txt2)!important;font-weight:400!important}
+#accchip{background:transparent!important;border:0!important;padding:2px 0 2px 8px;gap:8px}
+#accchip .av{background:var(--panel2)!important;color:var(--hi);width:26px;height:26px}
+#accchip .nm{color:var(--txt);font-weight:600}
+#accchip .dot.on{box-shadow:none}
+#accchip .dot.wait{box-shadow:none}
+
+/* вкладки: только текст, активная с подчёркиванием */
+#tabs{background:none!important;border:0!important;padding:0!important;gap:0;margin:8px -12px 0;border-radius:0!important;box-shadow:none!important}
+#tabs button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:40px;padding:11px 0 9px;
+ color:var(--txt2)!important;font:500 13px/1 var(--f)!important;flex-direction:row;border-bottom:2px solid transparent!important}
+#tabs button svg,#tabs button .tab-board,#tabs button .tab-ico{display:none!important}
+#tabs button .tl{font-size:13px}
+#tabs button.on,#tabs button[data-v].on,#tabs button[data-v=boards].on,#tabs button[data-v=set].on{background:none!important;box-shadow:none!important;color:var(--hi)!important;border-bottom-color:var(--acc)!important}
+
+/* статус хода */
+#st{background:none!important;border:0!important;border-radius:0!important;padding:8px 2px 4px;font:600 15px/1.2 var(--f)!important;color:var(--hi);text-shadow:none}
+#st::before{width:11px;height:11px;box-shadow:none!important;border:1px solid #77746f}
+#mt{color:var(--txt2);font-size:12.5px}
+#bd{box-shadow:none!important;border-radius:4px}
+
+/* кнопки */
+button,.btn{background:var(--panel2)!important;color:#d8d8d8!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;font:500 14px/1.2 var(--f)!important;padding:9px 14px}
+button:hover,.btn:hover{background:#383633!important;border:0!important}
+button:active{background:#42403c!important}
+button.on,.btn.on{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+button.prim,.btn.prim{background:var(--acc)!important;color:#fff!important}
+button.prim:hover{filter:brightness(1.1)}
+button.ghost{background:transparent!important;color:var(--txt2)!important}
+button.ghost:hover{background:var(--panel2)!important;color:var(--hi)!important}
+button.danger,button[data-a="del"],button[data-a="clr"],button[data-a="netdisc"],button[data-a="fdel"]{background:#3a2a29!important;color:#e5a49d!important}
+button:disabled{opacity:.4}
+
+/* панели вместо карточек */
+.card{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;padding:12px 14px;margin:10px 0}
+.card::before{display:none!important}
+.card-h{margin:0 0 8px}
+.card-h .ic{display:none!important}
+.card-h h3,h3{font:600 15px/1.2 var(--f)!important;color:var(--hi);letter-spacing:0}
+.pill{background:transparent!important;border:0!important;padding:0;color:var(--txt2);font:500 12px var(--f)!important}
+.pill.ok{color:#8fbf6a}.pill.wait{color:#d6b25e}.pill.bad{color:#d9857d}
+.sub{color:var(--txt2)!important;font:600 12px/1 var(--f)!important;letter-spacing:0!important;text-transform:none!important;margin:14px 0 6px}
+.sub .cnt{background:none!important;padding:0;color:var(--txt2)}
+.hint,small{color:var(--txt2)!important}
+
+/* списки, строки, поля */
+.li,.mode-card,.fr,.me-row,.ed-head,.pal,.sheet .stats div{background:var(--panel2)!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important}
+.empty{background:transparent;border:1px dashed #4a4743!important;border-radius:var(--r)}
+.pal.on{background:#403e3a!important;outline:2px solid var(--acc);box-shadow:none!important}
+.avx,.avatar-pick{background:#403e3a!important;color:var(--hi)}
+.code,.roomcode code,.sheet .big{background:var(--field)!important;border:1px solid var(--line)!important;color:var(--hi)}
+input[type=text],input[type=password],input[type=url],input[type=number],select,textarea{background:var(--field)!important;border:1px solid var(--line)!important;border-radius:5px!important;color:var(--hi)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)!important;box-shadow:none!important;outline:none}
+details.fold{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;margin:8px 0}
+details.fold>summary{padding:12px 2px}
+
+/* сегменты, чипы, тумблеры */
+.seg{background:var(--field)!important;border:0!important;border-radius:var(--r)!important;padding:2px}
+.seg button{background:transparent!important;color:var(--txt2)!important;border-radius:5px!important}
+.seg button.on{background:#403e3a!important;color:#fff!important;box-shadow:none!important}
+.chip{background:var(--panel2)!important;border-radius:999px!important}
+.chip.on{background:var(--acc)!important}
+label.tgl,button.tgl-b{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:11px 2px!important}
+button.tgl-b.on{background:transparent!important}
+label.tgl:has(input:checked){background:transparent!important}
+label.tgl input[type=checkbox],.tgl-b .swt{background:#4a4743!important;border:0!important;width:40px;height:22px;border-radius:11px;box-shadow:none!important}
+label.tgl input[type=checkbox]::after,.tgl-b .swt::after{width:16px;height:16px;left:3px;top:3px;background:#cfcfcf}
+label.tgl input[type=checkbox]:checked,.tgl-b.on .swt{background:var(--acc)!important}
+label.tgl input[type=checkbox]:checked::after,.tgl-b.on .swt::after{transform:translateX(18px);background:#fff}
+
+/* нижние панели, навигация, редактор */
+.dockbar,.ed-foot,.nvbar{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important;backdrop-filter:none!important;box-shadow:none!important}
+.nvbar button,.dockbar button{background:transparent!important}
+.nvbar button:hover,.dockbar button:hover{background:var(--panel2)!important}
+.nvbar button.on{background:var(--acc)!important}
+.dockbar button.prim{background:var(--acc)!important}
+.ed-sec{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important}
+.ed-sec::before{display:none!important}
+.ed-tabs{background:var(--field)!important;backdrop-filter:none!important}
+.ed-tabs button{flex-direction:row!important;padding:9px 14px!important;font-size:13px!important}
+.ed-tabs button span{display:none!important}
+.ed-sq.l,.ed-sq.d{box-shadow:none}
+#edsum .pill{background:var(--field)!important;padding:3px 8px;border-radius:999px;color:var(--txt)}
+
+/* уведомления, шторка */
+.toast{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;border-radius:8px}
+.toast .ti{display:none}
+.sheet-bg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.6)!important}
+.sheet{background:#1f1d1a!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px 12px 8px 8px}
+
+/* чат */
+#netfab{background:var(--acc)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important;border:0!important;border-radius:50%!important}
+#netdock{background:#1f1d1a!important;border:1px solid var(--line)!important;box-shadow:0 8px 28px rgba(0,0,0,.55)!important}
+#netdock .net-head{background:var(--panel)!important;border-bottom:1px solid var(--line)}
+#netdock .net-tabs{background:var(--field)!important;border:0!important}
+#netdock .net-tabs button.on{background:#403e3a!important;box-shadow:none!important;color:#fff!important}
+#netdock .net-input button.send,#netdock .net-input .send{background:var(--acc)!important}
+#netdock .nb.me .bubble{background:var(--acc)!important}
+#netdock .nb.peer .bubble{background:var(--panel2)!important}
+.msg-menu{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important}
+.msg-menu button svg{background:#3a3835!important}
+.msg-menu button.danger svg{background:#4a2c2a!important}
 </style>
 <script>
 /* PeerJS 1.5.4 inlined — works from content:// and file:// */
@@ -869,7 +984,7 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 </head>
 <body>
 <header id="topbar">
-<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.35</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
+<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.36</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico tab-pawn" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6.4" r="3.2"/><path d="M9.2 10.2h5.6a.9.9 0 0 1 0 1.8h-.5c.5 1.3 1.6 3.4 3.2 5.6H6.5C8.2 15.4 9.3 13.3 9.7 12h-.5a.9.9 0 0 1 0-1.8z"/><rect x="5.6" y="18.1" width="12.8" height="2.7" rx="1.35"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
 </header>
 <main>
@@ -2629,9 +2744,9 @@ ${S.pf!='std'?`<div class="row"><button data-a="add" class="on">Новая фи�
 <p class="hint" style="margin-top:10px"><b>Импорт кода</b> — папка, фигура, доска или позиция</p>
 <textarea id="shr" rows="3" style="width:100%" placeholder="Вставь любой код (cp1 / bd1 / pos1)…">${SHR}</textarea>
 <div class="row"><button data-a="impany" class="on">Загрузить код</button></div>
-${S.pf!='std'&&boardsInFolder.length?`<p class="hint" style="margin-top:12px"><b>Доски в этой папке</b></p>`+boardsInFolder.map(b=>`<div class="li"><span class="mini-bd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span title="${esc(b.name)}">${esc(b.name)}</span><div class="row" style="margin:0;flex:1 1 100%;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="loadboard" data-v="${b.id}">Загрузить</button><button data-a="shareboard" data-v="${b.id}">Код</button><button data-a="copyboard" data-v="${b.id}">Копия</button><select data-movef="board" data-id="${b.id}" style="width:auto;max-width:110px"><option value="">→ папка</option>${fopts}</select><button data-a="delboard" data-v="${b.id}">Удалить</button></div></div>`).join(''):''}
-`+inFolder(S.pf).map(k=>`<div class="li">${pc({t:k,c:'w'})}${pc({t:k,c:'b'})}<span title="${esc(P[k].name)}">${esc(P[k].name)}</span><div class="row" style="margin:0;flex:1 1 auto;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="ed" data-v="${k}">Изменить</button>${C[k]&&!STD[k]?`<button data-a="shp" data-v="${k}">Код</button><button data-a="copypiece" data-v="${k}">Копия</button><select data-movef="piece" data-id="${k}" style="width:auto;max-width:110px"><option value="">→ папка</option>${fopts}</select>`:''}</div></div>`).join('')
-+(()=>{const pos=Object.values(S.positions||{}).filter(p=>(p.f||'mine')===S.pf);return pos.length?`<h4>Позиции</h4>`+pos.map(p=>`<div class="li"><span>📌 ${esc(p.name)}</span><small class="hint">${esc(p.blurb||'')}</small><div class="row" style="margin:0;flex:1 1 100%;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="loadpos" data-v="${p.id}">Загрузить</button><button data-a="editpos" data-v="${p.id}">Изменить</button><button data-a="sharepos" data-v="${p.id}">Код</button><button data-a="copypos" data-v="${p.id}">Копия</button><select data-movef="pos" data-id="${p.id}" style="width:auto;max-width:110px"><option value="">→ папка</option>${fopts}</select><button data-a="delpos" data-v="${p.id}">Удалить</button></div></div>`).join(''):`<p class="hint">Позиций в этой папке нет. Сохрани из игры кнопкой «Сохранить позицию в папку».</p>`})()
+${S.pf!='std'&&boardsInFolder.length?`<p class="hint" style="margin-top:12px"><b>Доски в этой папке</b></p>`+boardsInFolder.map(b=>`<div class="li"><span class="mini-bd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span title="${esc(b.name)}">${esc(b.name)}</span><div class="row" style="margin:0;flex:1 1 100%;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="loadboard" data-v="${b.id}">Загрузить</button><button data-a="shareboard" data-v="${b.id}">Код</button><button data-a="copyboard" data-v="${b.id}">Копия</button><select data-movef="board" data-id="${b.id}" style="width:auto;max-width:110px"><option value="">папка</option>${fopts}</select><button data-a="delboard" data-v="${b.id}">Удалить</button></div></div>`).join(''):''}
+`+inFolder(S.pf).map(k=>`<div class="li">${pc({t:k,c:'w'})}${pc({t:k,c:'b'})}<span title="${esc(P[k].name)}">${esc(P[k].name)}</span><div class="row" style="margin:0;flex:1 1 auto;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="ed" data-v="${k}">Изменить</button>${C[k]&&!STD[k]?`<button data-a="shp" data-v="${k}">Код</button><button data-a="copypiece" data-v="${k}">Копия</button><select data-movef="piece" data-id="${k}" style="width:auto;max-width:110px"><option value="">папка</option>${fopts}</select>`:''}</div></div>`).join('')
++(()=>{const pos=Object.values(S.positions||{}).filter(p=>(p.f||'mine')===S.pf);return pos.length?`<h4>Позиции</h4>`+pos.map(p=>`<div class="li"><span>📌 ${esc(p.name)}</span><small class="hint">${esc(p.blurb||'')}</small><div class="row" style="margin:0;flex:1 1 100%;justify-content:flex-end;gap:4px;flex-wrap:wrap"><button data-a="loadpos" data-v="${p.id}">Загрузить</button><button data-a="editpos" data-v="${p.id}">Изменить</button><button data-a="sharepos" data-v="${p.id}">Код</button><button data-a="copypos" data-v="${p.id}">Копия</button><select data-movef="pos" data-id="${p.id}" style="width:auto;max-width:110px"><option value="">папка</option>${fopts}</select><button data-a="delpos" data-v="${p.id}">Удалить</button></div></div>`).join(''):`<p class="hint">Позиций в этой папке нет. Сохрани из игры кнопкой «Сохранить позицию в папку».</p>`})()
 },
 boards:()=>{
  ensureBoards();
@@ -4969,7 +5084,7 @@ function renderAn(keepBoard){
    <button data-a="nav" data-v="next" title="Вперёд">▶</button>
    <button data-a="nav" data-v="last" title="В конец">⏭</button>
   </div>
-  <div class="row"><button data-a="anclose">✕ Закрыть анализ</button></div>
+  <div class="row"><button data-a="anclose">Закрыть анализ</button></div>
  `;
  const cv=$('#agraph');if(cv)drawGraph(cv);
  const ml=$('#anml');if(ml){const on=ml.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
@@ -5861,10 +5976,10 @@ function accBoxHtml(){
  const reqs=Object.values(ACC.reqs);
  return `<div class="me-row">${accAv(ACC.name,S.avMe,'')}<div class="mi"><b>${esc(ACC.name)}</b><span class="code" data-a="acccopy" title="Скопировать код друга">${accFmt(ACC.id)} <span class="ico-copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" opacity=".95"/><rect x="4" y="4" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></span></div><button class="sm" data-a="accopen">Профиль</button></div>
 ${reqs.length?`<div class="sub">Заявки <span class="cnt">${reqs.length}</span></div><div class="fl">${reqs.map(r=>`<div class="fr">${accAv(r.name,r.av,'sm')}<div class="fi"><b>${esc(r.name)}</b><small>хочет в друзья</small></div><button class="sm prim" data-a="fok" data-v="${r.id}">Принять</button><button class="sm ghost" data-a="fno" data-v="${r.id}">✕</button></div>`).join('')}</div>`:''}
-<div class="sub">Друзья <span class="cnt">${fr.length}</span><span style="flex:1"></span><button class="ghost sm" data-a="frefresh" title="Обновить статусы">↻ Обновить</button></div>
+<div class="sub">Друзья <span class="cnt">${fr.length}</span><span style="flex:1"></span><button class="ghost sm" data-a="frefresh" title="Обновить статусы">Обновить</button></div>
 ${fr.length?`<div class="fl">${fr.map(accFriendRow).join('')}</div>`:`<div class="empty">Пока никого. Добавь друга по коду или отправь ему свою ссылку.</div>`}
 <div class="addrow"><input id="fcode" type="text" placeholder="Код друга" maxlength="60" autocapitalize="characters" autocomplete="off"><button class="prim" data-a="fadd">Добавить</button></div>
-<div class="row"><button class="sm" data-a="fshare">📨 Позвать друга по ссылке</button></div>`;
+<div class="row"><button class="sm" data-a="fshare">Позвать друга по ссылке</button></div>`;
 }
 function accProfileCard(){
  if(!ACC)return `<section class="card" style="--hue:#38bdf8">${cardH('👤','Профиль')}<p class="hint">Профиль нужен для друзей и приглашений в игру. Хранится в этом браузере и переносится на другие устройства.</p><div class="row"><button class="prim" data-a="accopen">Создать профиль</button><button data-a="accjoin">Войти с другого устройства</button></div></section>`;
@@ -5914,18 +6029,18 @@ function accSheetMain(){
  const copyIco=`<span class="ico-copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="9" y="9" width="11" height="11" rx="2.2" fill="currentColor" opacity=".95"/><rect x="4" y="4" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>`;
  return `<div class="sh-h">${accAv(ACC.name,S.avMe,'')}<h3>Профиль</h3><span class="pill ${st.cls}">${st.t}</span><button class="ghost" data-a="sheetx">✕</button></div>
 <label class="fld wide"><span>Имя</span><input id="accname" type="text" maxlength="20" value="${esc(ACC.name)}"></label>
-<div class="row"><label class="btn sm" for="avme2" style="margin:0">🖼 Сменить аватар</label><input type="file" accept="image/*" id="avme2" hidden></div>
+<div class="row"><label class="btn sm" for="avme2" style="margin:0">Сменить аватар</label><input type="file" accept="image/*" id="avme2" hidden></div>
 <div class="sub">Твой код друга</div>
 <div class="big" style="font-size:22px;letter-spacing:.12em">${accFmt(ACC.id)}</div>
-<div class="row"><button class="sm" data-a="acccopy">${copyIco}Копировать код</button><button class="sm" data-a="fshare">📨 Ссылка для друга</button></div>
-<details class="fold" id="foldaccstats" ${foldOpen('foldaccstats')}><summary>📊 Статистика · ${s.g} партий</summary><div class="fold-b">
+<div class="row"><button class="sm" data-a="acccopy">${copyIco}Копировать код</button><button class="sm" data-a="fshare">Ссылка для друга</button></div>
+<details class="fold" id="foldaccstats" ${foldOpen('foldaccstats')}><summary>Статистика · ${s.g} партий</summary><div class="fold-b">
 <div class="stats"><div><b>${s.g}</b><small>партий</small></div><div><b>${s.w}</b><small>побед</small></div><div><b>${s.l}</b><small>поражений</small></div><div><b>${s.d}</b><small>ничьих</small></div></div>
 ${hist?`<div class="hist-list fl">${hist}</div>`:`<p class="hint">Пока нет сыгранных партий.</p>`}
 </div></details>
 <div class="sub">Другие устройства</div>
 <p class="hint">В этот аккаунт можно войти с любого устройства: покажи код привязки здесь и введи его на новом. В сети одновременно может быть одно устройство.</p>
 <div class="row"><button class="prim" data-a="pairhost">Привязать устройство</button><button data-a="accjoin">Войти по коду</button></div>
-<div class="row"><button class="sm" data-a="bkview">💾 Резервный код</button></div>
+<div class="row"><button class="sm" data-a="bkview">Резервный код</button></div>
 ${tglB('acctoggle',!S.accOff,'Принимать приглашения','Друзья видят тебя в сети и могут позвать в партию')}
 <div class="row"><button class="danger sm" data-a="acclogout">Выйти из аккаунта на этом устройстве</button></div>`;
 }
@@ -5958,7 +6073,7 @@ function accSheetInvite(){
  const f=ACC&&ACC.friends[ACCUI.invFid];if(!f)return '';
  return `<div class="sh-h">${accAv(f.name,f.av,'')}<h3>Играть с ${esc(f.name)}</h3><button class="ghost" data-a="sheetx">✕</button></div>
 <p class="hint">Сыграете на текущей доске, с правилами и фигурами с этого устройства. Какой цвет берёшь?</p>
-<div class="seg full"><button data-a="invgo" data-v="${f.id}:w">⚪ Белые</button><button data-a="invgo" data-v="${f.id}:b">⚫ Чёрные</button><button data-a="invgo" data-v="${f.id}:rnd">🎲 Случайно</button></div>
+<div class="seg full"><button data-a="invgo" data-v="${f.id}:w">Белые</button><button data-a="invgo" data-v="${f.id}:b">Чёрные</button><button data-a="invgo" data-v="${f.id}:rnd">Случайно</button></div>
 <p class="hint">${ACCNET.online[f.id]?'Друг в сети — приглашение придёт сразу.':'Друга сейчас не видно в сети. Если он откроет игру, приглашение дойдёт; иначе отправь ссылку на комнату.'}</p>`;
 }
 function accSheetShare(){const s=ACCUI.share||{};return `<div class="sh-h"><h3>${esc(s.title||'Ссылка')}</h3><button class="ghost" data-a="sheetx">✕</button></div>
@@ -6112,8 +6227,8 @@ U.play=()=>{
  return `<section class="card" style="--hue:#818cf8">${cardH('♟','Партия')}
 <div class="sub">Кто играет</div>${rows}
 <div class="sub">Вид доски</div>
-<div class="row"><button type="button" class="tgl-chip ${S.flip?'on':''}" data-a="flip">⇅ Перевернуть</button><button type="button" class="tgl-chip ${S.duo?'on':''}" data-a="duo">⟲ Вдвоём</button></div>
-<div class="row"><button class="prim" data-a="new">＋ Новая игра</button><button data-a="savepos">📌 Сохранить позицию</button></div>
+<div class="row"><button type="button" class="tgl-chip ${S.flip?'on':''}" data-a="flip">Перевернуть</button><button type="button" class="tgl-chip ${S.duo?'on':''}" data-a="duo">Вдвоём</button></div>
+<div class="row"><button class="prim" data-a="new">Новая игра</button><button data-a="savepos">Сохранить позицию</button></div>
 <p class="hint">В сети цвета выбираются в блоке «Онлайн» ниже.</p></section>${netUI()}`;
 };
 
@@ -6122,9 +6237,9 @@ U.setup=()=>`<section class="card" style="--hue:#22d3ee">${cardH('🧩','Рас�
 <div class="sub">Цвет фигур</div>
 <div class="seg scroll">${playersList().map(x=>`<button data-a="side" data-v="${x}" class="${side==x?'on':''}">${esc(colName(x))}</button>`).join('')}</div>
 <div class="sub">Инструменты</div>
-<div class="row"><button data-a="tool" data-v="" class="${tool?'':'on'}">🧽 Ластик</button>
-${S.rules.portals?`<button data-a="tool" data-v="portal" class="${tool=='portal'?'on':''}">🌀 Портал</button>`:''}
-${S.rules.win==='crystal'?`<button data-a="tool" data-v="crystal" class="${tool=='crystal'?'on':''}">💎 Кристалл</button>`:''}
+<div class="row"><button data-a="tool" data-v="" class="${tool?'':'on'}">Ластик</button>
+${S.rules.portals?`<button data-a="tool" data-v="portal" class="${tool=='portal'?'on':''}">Портал</button>`:''}
+${S.rules.win==='crystal'?`<button data-a="tool" data-v="crystal" class="${tool=='crystal'?'on':''}">Кристалл</button>`:''}
 ${(S.rules.portals||S.rules.win==='crystal')?`<button data-a="clrsp" class="sm">Очистить метки</button>`:''}</div>
 <div class="sub">Фигуры</div>
 <div class="pals">${Object.entries(P).map(([k,d])=>`<button data-a="tool" data-v="${k}" class="pal ${tool==k?'on':''}">${pc({t:k,c:side})}<small>${esc(d.name)}</small></button>`).join('')}</div>
@@ -6142,7 +6257,7 @@ function NAV(){
  const dis=playersList().some(c=>(S.ctl[c]||'h')!='h')?'':'disabled';
  return `<div class="nvbar"><button data-a="nav" data-v="first" title="В начало">⏮</button><button data-a="nav" data-v="prev" title="Назад">◀</button><button data-a="pause" class="ico-btn ${S.paused?'on':''}" ${dis} title="${S.paused?'Продолжить ботов/нейросеть':'Пауза ботов/нейросети'}">${S.paused?ICO_PLAY:ICO_PAUSE}</button><button data-a="nav" data-v="next" title="Вперёд">▶</button><button data-a="nav" data-v="last" title="В конец">⏭</button><button data-a="undo" title="Отменить ход">↶</button></div>
 ${cur!=REC.length-1?`<p class="hint">Просмотр хода ${cur}. Нажми ⏭, чтобы вернуться к партии.</p>`:''}
-<details class="fold" id="foldlink" ${foldOpen('foldlink')}><summary>🔗 Ссылка на партию</summary><div class="fold-b"><p class="hint">Все правила, фигуры, туман и размер доски:</p><textarea id="cd" rows="2" style="width:100%"></textarea><div class="row"><button data-a="cget">Получить ссылку</button><button data-a="cset">Загрузить из поля</button><button data-a="tgs">В Telegram</button></div></div></details>`;
+<details class="fold" id="foldlink" ${foldOpen('foldlink')}><summary>Ссылка на партию</summary><div class="fold-b"><p class="hint">Все правила, фигуры, туман и размер доски:</p><textarea id="cd" rows="2" style="width:100%"></textarea><div class="row"><button data-a="cget">Получить ссылку</button><button data-a="cset">Загрузить из поля</button><button data-a="tgs">В Telegram</button></div></div></details>`;
 }
 
 /* ===== Редактор фигур: шесть разделов ===== */
@@ -6159,15 +6274,15 @@ function form(){
 <section class="ed-sec" data-s="look" style="--hue:#f472b6">
 <label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
 <div class="sub">Рисунок 16×16 · белая и чёрная сторона отдельно</div>
-<div class="row between"><div class="seg"><button data-a="es" data-v="w">⚪ Белая</button><button data-a="es" data-v="b">⚫ Чёрная</button></div><button data-a="cp" class="sm">⇄ Копия на другую сторону</button></div>
-<div class="seg full"><button data-a="tl" data-v="pen">✏ Кисть</button><button data-a="tl" data-v="fill">🪣 Заливка</button><button data-a="tl" data-v="pick">💧 Пипетка</button></div>
+<div class="row between"><div class="seg"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button></div><button data-a="cp" class="sm">Копия на другую сторону</button></div>
+<div class="seg full"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
 <div id="px" class="px"></div><div id="pl" class="row" style="gap:6px"></div>
-<div class="row"><button data-a="sy" data-v="1" class="sm">↔ Симметрия</button><button data-a="sy" data-v="2" class="sm">↕ Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">↩ Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
+<div class="row"><button data-a="sy" data-v="1" class="sm">Симметрия</button><button data-a="sy" data-v="2" class="sm">Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
 <div class="sub">Прозрачность кисти</div>
 <div class="row" style="align-items:center;flex-wrap:nowrap;margin:4px 0"><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:60px;accent-color:var(--acc)"><b id="trv" style="min-width:3.5em;text-align:right">0%</b><button type="button" data-a="trmanual" class="sm" title="Ввести вручную">✎</button></div>
 <div id="trmanualwrap" hidden style="margin:4px 0 8px"><label style="display:flex;align-items:center;gap:8px;margin:0">Прозрачность, % <input type="number" id="trmanual" min="0" max="100" step="1" inputmode="numeric" style="width:90px"> <span class="hint">0–100</span></label></div>
 <p class="hint">0% — непрозрачно, 100% — полностью прозрачно. Полупрозрачные пиксели в режиме «RTX» дают цветную стеклянную тень.</p>
-<div class="row"><label class="btn sm" style="margin:0">🖼 Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
+<div class="row"><label class="btn sm" style="margin:0">Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
 <details class="fold" id="foldsp" ${foldOpen('foldsp')}><summary>Код спрайта</summary><div class="fold-b"><p class="hint">Обе стороны сразу (W: и B:). Можно отправить любой нейросети.</p><textarea id="spcode" rows="3" placeholder="Здесь появится / вставьте код спрайта"></textarea><div class="row"><button data-a="spex" class="sm">Экспорт</button><button data-a="spin" class="sm">Импорт</button></div></div></details>
 </section>
 
@@ -6257,17 +6372,17 @@ function edPrev(){
 function edSum(){
  const el=document.getElementById('edsum');if(!el||!E)return;
  const n=Object.keys(E.g||{}).length,ch=[];
- ch.push(n?`<span class="pill">↗ ${n} кл.</span>`:`<span class="pill">🧱 неподвижная</span>`);
- if(E.royal)ch.push('<span class="pill wait">👑 королевская</span>');
- if(E.immortal)ch.push('<span class="pill">♾ бессмертная</span>');
+ ch.push(n?`<span class="pill">↗ ${n} кл.</span>`:`<span class="pill">неподвижная</span>`);
+ if(E.royal)ch.push('<span class="pill wait">королевская</span>');
+ if(E.immortal)ch.push('<span class="pill">бессмертная</span>');
  if(+E.lives>0)ch.push(`<span class="pill bad">❤ ×${+E.lives}</span>`);
- if(E.jump)ch.push('<span class="pill">🐎 прыгает</span>');else if(E.jumpOwn)ch.push('<span class="pill">через своих</span>');
+ if(E.jump)ch.push('<span class="pill">прыгает</span>');else if(E.jumpOwn)ch.push('<span class="pill">через своих</span>');
  if(E.pw)ch.push('<span class="pill">как пешка</span>');
  if(E.sitEat)ch.push('<span class="pill">бьёт с места</span>');
- if(E.ability==='teleport')ch.push('<span class="pill ok">✨ телепорт</span>');
- if(E.when)ch.push('<span class="pill ok">⚡ событие</span>');
- if(E.deployOn)ch.push('<span class="pill ok">🪖 высадка</span>');
- if(E.fogOn)ch.push('<span class="pill ok">🌫 туман</span>');
+ if(E.ability==='teleport')ch.push('<span class="pill ok">телепорт</span>');
+ if(E.when)ch.push('<span class="pill ok">событие</span>');
+ if(E.deployOn)ch.push('<span class="pill ok">высадка</span>');
+ if(E.fogOn)ch.push('<span class="pill ok">туман</span>');
  ch.push(`<span class="pill">★ ${+E.val||0}</span>`);
  el.innerHTML=ch.join('');
 }
@@ -6311,7 +6426,7 @@ document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
 accInit();
 
-/* ===== v2.35: свой сервер связи ===== */
+/* ===== v2.36: свой сервер связи ===== */
 const SIG_KEY='mc_sig_v1';
 function sigGet(){try{return localStorage.getItem(SIG_KEY)||''}catch(e){return ''}}
 function sigNorm(v){return String(v||'').trim().replace(/^https?:\/\//i,'').replace(/[\/\s].*$/,'').toLowerCase()}
