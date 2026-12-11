@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MetaChess v2.36</title>
+<title>MetaChess v2.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#070b16;--fg:#e8eef8;--card:rgba(16,24,48,.82);--l:#3d5a80;--d:#1a2744;--sel:#7dd3fc;--go:#34d399;--acc:#6366f1;--acc2:#a78bfa;--line:rgba(148,163,255,.22);--glow:rgba(99,102,241,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -829,7 +829,7 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 
 #accchip:empty{display:none}
 
-/* ===== v2.36: чат ===== */
+/* ===== v2.37: чат ===== */
 #netdock .net-tabs{display:flex;gap:6px;margin:12px 12px 10px;padding:4px;border-radius:14px;background:rgba(6,10,24,.62);border:1px solid rgba(148,163,255,.16);flex-wrap:nowrap}
 #netdock .net-tabs button{flex:1;border:none;background:transparent;box-shadow:none;color:rgba(220,230,250,.78);border-radius:11px;padding:9px 6px;font:700 12px/1.1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #netdock .net-tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.4)}
@@ -853,12 +853,12 @@ label.fld small{display:block;font-weight:500;font-size:12px;line-height:1.3;col
 .msg-menu button:hover,.msg-menu button:active{background:rgba(99,102,241,.2)!important}
 .msg-menu button.danger:hover,.msg-menu button.danger:active{background:rgba(244,63,94,.16)!important}
 
-/* ===== v2.36: минимальный стиль (плоский, спокойный) ===== */
+/* ===== v2.37: минимальный стиль (плоский, спокойный) ===== */
 :root{--bg:#161512;--panel:#262421;--panel2:#2e2c29;--field:#1c1b19;--line:#3b3936;--txt:#c4c4c4;--txt2:#8c8a86;--hi:#ececec;--r:6px;
  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
  --acc:#629924;--acc2:#629924;--glow:transparent;--stroke:#3b3936;--dim:#8c8a86;--fg:#c4c4c4;--hue:#629924;--panel-bg:#262421}
 html,body{background:var(--bg)!important;background-image:none!important;color:var(--txt)}
-body,button,input,select,textarea,h1,h2,h3,h4,label,span,div,p,small,b,summary,td,th{font-family:var(--f)!important}
+body,button:not(.bp),input,select,textarea,h1,h2,h3,h4,label,span,div,p,small,b,summary,td,th{font-family:var(--f)!important}
 code,.code,.big,.roomcode code,pre,#spcode,#bkout,#bkin,#sharelink{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
 body::before,body::after{display:none!important}
 
@@ -874,11 +874,11 @@ body::before,body::after{display:none!important}
 
 /* вкладки: только текст, активная с подчёркиванием */
 #tabs{background:none!important;border:0!important;padding:0!important;gap:0;margin:8px -12px 0;border-radius:0!important;box-shadow:none!important}
-#tabs button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:40px;padding:11px 0 9px;
+#tabs button:not(.bp){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:40px;padding:11px 0 9px;
  color:var(--txt2)!important;font:500 13px/1 var(--f)!important;flex-direction:row;border-bottom:2px solid transparent!important}
-#tabs button svg,#tabs button .tab-board,#tabs button .tab-ico{display:none!important}
-#tabs button .tl{font-size:13px}
-#tabs button.on,#tabs button[data-v].on,#tabs button[data-v=boards].on,#tabs button[data-v=set].on{background:none!important;box-shadow:none!important;color:var(--hi)!important;border-bottom-color:var(--acc)!important}
+#tabs button:not(.bp) svg,#tabs button:not(.bp) .tab-board,#tabs button:not(.bp) .tab-ico{display:none!important}
+#tabs button:not(.bp) .tl{font-size:13px}
+#tabs button:not(.bp).on,#tabs button:not(.bp)[data-v].on,#tabs button:not(.bp)[data-v=boards].on,#tabs button:not(.bp)[data-v=set].on{background:none!important;box-shadow:none!important;color:var(--hi)!important;border-bottom-color:var(--acc)!important}
 
 /* статус хода */
 #st{background:none!important;border:0!important;border-radius:0!important;padding:8px 2px 4px;font:600 15px/1.2 var(--f)!important;color:var(--hi);text-shadow:none}
@@ -887,16 +887,16 @@ body::before,body::after{display:none!important}
 #bd{box-shadow:none!important;border-radius:4px}
 
 /* кнопки */
-button,.btn{background:var(--panel2)!important;color:#d8d8d8!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;font:500 14px/1.2 var(--f)!important;padding:9px 14px}
-button:hover,.btn:hover{background:#383633!important;border:0!important}
-button:active{background:#42403c!important}
-button.on,.btn.on{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
-button.prim,.btn.prim{background:var(--acc)!important;color:#fff!important}
-button.prim:hover{filter:brightness(1.1)}
-button.ghost{background:transparent!important;color:var(--txt2)!important}
-button.ghost:hover{background:var(--panel2)!important;color:var(--hi)!important}
-button.danger,button[data-a="del"],button[data-a="clr"],button[data-a="netdisc"],button[data-a="fdel"]{background:#3a2a29!important;color:#e5a49d!important}
-button:disabled{opacity:.4}
+button:not(.bp),.btn{background:var(--panel2)!important;color:#d8d8d8!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;font:500 14px/1.2 var(--f)!important;padding:9px 14px}
+button:not(.bp):hover,.btn:hover{background:#383633!important;border:0!important}
+button:not(.bp):active{background:#42403c!important}
+button:not(.bp).on,.btn.on{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+button:not(.bp).prim,.btn.prim{background:var(--acc)!important;color:#fff!important}
+button:not(.bp).prim:hover{filter:brightness(1.1)}
+button:not(.bp).ghost{background:transparent!important;color:var(--txt2)!important}
+button:not(.bp).ghost:hover{background:var(--panel2)!important;color:var(--hi)!important}
+button:not(.bp).danger,button:not(.bp)[data-a="del"],button:not(.bp)[data-a="clr"],button:not(.bp)[data-a="netdisc"],button:not(.bp)[data-a="fdel"]{background:#3a2a29!important;color:#e5a49d!important}
+button:not(.bp):disabled{opacity:.4}
 
 /* панели вместо карточек */
 .card{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important;box-shadow:none!important;padding:12px 14px;margin:10px 0}
@@ -923,12 +923,12 @@ details.fold>summary{padding:12px 2px}
 
 /* сегменты, чипы, тумблеры */
 .seg{background:var(--field)!important;border:0!important;border-radius:var(--r)!important;padding:2px}
-.seg button{background:transparent!important;color:var(--txt2)!important;border-radius:5px!important}
-.seg button.on{background:#403e3a!important;color:#fff!important;box-shadow:none!important}
+.seg button:not(.bp){background:transparent!important;color:var(--txt2)!important;border-radius:5px!important}
+.seg button:not(.bp).on{background:#403e3a!important;color:#fff!important;box-shadow:none!important}
 .chip{background:var(--panel2)!important;border-radius:999px!important}
 .chip.on{background:var(--acc)!important}
-label.tgl,button.tgl-b{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:11px 2px!important}
-button.tgl-b.on{background:transparent!important}
+label.tgl,button:not(.bp).tgl-b{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:11px 2px!important}
+button:not(.bp).tgl-b.on{background:transparent!important}
 label.tgl:has(input:checked){background:transparent!important}
 label.tgl input[type=checkbox],.tgl-b .swt{background:#4a4743!important;border:0!important;width:40px;height:22px;border-radius:11px;box-shadow:none!important}
 label.tgl input[type=checkbox]::after,.tgl-b .swt::after{width:16px;height:16px;left:3px;top:3px;background:#cfcfcf}
@@ -937,15 +937,15 @@ label.tgl input[type=checkbox]:checked::after,.tgl-b.on .swt::after{transform:tr
 
 /* нижние панели, навигация, редактор */
 .dockbar,.ed-foot,.nvbar{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important;backdrop-filter:none!important;box-shadow:none!important}
-.nvbar button,.dockbar button{background:transparent!important}
-.nvbar button:hover,.dockbar button:hover{background:var(--panel2)!important}
-.nvbar button.on{background:var(--acc)!important}
-.dockbar button.prim{background:var(--acc)!important}
+.nvbar button:not(.bp),.dockbar button:not(.bp){background:transparent!important}
+.nvbar button:not(.bp):hover,.dockbar button:not(.bp):hover{background:var(--panel2)!important}
+.nvbar button:not(.bp).on{background:var(--acc)!important}
+.dockbar button:not(.bp).prim{background:var(--acc)!important}
 .ed-sec{background:var(--panel)!important;border:0!important;border-radius:var(--r)!important}
 .ed-sec::before{display:none!important}
 .ed-tabs{background:var(--field)!important;backdrop-filter:none!important}
-.ed-tabs button{flex-direction:row!important;padding:9px 14px!important;font-size:13px!important}
-.ed-tabs button span{display:none!important}
+.ed-tabs button:not(.bp){flex-direction:row!important;padding:9px 14px!important;font-size:13px!important}
+.ed-tabs button:not(.bp) span{display:none!important}
 .ed-sq.l,.ed-sq.d{box-shadow:none}
 #edsum .pill{background:var(--field)!important;padding:3px 8px;border-radius:999px;color:var(--txt)}
 
@@ -960,13 +960,29 @@ label.tgl input[type=checkbox]:checked::after,.tgl-b.on .swt::after{transform:tr
 #netdock{background:#1f1d1a!important;border:1px solid var(--line)!important;box-shadow:0 8px 28px rgba(0,0,0,.55)!important}
 #netdock .net-head{background:var(--panel)!important;border-bottom:1px solid var(--line)}
 #netdock .net-tabs{background:var(--field)!important;border:0!important}
-#netdock .net-tabs button.on{background:#403e3a!important;box-shadow:none!important;color:#fff!important}
-#netdock .net-input button.send,#netdock .net-input .send{background:var(--acc)!important}
+#netdock .net-tabs button:not(.bp).on{background:#403e3a!important;box-shadow:none!important;color:#fff!important}
+#netdock .net-input button:not(.bp).send,#netdock .net-input .send{background:var(--acc)!important}
 #netdock .nb.me .bubble{background:var(--acc)!important}
 #netdock .nb.peer .bubble{background:var(--panel2)!important}
 .msg-menu{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important}
-.msg-menu button svg{background:#3a3835!important}
-.msg-menu button.danger svg{background:#4a2c2a!important}
+.msg-menu button:not(.bp) svg{background:#3a3835!important}
+.msg-menu button:not(.bp).danger svg{background:#4a2c2a!important}
+
+/* окно выбора цвета: плоское, как остальной интерфейс */
+#colorpop{background:rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+#colorpop .cp-sheet{background:#1f1d1a!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:18px 18px 16px!important;width:min(420px,100%)!important;box-sizing:border-box;animation:none!important}
+#colorpop .cp-title{font:600 16px/1.2 var(--f)!important;color:var(--hi)!important;margin:0 0 14px!important;letter-spacing:0!important;text-transform:none!important;background:none!important}
+#colorpop .cp-row{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+#colorpop .cp-row label{color:var(--txt)!important;font:500 14px/1.3 var(--f)!important;flex:1;min-width:0}
+#colorpop .cp-preview{width:64px!important;height:64px!important;border-radius:8px!important;border:1px solid var(--line)!important;box-shadow:none!important;flex:none}
+#colorpop input[type=color]{-webkit-appearance:none;appearance:none;width:44px!important;height:30px!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:0!important;background:none!important;cursor:pointer;flex:none}
+#colorpop input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#colorpop input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
+#colorpop input[type=color]::-moz-color-swatch{border:none;border-radius:5px}
+#colorpop .cp-actions{display:flex;gap:8px;margin-top:16px}
+#colorpop .cp-actions button{flex:1;padding:11px 10px!important;font:600 14px/1 var(--f)!important;border-radius:var(--r)!important}
+#colorpop .cp-actions button:not(.on){background:var(--panel2)!important;color:var(--txt)!important}
+#colorpop .cp-actions button.on{background:var(--acc)!important;color:#fff!important}
 </style>
 <script>
 /* PeerJS 1.5.4 inlined — works from content:// and file:// */
@@ -984,7 +1000,7 @@ label.tgl input[type=checkbox]:checked::after,.tgl-b.on .swt::after{transform:tr
 </head>
 <body>
 <header id="topbar">
-<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.36</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
+<div class="tb-row"><h1>MetaChess <small style="font-weight:500;opacity:.7">v2.37</small></h1><button type="button" id="accchip" data-a="accopen" aria-label="Профиль"></button></div>
 <div id="tabs" class="row"><button data-a="tab" data-v="play" title="Игра"><svg class="tab-ico tab-pawn" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6.4" r="3.2"/><path d="M9.2 10.2h5.6a.9.9 0 0 1 0 1.8h-.5c.5 1.3 1.6 3.4 3.2 5.6H6.5C8.2 15.4 9.3 13.3 9.7 12h-.5a.9.9 0 0 1 0-1.8z"/><rect x="5.6" y="18.1" width="12.8" height="2.7" rx="1.35"/></svg><span class="tl">Игра</span></button><button data-a="tab" data-v="setup" title="Расстановка"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">✎</span></span><span class="tl">Позиция</span></button><button data-a="tab" data-v="boards" title="Доски"><span class="tab-board" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-badge">+</span></span><span class="tl">Доски</span></button><button data-a="tab" data-v="pieces" title="Фигуры"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="tl">Фигуры</span></button><button data-a="tab" data-v="set" title="Настройки"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.61 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.73 14.5a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="tl">Настройки</span></button></div>
 </header>
 <main>
@@ -6426,7 +6442,7 @@ document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
 accInit();
 
-/* ===== v2.36: свой сервер связи ===== */
+/* ===== v2.37: свой сервер связи ===== */
 const SIG_KEY='mc_sig_v1';
 function sigGet(){try{return localStorage.getItem(SIG_KEY)||''}catch(e){return ''}}
 function sigNorm(v){return String(v||'').trim().replace(/^https?:\/\//i,'').replace(/[\/\s].*$/,'').toLowerCase()}
