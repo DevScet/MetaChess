@@ -289,6 +289,23 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 .gc.on{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 .gc.c{background:var(--d)!important;cursor:default}
 .pxwrap{position:relative!important;overflow:hidden!important;touch-action:none!important;width:min(100%,min(360px,72vw))!important;max-width:100%!important;aspect-ratio:1/1!important;height:auto!important;max-height:min(360px,72vw)!important;margin:8px auto!important;border:1px solid var(--line);border-radius:12px;background:rgba(12,18,36,.45);user-select:none;-webkit-user-select:none;box-sizing:border-box}
+/* полноэкранный редактор спрайта */
+#pxfs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(6,10,20,.97);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+ box-sizing:border-box;gap:8px}
+#pxfs .pxfs-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+#pxfs .pxfs-bar button{min-width:42px;padding:10px 12px;font-size:18px;font-weight:800;border-radius:12px}
+#pxfs .pxfs-bar .sp{flex:1;min-width:8px}
+#pxfs .pxfs-bar .prim{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-size:14px;padding:10px 16px}
+#pxfs .pxfs-tools{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+#pxfs .pxfs-tools button{padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px}
+#pxfs .pxfs-tools button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+#pxfs .pxfs-pal{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;align-items:center}
+#pxfs .pxfs-pal .sw{width:32px;height:32px;border-radius:8px}
+#pxfs #pxfswrap.pxwrap{flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;min-height:0;margin:0!important;border-radius:14px;border:1px solid rgba(148,163,255,.3);background:rgba(12,18,36,.8)}
+#pxfs .pxfs-hint{flex-shrink:0;font-size:12px;opacity:.7;text-align:center;padding:2px 0 4px}
+
 .px{display:grid!important;gap:0!important;touch-action:none;user-select:none;-webkit-user-select:none;background:#1a1f2e;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-sizing:border-box;position:absolute;left:0;top:0}
 .pxc{aspect-ratio:1/1!important;width:100%!important;height:100%!important;min-width:0;min-height:0;box-sizing:border-box;box-shadow:inset 0 0 0 .5px rgba(128,128,128,.35);cursor:crosshair}
 .sw{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:var(--card)}
@@ -2659,50 +2676,59 @@ function pxTool(i){
  region.forEach(j=>{const X=j%SP,Y=j/SP|0,pts=[[X,Y]];if(E.sy&1)pts.push([lim-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,lim-b]));pts.forEach(([a,b])=>all.add(b*SP+a))});
  all.forEach(j=>setPx(k,j,E.col));
 }
-const PXV={tx:0,ty:0,sc:1,hand:0};
+const PXV={tx:0,ty:0,sc:1,hand:0,fs:0};
 /* счётчик пальцев над редактором спрайта — при ≥2 рисование отключается */
 let _pxTouch=0;
 document.addEventListener('pointerdown',e=>{
  if(!E)return;
- const w=$('#pxwrap');if(!w||!w.contains(e.target))return;
+ const w=typeof pxWrap==='function'?pxWrap():$('#pxwrap');
+ if(!w||!w.contains(e.target))return;
  _pxTouch++;
  if(_pxTouch>=2)pp=0;
 },{capture:true});
 document.addEventListener('pointerup',e=>{if(_pxTouch>0)_pxTouch--},{capture:true});
 document.addEventListener('pointercancel',e=>{if(_pxTouch>0)_pxTouch--},{capture:true});
 
-function pxCell(){return Math.max(5,Math.min(22,Math.round(10*PXV.sc)))}
+function pxWrap(){return $('#pxfswrap')||$('#pxwrap')}
+function pxCell(){
+ const fs=!!PXV.fs;
+ const base=fs?14:10;
+ const mn=fs?6:5,mx=fs?36:22;
+ return Math.max(mn,Math.min(mx,Math.round(base*PXV.sc)));
+}
+function pxFixOrigin(){
+ if(!(PXV.tx===0&&PXV.ty===0&&PXV.sc===1))return;
+ const el=$('#px');const tr=el&&el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+ if(tr){PXV.tx=+tr[1];PXV.ty=+tr[2]}
+}
 function pxApply(){
- const el=$('#px'),w=$('#pxwrap');if(!el||!w)return;
+ const el=$('#px'),w=pxWrap();if(!el||!w)return;
  const gc=pxCell(),side=SP*gc;
  el.style.setProperty('--gc',gc+'px');
  el.style.width=side+'px';
  el.style.height=side+'px';
  el.style.gridTemplateColumns='repeat('+SP+', '+gc+'px)';
  el.style.gridTemplateRows='repeat('+SP+', '+gc+'px)';
- el.style.transform='translate('+PXV.tx+'px,'+PXV.ty+'px)';
- /* центрируем сетку в окне при sc≈1 и tx=ty=0 */
+ let tx=PXV.tx,ty=PXV.ty;
  if(PXV.sc===1&&PXV.tx===0&&PXV.ty===0){
   const wr=w.clientWidth,hr=w.clientHeight;
-  if(wr&&hr){el.style.transform='translate('+Math.max(0,(wr-side)/2)+'px,'+Math.max(0,(hr-side)/2)+'px)'}
+  if(wr&&hr){tx=Math.max(0,(wr-side)/2);ty=Math.max(0,(hr-side)/2)}
  }
+ el.style.transform='translate('+tx+'px,'+ty+'px)';
+ document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand));
 }
 function pxZoom(f,cx,cy){
- const w=$('#pxwrap');if(!w)return;
+ const w=pxWrap();if(!w)return;
  const r=w.getBoundingClientRect();
  const ox=(cx!=null?cx:r.width/2),oy=(cy!=null?cy:r.height/2);
- const nsc=Math.max(.45,Math.min(3.5,PXV.sc*f));
+ const maxSc=PXV.fs?6:3.5;
+ const nsc=Math.max(.4,Math.min(maxSc,PXV.sc*f));
  const k=nsc/PXV.sc;
- /* если tx/ty были 0 (центрирование), зафиксируем текущий translate */
- const el=$('#px');
- if(el&&PXV.tx===0&&PXV.ty===0&&PXV.sc===1){
-  const tr=el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-  if(tr){PXV.tx=+tr[1];PXV.ty=+tr[2]}
- }
+ pxFixOrigin();
  PXV.tx=ox-(ox-PXV.tx)*k;PXV.ty=oy-(oy-PXV.ty)*k;PXV.sc=nsc;pxApply();
 }
 function bindPxGestures(){
- const w=$('#pxwrap');if(!w||w._pv)return;w._pv=1;
+ const w=pxWrap();if(!w||w._pv)return;w._pv=1;
  const pts=new Map();let drag=0;
  const mv=e=>{
   const o=pts.get(e.pointerId);if(!o)return;
@@ -2710,21 +2736,13 @@ function bindPxGestures(){
   if(pts.size===1){
    if(!o.pan)return;
    if(!drag&&Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<6)return;
-   drag=1;
-   if(PXV.tx===0&&PXV.ty===0&&PXV.sc===1){
-    const el=$('#px');const tr=el&&el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-    if(tr){PXV.tx=+tr[1];PXV.ty=+tr[2]}
-   }
+   drag=1;pxFixOrigin();
    PXV.tx+=e.clientX-o.x;PXV.ty+=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;pxApply();return;
   }
-  drag=1;
+  drag=1;pxFixOrigin();
   const a0=[...pts.values()],m0={x:(a0[0].x+a0[1].x)/2,y:(a0[0].y+a0[1].y)/2},d0=Math.hypot(a0[0].x-a0[1].x,a0[0].y-a0[1].y);
   o.x=e.clientX;o.y=e.clientY;
   const a1=[...pts.values()],m1={x:(a1[0].x+a1[1].x)/2,y:(a1[0].y+a1[1].y)/2},d1=Math.hypot(a1[0].x-a1[1].x,a1[0].y-a1[1].y);
-  if(PXV.tx===0&&PXV.ty===0&&PXV.sc===1){
-   const el=$('#px');const tr=el&&el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-   if(tr){PXV.tx=+tr[1];PXV.ty=+tr[2]}
-  }
   PXV.tx+=m1.x-m0.x;PXV.ty+=m1.y-m0.y;
   if(d0>0)pxZoom(d1/d0,m1.x-r.left,m1.y-r.top);else pxApply();
  };
@@ -2736,7 +2754,6 @@ function bindPxGestures(){
   if(e.pointerType==='mouse'&&e.button!==0)return;
   w._dragged=0;
   const onCell=e.target&&e.target.classList&&e.target.classList.contains('pxc');
-  /* панорама: Shift, средний клик, или тап не по клетке; два пальца — всегда */
   const pan=!!(PXV.hand||e.shiftKey||e.button===1||!onCell);
   if(!pts.size){drag=0;window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,pan});
@@ -2747,6 +2764,61 @@ function bindPxGestures(){
   const r=w.getBoundingClientRect();
   pxZoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top);
  },{passive:false});
+}
+function pxFsClose(){
+ if(!PXV.fs)return;
+ const fs=$('#pxfs'),home=$('#pxwrap'),el=$('#px');
+ if(home&&el)home.appendChild(el);
+ if(fs)fs.remove();
+ PXV.fs=0;PXV.tx=0;PXV.ty=0;PXV.sc=1;
+ document.body.style.overflow='';
+ const homeW=$('#pxwrap');if(homeW)homeW._pv=0;
+ px();
+}
+function pxFsOpen(){
+ if(!E||PXV.fs)return;
+ const home=$('#pxwrap'),el=$('#px');if(!home||!el)return;
+ PXV.fs=1;PXV.tx=0;PXV.ty=0;PXV.sc=1;
+ let fs=$('#pxfs');
+ if(fs)fs.remove();
+ fs=document.createElement('div');fs.id='pxfs';
+ fs.innerHTML=`<div class="pxfs-bar">
+  <button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button>
+  <button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button>
+  <button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button>
+  <button type="button" data-a="pxz" data-v="hand" title="Сдвиг" class="pxhand${PXV.hand?' on':''}">✋</button>
+  <span class="sp"></span>
+  <button type="button" data-a="pxz" data-v="fsx" class="prim" title="Закрыть">✕ Готово</button>
+ </div>
+ <div class="pxfs-tools">
+  <button type="button" data-a="tl" data-v="pen" class="${E.tl=='pen'?'on':''}">Кисть</button>
+  <button type="button" data-a="tl" data-v="fill" class="${E.tl=='fill'?'on':''}">Заливка</button>
+  <button type="button" data-a="tl" data-v="pick" class="${E.tl=='pick'?'on':''}">Пипетка</button>
+  <button type="button" data-a="es" data-v="w" class="${E.es=='w'?'on':''}">Белая</button>
+  <button type="button" data-a="es" data-v="b" class="${E.es=='b'?'on':''}">Чёрная</button>
+  <button type="button" data-a="eundo" class="sm">Отмена</button>
+ </div>
+ <div class="pxfs-pal" id="pxfspal"></div>
+ <div id="pxfswrap" class="pxwrap"></div>
+ <div class="pxfs-hint">Щипок / колесо — масштаб · ✋ или Shift — сдвиг · два пальца не рисуют</div>`;
+ document.body.appendChild(fs);
+ document.body.style.overflow='hidden';
+ const wrap=$('#pxfswrap');
+ wrap.appendChild(el);
+ const pal=$('#pxfspal');
+ if(pal)pal.innerHTML=[...'0123456789abcdef.'].map(c=>`<b class="sw${E.col==c?' s':''}" data-a="col" data-v="${c}" style="background:${c=='.'?'transparent':PAL[parseInt(c,16)]}">${c=='.'?(typeof ERA!=='undefined'?ERA:''):''}</b>`).join('');
+ wrap._pv=0;
+ px();
+ requestAnimationFrame(()=>{
+  PXV.tx=0;PXV.ty=0;
+  /* вписать сетку в доступную область */
+  const wr=wrap.clientWidth,hr=wrap.clientHeight;
+  if(wr&&hr){
+   const fit=Math.min(wr,hr)/(SP*14);
+   PXV.sc=Math.max(.5,Math.min(2.5,fit));
+  }
+  pxApply();
+ });
 }
 function px(){
  const el=$('#px'),w=$('#pxwrap');if(!el)return;
@@ -2761,11 +2833,13 @@ function px(){
  el.innerHTML=[...spr].map((c,i)=>'<b class="pxc" data-i="'+i+'" style="background:'+pxBg(c,alphaAt(alStr,i))+';width:var(--gc,'+gc+'px);height:var(--gc,'+gc+'px)"></b>').join('');
  bindPxGestures();
  pxApply();
- const pl=$('#pl');
- if(pl)pl.innerHTML=[...'0123456789abcdef.'].map(c=>'<b class="sw'+(E.col==c?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+(c=='.'?'':PAL[parseInt(c,16)])+'">'+(c=='.'?(typeof ERA!=='undefined'?ERA:''):'')+'</b>').join('');
+ const palHtml=[...'0123456789abcdef.'].map(c=>'<b class="sw'+(E.col==c?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+(c=='.'?'transparent':PAL[parseInt(c,16)])+'">'+(c=='.'?(typeof ERA!=='undefined'?ERA:''):'')+'</b>').join('');
+ const pl=$('#pl');if(pl)pl.innerHTML=palHtml;
+ const fsp=$('#pxfspal');if(fsp)fsp.innerHTML=palHtml;
  document.querySelectorAll('[data-a=es]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.es));
  document.querySelectorAll('[data-a=sy]').forEach(b=>b.classList.toggle('on',!!(E.sy&+b.dataset.v)));
  document.querySelectorAll('[data-a=tl]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.tl));
+ document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand));
  const tv=$('#trv');if(tv)tv.textContent=trPct()+'%';
  const sl=$('#trs');if(sl&&document.activeElement!==sl)sl.value=trPct();
  const mi=$('#trmanual');if(mi&&document.activeElement!==mi)mi.value=trPct();
@@ -2833,7 +2907,7 @@ const form_OLD=()=>`<label>Название<input type="text" data-k="name" maxl
 <p class="hint" style="margin:2px 0 8px">Точность 1%. 0% — непрозрачно, 100% — полностью прозрачно. Применяется к новым штрихам.</p>
 <p class="hint">Полупрозрачные пиксели в режиме «RTX: свет и тени» отбрасывают цветную стеклянную тень.</p>
 <div class="row"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
-<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" id="pxhand">✋</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
+<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
 <div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
 <div id="pl" class="row" style="gap:6px"></div>
 <div class="row"><label class="btn" style="margin:0">Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
@@ -5503,7 +5577,7 @@ document.addEventListener('click',e=>{
  else if(a=='send'){sendChat();return}
  else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null;try{accPushProfile()}catch(e){}}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
  else if(a=='gz'){if(!E)return;gvBtn(t.dataset.q,v);return}
- else if(a=='pxz'){if(!E)return;if(v==='in')pxZoom(1.25);else if(v==='out')pxZoom(1/1.25);else if(v==='c'){PXV.tx=0;PXV.ty=0;PXV.sc=1;pxApply()}else if(v==='hand'){PXV.hand=!PXV.hand;const b=$('#pxhand');if(b)b.classList.toggle('on',!!PXV.hand)}return}
+ else if(a=='pxz'){if(!E)return;if(v==='in')pxZoom(1.25);else if(v==='out')pxZoom(1/1.25);else if(v==='c'){PXV.tx=0;PXV.ty=0;PXV.sc=PXV.fs?1.2:1;pxApply()}else if(v==='hand'){PXV.hand=!PXV.hand;document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand))}else if(v==='fs'){pxFsOpen()}else if(v==='fsx'){pxFsClose()}return}
  else if(a=='aival'){estimatePieceValue();return}
  else if(a=='aitest'){aiTest();return}
  else if(a=='aipreset'){const q=$('#aipreset')?.value||'zveno';const p=AI_PRESETS[q]||AI_PRESETS.custom;S.ai.preset=q;S.ai.url=p.url;S.ai.model=p.model;save();render();return}
@@ -5560,7 +5634,7 @@ document.addEventListener('click',e=>{
  else if(a=='df'){if(confirm('Удалить папку? Фигуры и доски переедут в «Мои фигуры».')){Object.values(C).forEach(p=>{if(p.f==S.pf)p.f='mine'});Object.values(S.boards||{}).forEach(b=>{if(b.f==S.pf)b.f='mine'});Object.values(S.positions||{}).forEach(p=>{if(p.f==S.pf)p.f='mine'});S.fl=S.fl.filter(x=>x.id!=S.pf);S.pf='mine';mkP();save()}else return}
  else if(a=='pki'){if(importAnyCode($('#shr')?.value||'')){SHR='';render()}return}
  else if(a=='ed')edit(v);
- else if(a=='cx')E=null;
+ else if(a=='cx'){if(PXV.fs)pxFsClose();E=null}
  else if(a=='cell'){const o=E[t.dataset.q],k=t.dataset.x+','+t.dataset.y,n=((o[k]||0)+1)%3;n?o[k]=n:delete o[k];t.className='gc'+(n?' on':'');t.textContent=n==1?'●':n==2?'∞':'';return}
  else if(a=='pre'){const d=P[v];E.g=fromM(d.m);E.h=fromM(d.cm);E.sep=d.cm?1:0;E.pw=d.pw||0;fill();return}
  else if(a=='es'){E.es=v;px();return}
@@ -5582,7 +5656,7 @@ if(wm||bm){px();msg('Спрайт загружен'+(wm&&bm?' (обе сторо
 else msg('Неверный формат. Нужен 256/1024 символов или W:... и B:...');
 return}
  else if(a=='cp'){Ehist.push(hSnap());const map=t=>[...t].map(c=>({'1':'4','2':'5','3':'6','4':'1','5':'2','6':'3'})[c]||c).join('');E[E.es=='w'?'sb':'sw']=map(E[E.es=='w'?'sw':'sb']);E[E.es=='w'?'ab':'aw']=E[E.es=='w'?'aw':'ab']||FULLA;E.es=E.es=='w'?'b':'w';px();return}
- else if(a=='sv'){sv();return}
+ else if(a=='sv'){if(PXV.fs)pxFsClose();sv();return}
  else if(a=='del'){if(!confirm(STD[E.id]?'Сбросить стандартную фигуру к исходной?':'Удалить фигуру «'+(E.name||E.id)+'»?'))return;delete C[E.id];mkP();start.forEach(r=>r.forEach((p,i)=>{if(p&&!P[p.t])r[i]=null}));B.forEach(r=>r.forEach((p,i)=>{if(p&&!P[p.t])r[i]=null}));if(!P[tool])tool='p';E=null;save()}
  else if(a=='fogready'){fogged=0;fogReady=1;render();return}
  else if(a=='drop'){startDrop(v);return}
@@ -6545,7 +6619,7 @@ function form(){
 <div class="sub">Рисунок 32×32 · белая и чёрная сторона отдельно. Старые 16×16 подтягиваются автоматически (1 пиксель → 2×2)</div>
 <div class="row between"><div class="seg"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button></div><button data-a="cp" class="sm">Копия на другую сторону</button></div>
 <div class="seg full"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
-<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" id="pxhand">✋</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
+<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
 <div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
 <div id="pl" class="row" style="gap:6px"></div>
 <div class="row"><button data-a="sy" data-v="1" class="sm">Симметрия</button><button data-a="sy" data-v="2" class="sm">Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
@@ -6690,7 +6764,7 @@ document.addEventListener('click',e=>{
  }
  if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
 },true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)sheetClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PXV&&PXV.fs){pxFsClose();return}if(SHEET)sheetClose()}});
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
 
