@@ -399,18 +399,51 @@ button:disabled{opacity:.4;cursor:default}
 .ic{font-size:16px;padding:8px 0}
 .nv button.apply{flex:2.2;font-size:15px;white-space:nowrap;padding:8px 6px}
 /* анализ партии */
-#an{display:none;margin:4px 0 8px}
+#an{display:none;margin:10px 0 12px}
 #an.on{display:block}
-#an .ag{width:100%;height:110px;background:var(--card);border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
-#an .ml{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:6px 0;font-size:14px}
-#an .ml b{display:flex;gap:6px;align-items:center;padding:4px 8px;cursor:pointer;border-bottom:1px solid var(--line)}
-#an .ml b:hover,#an .ml b.on{background:rgba(47,93,138,.15)}
-#an .ml .tag{font-weight:800;min-width:2.4em;text-align:center;border-radius:4px;padding:1px 4px;font-size:12px}
-.tag-!!{background:#1a9e5c;color:#fff}.tag-!{background:#2d8a5a;color:#fff}.tag-g{background:#5a8a6a;color:#fff}
-.tag-?!{background:#c9a227;color:#111}.tag-?{background:#c45;color:#fff}.tag-??{background:#a22;color:#fff}
+#an .an-card{border:1px solid var(--line);border-radius:16px;background:rgba(12,18,36,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.28),0 0 0 1px rgba(99,102,241,.08);overflow:hidden}
+#an .an-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+#an .an-head .an-ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:18px;flex-shrink:0;box-shadow:0 0 16px var(--glow)}
+#an .an-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em;flex:1}
+#an .an-head .an-close{border:none;background:rgba(255,255,255,.06);color:var(--fg);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;line-height:1}
+#an .an-head .an-close:active{transform:scale(.96)}
+#an .an-eval{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;align-items:center}
+#an .an-eval .an-score{font-size:22px;font-weight:800;letter-spacing:.02em;background:linear-gradient(105deg,#e0e7ff,#a5b4fc 40%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:3.2em}
+#an .an-eval .an-side{font-size:13px;opacity:.8;font-weight:600}
+#an .an-eval .an-move{margin-left:auto;font-size:12px;opacity:.65;font-weight:700}
+#an .an-pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+#an .an-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(148,163,255,.1);border:1px solid rgba(148,163,255,.22)}
+#an .an-pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+#an .an-pill.w .dot{background:#e8eef8;box-shadow:0 0 6px rgba(255,255,255,.35)}
+#an .an-pill.b .dot{background:#64748b;box-shadow:0 0 6px rgba(100,116,139,.4)}
+#an .an-pill b{font-weight:800}
+#an .an-cur{margin:0 14px 10px;padding:10px 12px;border-radius:12px;background:rgba(99,102,241,.1);border:1px solid rgba(148,163,255,.25);font-size:13px;line-height:1.45}
+#an .an-cur .an-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px;margin-right:6px}
+#an .an-cur .best{opacity:.85;margin-top:4px;font-size:12px}
+#an .ag{width:100%;height:128px;display:block;touch-action:none;cursor:pointer;background:linear-gradient(180deg,rgba(16,24,48,.5),rgba(8,12,24,.65))}
+#an .an-graph-wrap{margin:0 10px 8px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#an .ml{max-height:220px;overflow:auto;-webkit-overflow-scrolling:touch;margin:0;padding:4px 0 8px;font-size:13px;border-top:1px solid var(--line)}
+#an .ml b{display:flex;gap:8px;align-items:center;padding:8px 14px;cursor:pointer;border:none;border-left:3px solid transparent;background:transparent;font:inherit;color:inherit;width:100%;box-sizing:border-box;text-align:left}
+#an .ml b:nth-child(odd){background:rgba(255,255,255,.02)}
+#an .ml b:hover{background:rgba(99,102,241,.12)}
+#an .ml b.on{background:rgba(99,102,241,.2);border-left-color:var(--acc);box-shadow:inset 0 0 20px rgba(99,102,241,.08)}
+#an .ml .mn{min-width:2.4em;opacity:.55;font-weight:700;font-variant-numeric:tabular-nums}
+#an .ml .mv{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#an .ml .ev{opacity:.7;font-variant-numeric:tabular-nums;font-weight:600;min-width:2.6em;text-align:right}
+#an .ml .tag,#an .an-tag{font-weight:800;min-width:2.2em;text-align:center;border-radius:6px;padding:2px 6px;font-size:11px;letter-spacing:.02em}
+.tag-!!{background:linear-gradient(135deg,#059669,#34d399);color:#fff;box-shadow:0 0 8px rgba(52,211,153,.35)}.tag-!{background:linear-gradient(135deg,#047857,#10b981);color:#fff}.tag-g{background:rgba(52,211,153,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+.tag-?!{background:linear-gradient(135deg,#b45309,#fbbf24);color:#111}.tag-?{background:linear-gradient(135deg,#c2410c,#f97316);color:#fff}.tag-??{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff;box-shadow:0 0 8px rgba(244,63,94,.35)}
+.tag-·,.tag-{background:rgba(148,163,255,.12);color:var(--fg);opacity:.85}
+#an .an-nav{display:flex;gap:6px;padding:10px 12px 12px;align-items:center;border-top:1px solid var(--line);background:rgba(0,0,0,.15)}
+#an .an-nav button{flex:1;min-width:0;padding:10px 6px;border-radius:12px;font-weight:800}
+#an .an-nav button.an-best{flex:1.6;background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 0 14px var(--glow)}
+#an .an-nav button.an-best:disabled{opacity:.4;box-shadow:none}
+#an .an-busy{padding:20px 16px;text-align:center}
+#an .an-busy .hint{margin:0 0 12px;font-weight:700;font-size:14px}
+#an .prog{height:8px;background:rgba(148,163,255,.15);border-radius:99px;overflow:hidden;margin:0 0 14px}
+#an .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2),#7dd3fc);background-size:200% 100%;width:0;transition:width .18s;border-radius:99px;animation:anShimmer 1.4s linear infinite}
+@keyframes anShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 #an .stat{font-size:13px;opacity:.9;line-height:1.4;margin:4px 0}
-#an .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
-#an .prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .12s}
 #an .row{margin:4px 0}
 #capB{margin-bottom:0}
 #nav{margin-top:4px}
@@ -5212,28 +5245,50 @@ function anStats(){
 }
 function drawGraph(canvas){
  if(!canvas||!anData.length)return;
- const ctx=canvas.getContext('2d'),W=canvas.width=canvas.clientWidth*2||600,H=canvas.height=120*2;
- ctx.scale(2,2);const w=W/2,h=H/2;
- const scores=anData.map(d=>d.scoreAfter/100); /* в пешках */
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ const cssW=canvas.clientWidth||300,cssH=128;
+ const ctx=canvas.getContext('2d');
+ canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const w=cssW,h=cssH,pad=8;
+ const scores=anData.map(d=>d.scoreAfter/100);
  const mn=Math.min(-2,...scores),mx=Math.max(2,...scores),rng=mx-mn||1;
- const y0=h*(1-(0-mn)/rng);
+ const yAt=s=>pad+(h-2*pad)*(1-(s-mn)/rng);
+ const xAt=i=>(i+.5)/scores.length*(w-2*pad)+pad;
+ const y0=yAt(0);
  ctx.clearRect(0,0,w,h);
- /* сетка */
- ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line')||'#ccc';
- ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(w,y0);ctx.stroke();
- /* линия */
+ /* фон: лёгкая полоса «белые сверху» */
+ const bg=ctx.createLinearGradient(0,0,0,h);
+ bg.addColorStop(0,'rgba(125,211,252,.06)');bg.addColorStop(.5,'transparent');bg.addColorStop(1,'rgba(244,63,94,.06)');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ /* нулевая линия */
+ ctx.strokeStyle='rgba(148,163,255,.28)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+ ctx.beginPath();ctx.moveTo(pad,y0);ctx.lineTo(w-pad,y0);ctx.stroke();ctx.setLineDash([]);
+ /* заливка под кривой */
  ctx.beginPath();
- scores.forEach((s,i)=>{
-  const x=(i+.5)/scores.length*w,y=h*(1-(s-mn)/rng);
-  i?ctx.lineTo(x,y):ctx.moveTo(x,y);
- });
- ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#2f5d8a';
- ctx.lineWidth=2;ctx.stroke();
+ scores.forEach((sc,i)=>{const x=xAt(i),y=yAt(sc);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.lineTo(xAt(scores.length-1),y0);ctx.lineTo(xAt(0),y0);ctx.closePath();
+ const fill=ctx.createLinearGradient(0,0,0,h);
+ fill.addColorStop(0,'rgba(99,102,241,.35)');fill.addColorStop(1,'rgba(99,102,241,.02)');
+ ctx.fillStyle=fill;ctx.fill();
+ /* линия оценки */
+ ctx.beginPath();
+ scores.forEach((sc,i)=>{const x=xAt(i),y=yAt(sc);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.strokeStyle='#a5b4fc';ctx.lineWidth=2.25;ctx.lineJoin='round';ctx.stroke();
+ /* текущий ход — вертикаль */
+ if(anIdx>=1&&anIdx<=scores.length){
+  const x=xAt(anIdx-1);
+  ctx.strokeStyle='rgba(251,191,36,.55)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,h-pad);ctx.stroke();ctx.setLineDash([]);
+ }
  /* точки */
- scores.forEach((s,i)=>{
-  const x=(i+.5)/scores.length*w,y=h*(1-(s-mn)/rng);
-  ctx.beginPath();ctx.arc(x,y,anIdx===i+1?5:3,0,6.3);
-  ctx.fillStyle=anIdx===i+1?'#f2a33a':(s>=0?'#2a8':'#c45');ctx.fill();
+ scores.forEach((sc,i)=>{
+  const x=xAt(i),y=yAt(sc),cur=anIdx===i+1;
+  ctx.beginPath();ctx.arc(x,y,cur?5.5:2.6,0,6.3);
+  if(cur){ctx.fillStyle='#fbbf24';ctx.shadowColor='rgba(251,191,36,.55)';ctx.shadowBlur=8}
+  else{ctx.fillStyle=sc>=0?'#34d399':'#fb7185';ctx.shadowBlur=0}
+  ctx.fill();ctx.shadowBlur=0;
+  if(cur){ctx.beginPath();ctx.arc(x,y,2.2,0,6.3);ctx.fillStyle='#0f172a';ctx.fill()}
  });
  canvas.onclick=e=>{
   const rect=canvas.getBoundingClientRect();
@@ -5248,36 +5303,52 @@ function renderAn(keepBoard){
  el.className='on';
  if(anBusy){
   const pct=Math.round(100*anData.length/Math.max(1,REC.length-1));
-  el.innerHTML=`<p class="hint">Анализ партии… ${anData.length}/${REC.length-1}</p>
+  el.innerHTML=`<div class="an-card an-busy">
+   <div class="an-head"><span class="an-ico">📊</span><h3>Анализ партии</h3></div>
+   <p class="hint">Считаю ходы… ${anData.length} / ${REC.length-1}</p>
    <div class="prog"><i style="width:${pct}%"></i></div>
-   <div class="row"><button data-a="ancancel">Отменить</button></div>`;
+   <div class="row" style="justify-content:center"><button data-a="ancancel">Отменить</button></div>
+  </div>`;
   return;
  }
  const st=anStats();
  const cur=anData[anIdx-1];
- const evalStr=cur?((cur.scoreAfter/100).toFixed(1)+(cur.scoreAfter>20?' белые':cur.scoreAfter<-20?' чёрные':' равно')):'—';
- el.innerHTML=`
+ const sc=cur?cur.scoreAfter/100:0;
+ const evalNum=cur?(sc>=0?'+':'')+sc.toFixed(1):'—';
+ const evalSide=cur?(sc>0.2?'преимущество белых':sc<-0.2?'преимущество чёрных':'примерное равенство'):'';
+ el.innerHTML=`<div class="an-card">
+  <div class="an-head">
+   <span class="an-ico">📊</span>
+   <h3>Анализ партии</h3>
+   <button type="button" class="an-close" data-a="anclose" title="Закрыть">✕</button>
+  </div>
+  <div class="an-eval">
+   <span class="an-score">${esc(evalNum)}</span>
+   <span class="an-side">${esc(evalSide)}</span>
+   <span class="an-move">ход ${anIdx}/${anData.length}</span>
+  </div>
+  <div class="an-pills">
+   <span class="an-pill w"><i class="dot"></i>Белые · хор. <b>${st.w.g}</b> · неточ. <b>${st.w.i}</b> · ош. <b>${st.w.m}</b> · груб. <b>${st.w.b}</b></span>
+   <span class="an-pill b"><i class="dot"></i>Чёрные · хор. <b>${st.b.g}</b> · неточ. <b>${st.b.i}</b> · ош. <b>${st.b.m}</b> · груб. <b>${st.b.b}</b></span>
+  </div>
+  ${cur?`<div class="an-cur"><span class="an-tag tag ${cur.cl.cls}">${esc(cur.cl.tag||'·')}</span><b>${esc(cur.cl.name||'')}</b>${cur.loss?` · потеря ${(cur.loss/100).toFixed(1)}`:''}
+   ${cur.best?`<div class="best">Лучше: <b>${esc(cur.bestLabel||'—')}</b> (${(cur.bestScore/100)>=0?'+':''}${(cur.bestScore/100).toFixed(1)})</div>`:''}
+  </div>`:''}
+  <div class="an-graph-wrap"><canvas class="ag" id="agraph"></canvas></div>
   <div class="ml" id="anml">${anData.map((d,i)=>`<b data-a="anjump" data-v="${i}" class="${anIdx===i+1?'on':''}">
-   <span style="min-width:2.2em;opacity:.6">${Math.ceil((i+1)/2)}${d.col=='w'?'.':'…'}</span>
-   <span class="tag ${d.cl.cls}">${d.cl.tag||'·'}</span>
-   <span style="flex:1">${esc(d.label)}</span>
-   <span style="opacity:.7">${(d.scoreAfter/100).toFixed(1)}</span>
+   <span class="mn">${Math.ceil((i+1)/2)}${d.col=='w'?'.':'…'}</span>
+   <span class="tag ${d.cl.cls}">${esc(d.cl.tag||'·')}</span>
+   <span class="mv">${esc(d.label)}</span>
+   <span class="ev">${(d.scoreAfter/100)>=0?'+':''}${(d.scoreAfter/100).toFixed(1)}</span>
   </b>`).join('')}</div>
-  <canvas class="ag" id="agraph"></canvas>
-  <p class="stat">Оценка: <b>${esc(evalStr)}</b> · Ход ${anIdx}/${anData.length}
-   ${cur?` · ${cur.cl.name} (${cur.cl.tag||'·'}) · потеря ${(cur.loss/100).toFixed(1)}`:''}<br>
-   Белые: хор. ${st.w.g}, неточ. ${st.w.i}, ошиб. ${st.w.m}, груб. ${st.w.b} ·
-   Чёрные: хор. ${st.b.g}, неточ. ${st.b.i}, ошиб. ${st.b.m}, груб. ${st.b.b}
-   ${cur&&cur.best?`<br>Лучший: ${esc(cur.bestLabel)} (оценка ${(cur.bestScore/100).toFixed(1)})`:''}</p>
-  <div class="row nv">
+  <div class="an-nav">
    <button data-a="nav" data-v="first" title="В начало">⏮</button>
    <button data-a="nav" data-v="prev" title="Назад">◀</button>
-   <button data-a="anbest" ${!cur||!cur.best?'disabled':''}>Лучший ход</button>
+   <button data-a="anbest" class="an-best" ${!cur||!cur.best?'disabled':''}>Лучший ход</button>
    <button data-a="nav" data-v="next" title="Вперёд">▶</button>
    <button data-a="nav" data-v="last" title="В конец">⏭</button>
   </div>
-  <div class="row"><button data-a="anclose">Закрыть анализ</button></div>
- `;
+ </div>`;
  const cv=$('#agraph');if(cv)drawGraph(cv);
  const ml=$('#anml');if(ml){const on=ml.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
  if(!keepBoard)render();
