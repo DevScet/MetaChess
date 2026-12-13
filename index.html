@@ -320,7 +320,13 @@ button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!im
 
 
 
-#pxfs .ed-tools{justify-content:center}
+#pxfs 
+.ctl-row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.ctl-row .ctl-lab{min-width:4.5em;font-weight:800}
+.ctl-row select{flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1020;color:var(--fg)}
+.ctl-row .sm-pen{min-width:40px;height:40px;padding:8px}
+.ctl-sf{margin:0;opacity:.85}
+.ed-tools{justify-content:center}
 
 .pxfs-top{position:relative;padding-right:56px}
 .pxfs-done{position:absolute!important;top:0;right:0;margin:0!important;width:48px;height:48px;min-width:48px;background:var(--acc)!important;border:none!important;color:#fff!important;box-shadow:0 0 16px var(--glow);border-radius:14px!important}
@@ -3150,7 +3156,7 @@ const pickUI=()=>{
  return`<div class="promo-bar"><div class="promo-title">Превращение — выбери фигуру</div>${keys.map(k=>`<button data-a="pk" data-v="${k}" class="pal">${pc({t:k,c})}<small>${esc(P[k].name)}</small></button>`).join('')}</div>`;
 };
 const PRESETS=[['Друг',{w:'h',b:'h'}],['Сильный бот',{w:'h',b:'s'}],['Слабый бот',{w:'h',b:'p'}],['В одиночку',{w:'s',b:'s'}],['Игра с нейросетью',{w:'h',b:'a'}],['Нейросеть против человека',{w:'a',b:'h'}]];
-const CN={h:'Человек',s:'Сильный бот',p:'Слабый бот',a:'Нейросеть'};
+const CN={h:'Человек',p:'Слабый бот',s:'Сильный бот',sf:'Stockfish',a:'Нейросеть'};
 const ctlName=c=>CN[c];
 const modeName=()=>{const k=PRESETS.find(([n,c])=>c.w==S.ctl.w&&c.b==S.ctl.b);return k?k[0]:'Свой'};
 const soundRow=()=>`<div class="row" style="flex-wrap:wrap">${[['m','Ход'],['c','Взятие'],['k','Шах'],['e','Конец']].map(([k,l])=>`<label style="display:flex;align-items:center;gap:6px;margin:0">${l}<select data-sv="${k}" style="width:auto">${Object.keys(SETS).map(x=>`<option value="${x}" ${S.sv[k]==x?'selected':''}>${SN[x]}</option>`).join('')}</select></label>`).join('')}</div>`;
@@ -3189,9 +3195,10 @@ return `<button type="button" data-a="uicustom" class="bp bp-edit${custom?' on':
 ${avatarSettings()}${aiSettings()}`,
 play:()=>`<p class="hint">Управление сторонами (локально / боты / нейросеть). В сети места выбираются в блоке «Игра по сети» внизу.</p>
 <div class="row"><button data-a="flip" class="${S.flip?'on':''}">Перевернуть доску</button><button data-a="duo" class="${S.duo?'on':''}">Вдвоём: чёрные вверх ногами</button></div>
-${playersList().map(c=>`<label style="display:flex;align-items:center;gap:8px;margin:6px 0">${esc(colName(c))}
-<select data-ctl="${c}" style="flex:1;margin:0">${['h','p','s','a'].map(k=>`<option value="${k}" ${(S.ctl[c]||'h')==k?'selected':''}>${CN[k]}</option>`).join('')}</select>
-</label>`).join('')}
+${playersList().map(c=>`<div class="ctl-row"><span class="ctl-lab">${esc(colName(c))}</span>
+<select data-ctl="${c}">${['h','p','s','sf','a'].map(k=>`<option value="${k}" ${(S.ctl[c]||'h')==k?'selected':''}>${CN[k]}</option>`).join('')}</select>
+${(S.ctl[c]||'h')==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="ico sm-pen" title="Сложность Stockfish">✎</button><span class="hint ctl-sf">сила ${S.sfSkill??10}/20</span>`:''}
+</div>`).join('')}
 <div class="row"><button data-a="new">Новая игра</button>
 <button data-a="savepos">Сохранить позицию в папку</button></div>
 
@@ -3491,13 +3498,15 @@ async function botStockfish(){
  try{
   const w=await sfEnsure();
   const fen=boardToFEN();
-  const lv=botLevel();
-  const depth=lv.depth<=2?6:(lv.depth>=5?12:9);
-  const movetime=lv.depth<=2?200:(lv.depth>=5?800:400);
+  const skill=Math.max(0,Math.min(20,+(S.sfSkill!=null?S.sfSkill:10)));
+  /* skill 0..20 → depth/time */
+  const depth=Math.max(4,Math.min(18,4+Math.floor(skill*0.7)));
+  const movetime=150+skill*50;
   const best=await new Promise((resolve)=>{
-   const t=setTimeout(()=>resolve(null),movetime+1500);
+   const t=setTimeout(()=>resolve(null),movetime+2000);
    SF._wait=m=>{clearTimeout(t);resolve(m)};
    w.postMessage('ucinewgame');
+   w.postMessage('setoption name Skill Level value '+skill);
    w.postMessage('position fen '+fen);
    w.postMessage('go depth '+depth+' movetime '+movetime);
   });
@@ -5450,7 +5459,7 @@ function botMove(){
   if(dm.length&&Math.random()<0.25){dropSel=t;mv=dm;const[r,c]=dm[Math.floor(Math.random()*dm.length)];doDrop(r,c);return}
  }
  if(!ms.length){status();render();return}
- const [a,b,r,c]=(S.ctl[turn]=='s'||S.ctl[turn]=='p'||S.ctl[turn]=='a'?botSmart():null)||ms[Math.floor(Math.random()*ms.length)];
+ const [a,b,r,c]=(S.ctl[turn]=='s'||S.ctl[turn]=='p'||S.ctl[turn]=='sf'||S.ctl[turn]=='a'?botSmart():null)||ms[Math.floor(Math.random()*ms.length)];
  sel=[a,b];mv=[];
  go(r,c);
  if(pend)pick(bestPromo());
@@ -5460,7 +5469,7 @@ function botCheck(){if(over||pend||S.paused||bbusy||cur!=REC.length-1||anMode)re
  if(duckPend){bbusy=1;$('#st').textContent='Бот двигает утку…';setTimeout(()=>{bbusy=0;botMove()},350);return}
  bbusy=1;
  if(S.ctl[turn]=='a'){$('#st').textContent='Нейросеть думает…';const thinkI=(S.ai.talk||S.ai.chat)?chatAdd('ai','Нейросеть думает…'):-1;setTimeout(async()=>{let moved=false;try{moved=!!(await botAI())}catch(e){chatAdd('ai','Ошибка нейросети: '+(AI_LAST_ERROR||String(e)))}finally{bbusy=0;if(thinkI>=0&&CHAT.log[thinkI]&&CHAT.log[thinkI].text==='Нейросеть думает…'){CHAT.log.splice(thinkI,1);try{if(NET.chat){const i=NET.chat.findIndex(x=>x.who==='ai'&&x.text==='Нейросеть думает…');if(i>=0)NET.chat.splice(i,1)}netPaintChat(true);chatRender()}catch(e){chatRender()}}if(moved)botCheck();else $('#st').textContent='Ход ожидает ответа API — фигуры не передвинуты.'}},600);return}
- $('#st').textContent='Бот думает…';(async()=>{try{if(typeof isClassicStd==='function'&&isClassicStd()&&(S.ctl[turn]==='s'||S.ctl[turn]==='p')){const m=await botStockfish();if(m){const[a,b,r,c]=m;sel=[a,b];mv=[];bbusy=0;go(r,c);return}}}catch(e){}bbusy=0;botMove()})()}
+ if(S.ctl[turn]==='sf'){$('#st').textContent='Stockfish думает…';(async()=>{try{if(typeof isClassicStd==='function'&&!isClassicStd()){$('#st').textContent='Stockfish только для классики 8×8 — ходит свой бот';}const m=(typeof botStockfish==='function')?await botStockfish():null;if(m){const[a,b,r,c]=m;sel=[a,b];mv=[];bbusy=0;go(r,c);return}}catch(e){}bbusy=0;botMove()})();return} $('#st').textContent='Бот думает…';setTimeout(()=>{bbusy=0;botMove()},500)}
 
 /* ========== АНАЛИЗАТОР ПАРТИЙ ========== */
 let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0;
@@ -5859,7 +5868,8 @@ document.addEventListener('click',e=>{
  else if(a=='aival'){estimatePieceValue();return}
  else if(a=='aitest'){aiTest();return}
  else if(a=='aipreset'){const q=$('#aipreset')?.value||'zveno';const p=AI_PRESETS[q]||AI_PRESETS.custom;S.ai.preset=q;S.ai.url=p.url;S.ai.model=p.model;save();render();return}
- else if(a=='aireset'){if(confirm('Сбросить настройки нейросети (включая ключ)?')){S.ai={...AI_DEF};save();render()}return}
+ else if(a=='aireset'){if(confirm('Сбросить настройки нейросети (включая ключ)?')){if(S.sfSkill==null)S.sfSkill=10;
+S.ai={...AI_DEF};save();render()}return}
  else if(a=='aiproxy'){S.ai.proxy=v||'';save();render();return}
  else if(a=='aishowkey'){const k=$('#aikey');if(k)k.type=k.type=='password'?'text':'password';return}
  else if(a=='ancancel'){cancelAnalysis();return}
@@ -5882,7 +5892,16 @@ document.addEventListener('click',e=>{
  else if(a=='cpokui'){const u=document.getElementById('cpu');if(u){S.ui=u.value;theme();save()}closeColorPop();render();return}
  else if(a=='snd'){S.snd=S.snd?0:1;save()}
   else if(a=='rtx'){S.rtx=S.rtx?0:1;save()}
- else if(a=='ctl'){const[c,k]=v.split(':');S.ctl[c]=k;linkPlay=0;if(k!='h')S.paused=1;save();if(cur==REC.length-1)botCheck()}
+ else if(a=='ctl'){const[c,k]=v.split(':');S.ctl[c]=k;linkPlay=0;if(k!='h')S.paused=1;save();render();if(cur==REC.length-1)botCheck()}
+ else if(a=='sfset'){
+  const cur=Math.max(0,Math.min(20,+(S.sfSkill!=null?S.sfSkill:10)));
+  const t=prompt('Сложность Stockfish (0 — слабее, 20 — сильнее). Сейчас: '+cur, String(cur));
+  if(t==null)return;
+  const n=parseInt(t,10);
+  if(!Number.isFinite(n))return;
+  S.sfSkill=Math.max(0,Math.min(20,n));
+  save();render();return
+ }
  else if(a=='pause'){S.paused=S.paused?0:1;save();if(!S.paused)botCheck()}
  else if(a=='apply'){if(netInGame()){toast({icon:'🔒',title:'Нельзя менять позицию во время сетевой партии',ttl:3500});return}if(confirm('Применить данную позицию? Прошлая позиция сбросится.')){newG();tab='play';save()}else return}
  else if(a=='nav'){
@@ -6853,7 +6872,7 @@ function sheetPaint(){
 function sheetClose(){SHEET=null;sheetPaint()}
 
 /* --- общие кирпичики разметки --- */
-const CN_SHORT={h:'Человек',p:'Простой',s:'Сложный',a:'Нейросеть'};
+const CN_SHORT={h:'Человек',p:'Слабый',s:'Сильный',sf:'Stockfish',a:'Нейросеть'};
 const cardH=(ic,t,extra)=>`<div class="card-h"><span class="ic">${ic}</span><h3>${t}</h3><span class="sp"></span>${extra||''}</div>`;
 const tglB=(a,on,t,s)=>`<button type="button" class="tgl-b ${on?'on':''}" data-a="${a}"><span class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><i class="swt"></i></button>`;
 const tglK=(k,t,s)=>`<label class="tgl"><span class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" data-k="${k}"></label>`;
@@ -6888,7 +6907,7 @@ U.set=()=>`${accProfileCard()}
 /* --- Игра --- */
 U.play=()=>{
  const pl=playersList();
- const rows=pl.map(c=>`<div class="pl-row"><div class="pl-h"><span class="cdot c-${c}"></span><b>${esc(colName(c))}</b></div><div class="seg full sm">${['h','p','s','a'].map(k=>`<button type="button" data-a="ctl" data-v="${c}:${k}" class="${(S.ctl[c]||'h')==k?'on':''}">${CN_SHORT[k]}</button>`).join('')}</div></div>`).join('');
+ const rows=pl.map(c=>`<div class="pl-row"><div class="pl-h"><span class="cdot c-${c}"></span><b>${esc(colName(c))}</b></div><div class="seg full sm">${['h','p','s','sf','a'].map(k=>`<button type="button" data-a="ctl" data-v="${c}:${k}" class="${(S.ctl[c]||'h')==k?'on':''}">${CN_SHORT[k]}</button>`).join('')}${(S.ctl[c]||'')==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="sm" title="Сложность SF">✎ ${S.sfSkill??10}/20</button>`:''}</div></div>`).join('');
  return `<section class="card" style="--hue:#818cf8">${cardH('♟','Партия')}
 <div class="sub">Кто играет</div>${rows}
 <div class="sub">Вид доски</div>
