@@ -290,6 +290,15 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 .gc.c{background:var(--d)!important;cursor:default}
 .pxwrap{position:relative!important;overflow:hidden!important;touch-action:none!important;width:min(100%,min(360px,72vw))!important;max-width:100%!important;aspect-ratio:1/1!important;height:auto!important;max-height:min(360px,72vw)!important;margin:8px auto!important;border:1px solid var(--line);border-radius:12px;background:rgba(12,18,36,.45);user-select:none;-webkit-user-select:none;box-sizing:border-box}
 /* полноэкранный редактор спрайта */
+
+.pxbg-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.pxbg-sw{width:28px;height:28px;border-radius:8px;border:2px solid rgba(148,163,255,.3);padding:0;cursor:pointer;box-sizing:border-box;background-clip:padding-box}
+.pxbg-sw.on{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.pxbg-custom{padding:0;min-width:28px;-webkit-appearance:none;appearance:none}
+.pxbg-custom::-webkit-color-swatch-wrapper{padding:0}
+.pxbg-custom::-webkit-color-swatch{border:none;border-radius:6px}
+#pxfs .pxfs-bg{flex-shrink:0}
+#pxfs .pxbg-row{margin:0}
 #pxfs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(6,10,20,.97);
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
@@ -1203,7 +1212,7 @@ STD.b.sb='.......00.............0000............0440...........004400..........0
 STD.r.sw='.................0000.0000.0000..0120.0120.0120..0230.0230.0230..03333333333330..02222222223330...011111112330.....0111112230......0111112330......0111122330......0111123330......0111123330.....033333333330....022222222230....011112222330....000000000000..';
 STD.r.sb='.................0000.0000.0000..0450.0450.0450..0560.0560.0560..06666666666660..05555555556660...044444445660.....0444445560......0444445660......0444455660......0444456660......0444456660.....066666666660....055555555560....044445555660....000000000000..';
 
-let C={},P,start,B,turn,hist,over,sel,mv,note,last,ep,pend,tab='play',side='w',tool='p',E=null,Ehist=[],S={l:null,d:null,snd:1,flip:0,duo:0,rtx:0,ctl:{w:'h',b:'h'},paused:0,ui:null,sv:{m:'classic',c:'classic',k:'classic',e:'classic'},fl:[{id:'mine',name:'Мои фигуры'}],pf:'std',ai:{},boards:{},positions:{},curBoard:'std',bh:8,bw:8,players:2,fog:{on:0,pass:0,radius:2,lines:1,diag:1,around:1,hidePieces:1,silhouettes:0,autoHide:1,delay:400},rules:{check:1,castle:1,multiKing:0,win:'checkmate',checksToWin:3,centerWin:0,atomic:0,crazy:0,duck:0,ice:0,portals:0,noPawnDouble:0,crystalTurns:3},specials:[],checksCount:{w:0,b:0}};
+let C={},P,start,B,turn,hist,over,sel,mv,note,last,ep,pend,tab='play',side='w',tool='p',E=null,Ehist=[],S={l:null,d:null,snd:1,flip:0,duo:0,rtx:0,pxbg:'#1a1f2e',ctl:{w:'h',b:'h'},paused:0,ui:null,sv:{m:'classic',c:'classic',k:'classic',e:'classic'},fl:[{id:'mine',name:'Мои фигуры'}],pf:'std',ai:{},boards:{},positions:{},curBoard:'std',bh:8,bw:8,players:2,fog:{on:0,pass:0,radius:2,lines:1,diag:1,around:1,hidePieces:1,silhouettes:0,autoHide:1,delay:400},rules:{check:1,castle:1,multiKing:0,win:'checkmate',checksToWin:3,centerWin:0,atomic:0,crazy:0,duck:0,ice:0,portals:0,noPawnDouble:0,crystalTurns:3},specials:[],checksCount:{w:0,b:0}};
 let REC=[],cur=0,SHR='',SH=[],SHRD=[],CAPT={w:[],b:[]},fogged=0,fogReady=0,boardEdit=null,duck=null,duckPend=0,dropSel=null,portalMark=null,freeMv=[],MOVES=[],linkPlay=0;
 const pushSH=()=>{SH.push(JSON.stringify(start));if(SH.length>200)SH.shift();SHRD=[]};
 const snap=()=>JSON.stringify({b:B,ep,turn,last,over,note,cap:CAPT,duck,duckPend});
@@ -2676,6 +2685,16 @@ function pxTool(i){
  region.forEach(j=>{const X=j%SP,Y=j/SP|0,pts=[[X,Y]];if(E.sy&1)pts.push([lim-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,lim-b]));pts.forEach(([a,b])=>all.add(b*SP+a))});
  all.forEach(j=>setPx(k,j,E.col));
 }
+const PXBG_PRESETS=[['Тёмный','#1a1f2e'],['Серый','#4b5568'],['Светлый','#d1d5db'],['Белый','#f3f4f6'],['Зелёный','#14532d'],['Синий','#1e3a5f']];
+function pxBgCss(gc){
+ const bg=S.pxbg||'#1a1f2e';
+ const g=gc||10;
+ return 'background-color:'+bg+';background-image:linear-gradient(45deg,rgba(128,128,128,.18) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.18) 75%),linear-gradient(45deg,rgba(128,128,128,.18) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.18) 75%);background-size:calc(2 * var(--gc,'+g+'px)) calc(2 * var(--gc,'+g+'px));background-position:0 0,var(--gc,'+g+'px) var(--gc,'+g+'px)';
+}
+function pxBgBar(){
+ const cur=(S.pxbg||'#1a1f2e').toLowerCase();
+ return '<div class="pxbg-row" title="Фон холста"><span class="hint" style="margin:0">Фон</span>'+PXBG_PRESETS.map(([n,c])=>'<button type="button" data-a="pxbg" data-v="'+c+'" class="pxbg-sw'+(cur===c?' on':'')+'" style="background:'+c+'" title="'+n+'"></button>').join('')+'<input type="color" data-a="pxbgc" class="pxbg-sw pxbg-custom" value="'+(S.pxbg||'#1a1f2e')+'" title="Свой цвет"></div>';
+}
 const PXV={tx:0,ty:0,sc:1,hand:0,fs:0};
 /* счётчик пальцев над редактором спрайта — при ≥2 рисование отключается */
 let _pxTouch=0;
@@ -2799,6 +2818,7 @@ function pxFsOpen(){
   <button type="button" data-a="eundo" class="sm">Отмена</button>
  </div>
  <div class="pxfs-pal" id="pxfspal"></div>
+ <div class="pxfs-bg">${pxBgBar()}</div>
  <div id="pxfswrap" class="pxwrap"></div>
  <div class="pxfs-hint">Щипок / колесо — масштаб · ✋ или Shift — сдвиг · два пальца не рисуют</div>`;
  document.body.appendChild(fs);
@@ -2908,6 +2928,7 @@ const form_OLD=()=>`<label>Название<input type="text" data-k="name" maxl
 <p class="hint">Полупрозрачные пиксели в режиме «RTX: свет и тени» отбрасывают цветную стеклянную тень.</p>
 <div class="row"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
 <div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
+${pxBgBar()}
 <div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
 <div id="pl" class="row" style="gap:6px"></div>
 <div class="row"><label class="btn" style="margin:0">Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
@@ -5578,6 +5599,7 @@ document.addEventListener('click',e=>{
  else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null;try{accPushProfile()}catch(e){}}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
  else if(a=='gz'){if(!E)return;gvBtn(t.dataset.q,v);return}
  else if(a=='pxz'){if(!E)return;if(v==='in')pxZoom(1.25);else if(v==='out')pxZoom(1/1.25);else if(v==='c'){PXV.tx=0;PXV.ty=0;PXV.sc=PXV.fs?1.2:1;pxApply()}else if(v==='hand'){PXV.hand=!PXV.hand;document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand))}else if(v==='fs'){pxFsOpen()}else if(v==='fsx'){pxFsClose()}return}
+ else if(a=='pxbg'){S.pxbg=v||'#1a1f2e';try{save()}catch(e){}px();if(PXV.fs){const bar=document.querySelector('#pxfs .pxfs-bg');if(bar)bar.innerHTML=pxBgBar()}return}
  else if(a=='aival'){estimatePieceValue();return}
  else if(a=='aitest'){aiTest();return}
  else if(a=='aipreset'){const q=$('#aipreset')?.value||'zveno';const p=AI_PRESETS[q]||AI_PRESETS.custom;S.ai.preset=q;S.ai.url=p.url;S.ai.model=p.model;save();render();return}
@@ -5782,7 +5804,7 @@ document.addEventListener('pointermove',e=>{if(paint)lp=seg(lp,e.clientX,e.clien
 /* загрузка сохранений: фигуры, доски, настройки — но партия всегда стартует с базовой 8×8 */
 try{
  const s=JSON.parse(localStorage.getItem('cp3')||'{}');
- const keep=['l','d','snd','flip','duo','ctl','paused','ui','sv','fl','pf','ai','boards','positions','avMe','avAI','avMeEmoji','avAIEmoji','rtx','accOff'];
+ const keep=['l','d','snd','flip','duo','ctl','paused','ui','sv','fl','pf','ai','boards','positions','avMe','avAI','avMeEmoji','avAIEmoji','rtx','accOff','pxbg'];
  if(s.S)keep.forEach(k=>{if(s.S[k]!=null)S[k]=s.S[k]});
  C=s.C||{};
  for(const k in C)normPieceSprites(C[k]);
@@ -6620,6 +6642,7 @@ function form(){
 <div class="row between"><div class="seg"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button></div><button data-a="cp" class="sm">Копия на другую сторону</button></div>
 <div class="seg full"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
 <div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
+${pxBgBar()}
 <div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
 <div id="pl" class="row" style="gap:6px"></div>
 <div class="row"><button data-a="sy" data-v="1" class="sm">Симметрия</button><button data-a="sy" data-v="2" class="sm">Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
@@ -6764,6 +6787,7 @@ document.addEventListener('click',e=>{
  }
  if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
 },true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){S.pxbg=t.value||'#1a1f2e';try{save()}catch(x){}px();if(PXV.fs){const bar=document.querySelector('#pxfs .pxfs-bg');if(bar)bar.innerHTML=pxBgBar()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PXV&&PXV.fs){pxFsClose();return}if(SHEET)sheetClose()}});
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
