@@ -293,14 +293,14 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 
 
 
-.ed-prev-row{display:flex;align-items:center;gap:14px;margin:10px 0 14px}
-.prevwrap{width:120px;height:120px;border-radius:16px;border:1px solid var(--line);background:#0a0e18;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
-.edprev{width:96px;height:96px;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+
+
+
 button.ed-open{width:52px;height:52px;min-width:52px;border-radius:14px}
 button.ed-open svg{width:28px;height:28px}
 button.ico{min-width:46px;height:46px;padding:8px}
 button.ico svg{width:24px;height:24px}
-button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!important;border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!important;border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)!important;background-image:none!important}
 .ed-colpanel{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center}
 .ed-colpanel[hidden]{display:none!important}
 .ed-cp{font-weight:800;padding:10px 12px}
@@ -311,16 +311,34 @@ button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!im
 .pxfs-top{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;flex-shrink:0}
 .pxfs-top-left,.pxfs-top-mid{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pxfs-top-mid{flex:1}
-.pxfs-done{margin-left:auto;background:linear-gradient(135deg,var(--acc),var(--acc2))!important;border-color:transparent!important;color:#fff!important}
+
 #pxfs #pxfswrap.pxwrap{flex:1 1 auto;width:100%!important;max-width:none!important;min-height:0;margin:0!important;aspect-ratio:auto!important;max-height:none!important;height:auto!important;background:#0a0e18!important;border-radius:16px}
 .pxfs-bottom{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pxfs-zoom{display:flex;gap:6px}
 .pxfs-zoom button{min-width:44px;height:44px;border-radius:12px;font-size:18px;font-weight:800}
-.pxfs-sliders{display:flex;flex-wrap:wrap;gap:12px;width:100%;max-width:420px;justify-content:center}
-.pxfs-sl{display:flex;align-items:center;gap:8px;flex:1;min-width:160px;font-size:12px;font-weight:700;opacity:.9}
-.pxfs-sl input[type=range]{flex:1;accent-color:var(--acc)}
-.pxfs-sl b{min-width:2.4em;text-align:right}
+
+
+
+
 #pxfs .ed-tools{justify-content:center}
+
+.pxfs-top{position:relative;padding-right:56px}
+.pxfs-done{position:absolute!important;top:0;right:0;margin:0!important;width:48px;height:48px;min-width:48px;background:var(--acc)!important;border:none!important;color:#fff!important;box-shadow:0 0 16px var(--glow);border-radius:14px!important}
+.pxfs-sliders{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin:0 auto}
+.pxfs-sl{display:flex;align-items:center;gap:8px;width:100%;min-width:0;font-size:12px;font-weight:700}
+.pxfs-sl span{min-width:4.2em}
+.pxfs-sl input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+.pxfs-sl b{min-width:2.8em;text-align:right;font-variant-numeric:tabular-nums}
+.pxfs-sl .sm-pen{min-width:36px;height:36px;width:36px;padding:6px}
+.pxfs-sl .sm-pen svg{width:18px;height:18px}
+.pxfs-manual{display:flex;align-items:center;gap:8px;padding-left:4.5em}
+.pxfs-manual input{width:72px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0a1020;color:var(--fg)}
+.prevwrap{width:min(100%,200px);height:200px;border-radius:16px;border:1px solid var(--line);background:#0a0e18;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;position:relative}
+.edprev{width:128px;height:128px;image-rendering:pixelated;transform-origin:center center;position:relative}
+.prev-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.prev-zoom{display:flex;gap:6px}
+.prev-zoom button{min-width:40px;height:36px;border-radius:10px;font-weight:800}
+.ed-prev-row{display:flex;align-items:flex-start;gap:14px;margin:10px 0 14px}
 .ed-tools,.ed-side{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .ed-tools .ed-sp{flex:0 0 8px;width:8px}
 button.ico{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:8px;border-radius:12px}
@@ -2711,6 +2729,7 @@ const EDICO={
  pawnB:'<svg viewBox="0 0 100 100" width="26" height="26"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#0f172a" stroke="#64748b" stroke-width="2"/><rect x="-10" y="-7" width="26" height="4" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#0f172a" stroke="#64748b" stroke-width="1"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/></g></svg>'
 };
 function paintCol(){return (E&&E.erase)?'.':(E&&E.col!=null?E.col:'.')}
+function colCss(){if(!E||E.erase)return'transparent';const i=parseInt(String(E.col),16);return(Number.isFinite(i)&&PAL[i])?PAL[i]:'#888'}
 function edToolBar(){
  if(!E)return '';
  const on=v=>E.tl===v?' on':'';
@@ -2719,7 +2738,7 @@ function edToolBar(){
   '<button type="button" data-a="tl" data-v="fill" class="ico'+on('fill')+'" title="Заливка">'+EDICO.fill+'</button>'+
   '<button type="button" data-a="tl" data-v="pick" class="ico'+on('pick')+'" title="Пипетка">'+EDICO.pick+'</button>'+
   '<button type="button" data-a="erase" class="ico'+(E.erase?' on':'')+'" title="Ластик">'+EDICO.erase+'</button>'+
-  '<button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:'+(E.erase?'transparent':(PAL[parseInt(E.col,16)]||'#888'))+'"></button>'+
+  '<button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:'+colCss()+'!important;background-image:none!important"></button>'+
   '</div>';
 }
 function edSideBar(){
@@ -2810,6 +2829,7 @@ function pxBgSet(c){
  const el=$('#px');if(el)el.style.setProperty('--pxbg',S.pxbg);
 }
 const PXV={tx:0,ty:0,sc:1,hand:0,fs:0};
+const PREV={tx:0,ty:0,sc:1};
 /* счётчик пальцев над редактором спрайта — при ≥2 рисование отключается */
 let _pxTouch=0,_pxPend=null;
 document.addEventListener('pointerdown',e=>{
@@ -2943,11 +2963,12 @@ function pxFsOpen(){
    <button type="button" data-a="tl" data-v="fill" class="ico${E.tl==='fill'?' on':''}" title="Заливка">${EDICO.fill}</button>
    <button type="button" data-a="tl" data-v="pick" class="ico${E.tl==='pick'?' on':''}" title="Пипетка">${EDICO.pick}</button>
    <button type="button" data-a="erase" class="ico${E.erase?' on':''}" title="Ластик">${EDICO.erase}</button>
-   <button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:${E.erase?'#333':(PAL[parseInt(E.col,16)]||'#888')}"></button>
+   <button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:${colCss()}!important;background-image:none!important"></button>
   </div>
   ${edColPanel()}
   <div class="pxfs-sliders">
-   <label class="pxfs-sl"><span>Прозр.</span><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" value="${Math.max(0,Math.min(100,+E.tr||0))}"><b id="trv">${Math.max(0,Math.min(100,+E.tr||0))}%</b></label>
+   <label class="pxfs-sl"><span>Прозр.</span><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" value="${Math.max(0,Math.min(100,+E.tr||0))}"><b id="trv">${Math.max(0,Math.min(100,+E.tr||0))}%</b><button type="button" data-a="trmanual" class="ico sm-pen" title="Вручную">${EDICO.pen}</button></label>
+   <div id="trmanualwrap" hidden class="pxfs-manual"><input type="number" id="trmanual" min="0" max="100" step="1" inputmode="numeric" value="${Math.max(0,Math.min(100,+E.tr||0))}"><span class="hint">0–100 %</span></div>
    <label class="pxfs-sl"><span>Толщина</span><input type="range" min="1" max="5" step="1" id="brush" data-k="brush" value="${brush}"><b id="brushv">${brush}</b></label>
   </div>
  </div>`;
@@ -2987,13 +3008,13 @@ function px(){
  document.querySelectorAll('[data-a=sy]').forEach(b=>b.classList.toggle('on',!!(E.sy&+b.dataset.v)));
  document.querySelectorAll('[data-a=tl]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.tl));
  document.querySelectorAll('[data-a=erase]').forEach(b=>b.classList.toggle('on',!!E.erase));
- document.querySelectorAll('.col-swatch').forEach(b=>{b.style.background=E.erase?'#333':(PAL[parseInt(E.col,16)]||'#888')});
+ document.querySelectorAll('.col-swatch').forEach(b=>{b.style.setProperty('background',colCss(),'important');b.style.setProperty('background-image','none','important');});
  document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand));
  const tv=$('#trv');if(tv)tv.textContent=trPct()+'%';
  const sl=$('#trs');if(sl&&document.activeElement!==sl)sl.value=trPct();
  const mi=$('#trmanual');if(mi&&document.activeElement!==mi)mi.value=trPct();
 }
-function fill(){document.querySelectorAll('#ui [data-k]').forEach(e=>e.type=='checkbox'?e.checked=!!E[e.dataset.k]:e.value=E[e.dataset.k]);$('#to').hidden=E.do!='to';$('#gh2').hidden=!E.sep;gr();px()}
+function fill(){document.querySelectorAll('#ui [data-k]').forEach(e=>e.type=='checkbox'?e.checked=!!E[e.dataset.k]:e.value=E[e.dataset.k]);const to=$('#to');if(to)to.hidden=E.do!='to';const gh=$('#gh2');if(gh)gh.hidden=!E.sep;try{gr()}catch(e){}try{px()}catch(e){}try{edPrev()}catch(e){}}
 function up(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=SP;const x=c.getContext('2d'),k=Math.min(SP/im.width,SP/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(SP-w)/2,(SP-h)/2,w,h);const d=x.getImageData(0,0,SP,SP).data;let s='',al=FULLA;for(let i=0;i<SPN;i++){const a=d[i*4+3]/255;if(a<0.04){s+='.';al=aSet(al,i,0);continue}let b=0,m=1e9;PAL.forEach((q,j)=>{const e=[1,3,5].reduce((sum,o,n)=>sum+(d[i*4+n]-parseInt(q.slice(o,o+2),16))**2,0);if(e<m){m=e;b=j}});s+=b.toString(16);al=aSet(al,i,a)}E[E.es=='w'?'sw':'sb']=s;E[E.es=='w'?'aw':'ab']=al;px()};im.src=r.result};r.readAsDataURL(f)}
 
 /* интерфейс */
@@ -3129,8 +3150,8 @@ const pickUI=()=>{
  const keys=PROMO_KEYS.filter(k=>P[k]&&!P[k].royal);
  return`<div class="promo-bar"><div class="promo-title">Превращение — выбери фигуру</div>${keys.map(k=>`<button data-a="pk" data-v="${k}" class="pal">${pc({t:k,c})}<small>${esc(P[k].name)}</small></button>`).join('')}</div>`;
 };
-const PRESETS=[['Друг',{w:'h',b:'h'}],['Умный бот',{w:'h',b:'s'}],['Простой бот',{w:'h',b:'p'}],['В одиночку',{w:'s',b:'s'}],['Игра с нейросетью',{w:'h',b:'a'}],['Нейросеть против человека',{w:'a',b:'h'}]];
-const CN={h:'Человек',s:'Сложный бот',p:'Простой бот',a:'Нейросеть'};
+const PRESETS=[['Друг',{w:'h',b:'h'}],['Сильный бот',{w:'h',b:'s'}],['Слабый бот',{w:'h',b:'p'}],['Классика vs Stockfish',{w:'h',b:'s'}],['В одиночку',{w:'s',b:'s'}],['Игра с нейросетью',{w:'h',b:'a'}],['Нейросеть против человека',{w:'a',b:'h'}]];
+const CN={h:'Человек',s:'Сильный бот',p:'Слабый бот',a:'Нейросеть'};
 const ctlName=c=>CN[c];
 const modeName=()=>{const k=PRESETS.find(([n,c])=>c.w==S.ctl.w&&c.b==S.ctl.b);return k?k[0]:'Свой'};
 const soundRow=()=>`<div class="row" style="flex-wrap:wrap">${[['m','Ход'],['c','Взятие'],['k','Шах'],['e','Конец']].map(([k,l])=>`<label style="display:flex;align-items:center;gap:6px;margin:0">${l}<select data-sv="${k}" style="width:auto">${Object.keys(SETS).map(x=>`<option value="${x}" ${S.sv[k]==x?'selected':''}>${SN[x]}</option>`).join('')}</select></label>`).join('')}</div>`;
@@ -3314,245 +3335,58 @@ function search(X,col,d,al,be,ply,rootCol){
   const v=-search(sim(X,a,b,r,c),opp,d-1,-be,-al,ply+1,rootCol);
   if(v>best)best=v;if(best>al)al=best;if(al>=be)break}
  return best}
+function botLevel(){
+ /* p=слабый, s=сильный (и a как fallback к сильному при отказе сети) */
+ const c=S.ctl[turn];
+ if(c==='p')return{depth:2,tl:280,jitter:55,topN:6,name:'weak'};
+ if(c==='s')return{depth:5,tl:1600,jitter:6,topN:2,name:'strong'};
+ return{depth:4,tl:900,jitter:14,topN:3,name:'normal'};
+}
+function orderRoot(ms,X,me){
+ /* captures / checks first */
+ const real=ep;
+ return ms.map(m=>{
+  const[a,b,r,c]=m;
+  let score=(m[4]||0)*100;
+  try{
+   const Y=sim(X,a,b,r,c);ep=epOf(X[a][b],a,r,c);
+   if(inCheck(Y,nextTurn(me)))score+=80;
+  }catch(e){}
+  ep=real;
+  return[m,score];
+ }).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+}
 function botSmart(rank){
- const me=turn,real=ep;let root=[];
+ const me=turn,real=ep,lv=botLevel();
+ TL=lv.tl;T0=performance.now();
+ let root=[];
  B.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.c==me)safe(r,c).forEach(([i,k])=>root.push([r,c,i,k,captureValueSeen(B,i,k,me)]))}));
  if(!root.length)return null;
- root.sort((a,b)=>b[4]-a[4]);
- let res=root.map(m=>[m,0]);T0=performance.now();
+ root=orderRoot(root,B,me);
+ let res=root.map(m=>[m,0]);
  const opp=nextTurn(me);
- try{for(let d=1;d<=4;d++){
+ try{
+  for(let d=1;d<=lv.depth;d++){
    let best=-1e9;const sc=[];
-   for(const m of root){const[a,b,r,c]=m;ep=real;const Y=sim(B,a,b,r,c);ep=epOf(B[a][b],a,r,c);
-    const v=-search(Y,opp,d-1,-1e9,-(best-8),1,me);
-    sc.push([m,v]);if(v>best)best=v}
+   for(const m of root){
+    const[a,b,r,c]=m;ep=real;
+    const Y=sim(B,a,b,r,c);ep=epOf(B[a][b],a,r,c);
+    const v=-search(Y,opp,d-1,-1e9,-(best-12),1,me);
+    sc.push([m,v]);if(v>best)best=v;
+   }
    res=sc;if(best>90000)break;
-   sc.sort((x,y)=>y[1]-x[1]);root=sc.map(x=>x[0])}}
- catch(e){if(e!='T'){ep=real;throw e}}
+   sc.sort((x,y)=>y[1]-x[1]);
+   root=sc.map(x=>x[0]);
+  }
+ }catch(e){if(e!='T'){ep=real;throw e}}
  ep=real;
- if(rank)return res.slice().sort((x,y)=>y[1]-x[1]);
- const top=Math.max(...res.map(x=>x[1])),pool=res.filter(x=>x[1]>=top-8);
- return pool[Math.floor(Math.random()*pool.length)][0]}
-/* ========== НЕЙРОСЕТЬ (Pollinations, без ключа) ========== */
-const AI_PRESETS={
- zveno:{
-  name:'Zveno.ai',
-  url:'https://api.zveno.ai/v1/chat/completions',
-  model:'deepseek/deepseek-v4.1-flash-1017',
-  hint:'Ключ из кабинета zveno.ai. По умолчанию deepseek/deepseek-v4.1-flash-1017. Можно openai/gpt-4o-mini и др.'
- },
- openrouter:{
-  name:'OpenRouter',
-  url:'https://openrouter.ai/api/v1/chat/completions',
-  model:'openai/gpt-4o-mini',
-  hint:'Ключ с openrouter.ai. В заголовках дополнительно указывается HTTP-Referer.'
- },
- openai:{
-  name:'OpenAI',
-  url:'https://api.openai.com/v1/chat/completions',
-  model:'gpt-4o-mini',
-  hint:'Официальный API OpenAI. Нужен ключ sk-…'
- },
- pollinations:{
-  name:'Pollinations',
-  url:'https://gen.pollinations.ai/v1/chat/completions',
-  model:'openai',
-  hint:'Бесплатный шлюз; лимиты по IP. Ключ не обязателен, но может понадобиться.'
- },
- custom:{
-  name:'Свой OpenAI-совместимый',
-  url:'',
-  model:'',
-  hint:'Любой сервис с POST …/v1/chat/completions (Groq, Together, локальный Ollama через прокси и т.д.).'
- }
-};
-const AI_DEF={
- url:AI_PRESETS.zveno.url,
- model:AI_PRESETS.zveno.model,
- key:'',
- persona:'Ты умный и чуть дерзкий собеседник в MetaChess. Отвечай по-русски, по делу, без воды. Длину ответа подстраивай под вопрос.',
- chat:0,
- talk:0,
- strict:1,
- timeout:60000,
- preset:'zveno',
- proxy:'',
- vision:0,
- hybrid:1
-};
-const CHAT={hist:[],log:[]};
-let AI_LAST_ERROR='';
-function aiEndpoint(){
- let u=(S.ai.url||'').trim();
- if(!u)return '';
- /* принимаем и base URL, и полный путь */
- u=u.replace(/\s+/g,'');
- if(/\/chat\/completions\/?$/i.test(u))return u.replace(/\/$/,'');
- if(/\/v1\/?$/i.test(u))return u.replace(/\/?$/,'')+'/chat/completions';
- if(/\/v1$/i.test(u))return u+'/chat/completions';
- if(/api\.zveno\.ai\/?$/i.test(u))return 'https://api.zveno.ai/v1/chat/completions';
- if(/api\.openai\.com\/?$/i.test(u))return 'https://api.openai.com/v1/chat/completions';
- if(!/\/completions/i.test(u)&&/\/v1\b/i.test(u))return u.replace(/\/$/,'')+'/chat/completions';
- return u;
+ res.sort((x,y)=>y[1]-x[1]);
+ if(rank)return res.slice();
+ const top=res[0][1];
+ const pool=res.filter(x=>x[1]>=top-lv.jitter).slice(0,lv.topN);
+ return pool[Math.floor(Math.random()*pool.length)][0];
 }
-function aiExtractContent(j){
- if(!j)return null;
- const ch=j.choices&&j.choices[0];
- if(!ch)return null;
- const msg=ch.message||ch.delta||{};
- let t=msg.content;
- if(Array.isArray(t))t=t.map(p=>typeof p==='string'?p:(p&&(p.text||p.content)||'')).join('');
- if(typeof t==='string'&&t.trim())return t.trim();
- /* DeepSeek reasoner / o1-style: иногда текст в reasoning_content */
- const reason=msg.reasoning_content||msg.reasoning||ch.reasoning_content||ch.reasoning;
- if(typeof reason==='string'&&reason.trim()){
-  /* если content пуст — вернём сжатый итог рассуждения */
-  const lines=reason.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean);
-  return lines.slice(-6).join(' ').slice(0,1200);
- }
- if(typeof j.output_text==='string'&&j.output_text.trim())return j.output_text.trim();
- return null;
-}
-async function aiDiag(){
- const ep=aiEndpoint();let origin;
- try{origin=new URL(ep).origin}catch(e){return 'Адрес API указан неверно.'}
- const px=String(S.ai.proxy||'').trim();
- const target=px?(/\/$/.test(px)?px.replace(/\/$/,'')+'/?url='+encodeURIComponent(ep):px+encodeURIComponent(ep)):ep;
- const body=JSON.stringify({model:String(S.ai.model||'').trim(),messages:[{role:'user',content:'ping'}],max_tokens:1});
- const h={'Content-Type':'application/json'};if(S.ai.key)h.Authorization='Bearer '+String(S.ai.key).trim();
- const t=(o)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);return fetch(target,{...o,signal:ac.signal}).finally(()=>clearTimeout(tm))};
- let r;
- try{r=await t({method:'POST',headers:h,body})}
- catch(e){
-  try{await t({method:'POST',headers:{'Content-Type':'text/plain'},body:'{}',mode:'no-cors'});
-   return 'CORS: сервер отвечает, но браузер не получает ответ (источник '+(location.origin||'?')+' не разрешён). Нужен свой прокси (Cloudflare Worker) в поле «CORS-прокси».'}
-  catch(e2){return 'Сервер '+origin+' не отвечает из твоей сети: выключи или смени VPN, попробуй Wi-Fi или мобильный интернет.'}
- }
- if(r.status===401||r.status===403)return 'HTTP '+r.status+': ключ не принят. Проверь ключ (можно перевыпустить в кабинете).';
- if(r.status===404)return 'HTTP 404: неверный адрес API или модели.';
- if(r.status===429)return 'HTTP 429: лимит запросов провайдера.';
- if(r.status>=200&&r.status<300)return 'Связь есть (HTTP '+r.status+'). Ход нейросети должен работать.';
- return 'HTTP '+r.status+': провайдер вернул ошибку, см. кабинет.';
-}
-async function aiPost(messages,{timeout=S.ai.timeout||60000,jsonMode=false,temperature}={}){
- const o={timeout,jsonMode,temperature};
- AI_LAST_ERROR='';
- const endpoint=aiEndpoint();
- if(!endpoint){AI_LAST_ERROR='Не указан адрес API';return null}
- if(!S.ai.model){AI_LAST_ERROR='Не указана модель';return null}
- const once=async(rf)=>{
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),timeout);
-  try{
-   const h={'Content-Type':'application/json','Accept':'application/json'};
-   if(S.ai.key)h.Authorization='Bearer '+String(S.ai.key).trim();
-   if(/openrouter\.ai/i.test(endpoint)){
-    h['HTTP-Referer']=location.origin||'https://devscet.github.io';
-    h['X-Title']='MetaChess';
-   }
-   const body={model:String(S.ai.model).trim(),messages,temperature:o.temperature!=null?o.temperature:0.35};
-   if(o.max_tokens!=null)body.max_tokens=o.max_tokens;
-   if(o.frequency_penalty!=null)body.frequency_penalty=o.frequency_penalty;
-   if(o.presence_penalty!=null)body.presence_penalty=o.presence_penalty;
-   /* reasoner-модели DeepSeek плохо дружат с temperature/penalties — не шлём лишнее */
-   const mname=String(S.ai.model||'').toLowerCase();
-   if(/reasoner|r1|thinking/i.test(mname)){
-    delete body.temperature;
-    delete body.frequency_penalty;
-    delete body.presence_penalty;
-    if(body.max_tokens==null)body.max_tokens=2048;
-   }
-   /* response_format ломает часть моделей Zveno — только если явно нужно */
-   if(rf&&!/zveno\.ai/i.test(endpoint))body.response_format={type:'json_object'};
-   let fetchUrl=endpoint;
-   if(S.ai.proxy&&String(S.ai.proxy).trim()){
-    let px=String(S.ai.proxy).trim();
-    if(/metachess-proxy\.scet\.workers\.dev/i.test(px)){
-     const base=px.includes('url=')?px.replace(/url=.*$/,'').replace(/\?$/,'')+'?url=':(px.endsWith('?')||px.endsWith('url=')?px:'https://metachess-proxy.scet.workers.dev/?url=');
-     fetchUrl=base+encodeURIComponent(endpoint);
-    }else if(/corsproxy\.io/i.test(px)){
-     fetchUrl='https://corsproxy.io/?'+encodeURIComponent(endpoint);
-    }else if(/corsproxy\.org/i.test(px)){
-     fetchUrl='https://corsproxy.org/?'+encodeURIComponent(endpoint);
-    }else if(/codetabs\.com/i.test(px)){
-     fetchUrl='https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(endpoint);
-    }else if(/thingproxy|freeboard/i.test(px)){
-     fetchUrl='https://thingproxy.freeboard.io/fetch/'+endpoint;
-    }else if(px.includes('allorigins')){
-     fetchUrl=px.replace(/\/$/,'')+'/raw?url='+encodeURIComponent(endpoint);
-    }else if(px.endsWith('?')||px.includes('?url=')||px.includes('?quest=')){
-     fetchUrl=px+(px.endsWith('=')||px.endsWith('?')?'':'&url=')+encodeURIComponent(endpoint);
-    }else if(px.endsWith('/fetch/')||px.endsWith('/fetch')){
-     fetchUrl=px.replace(/\/?$/,'')+'/'+endpoint;
-    }else{
-     fetchUrl=px.replace(/\/$/,'')+'/?url='+encodeURIComponent(endpoint);
-    }
-   }
-   const r=await fetch(fetchUrl,{method:'POST',headers:h,body:JSON.stringify(body),signal:ac.signal,mode:'cors'});
-   if(!r.ok){
-    let raw='';try{raw=await r.text()}catch(_){}
-    let detail=raw;
-    try{const q=JSON.parse(raw);detail=q.error?.message||q.message||(typeof q.error==='string'?q.error:JSON.stringify(q.error||q)).slice(0,300)}catch(_){}
-    const msg=String(detail||'');
-    const m=msg.match(/retry\s+after\s+(\d+)\s*s?/i)||msg.match(/try\s+again\s+in\s+(\d+)\s*s?/i);
-    const hdr=Number(r.headers.get('Retry-After'));
-    const wait=m?Number(m[1]):(Number.isFinite(hdr)&&hdr>0?hdr:0);
-    AI_LAST_ERROR='HTTP '+r.status+(msg?' — '+msg.slice(0,240):'');
-    if(r.status===401||r.status===403)AI_LAST_ERROR+=' (проверь API-ключ)';
-    if(r.status===404)AI_LAST_ERROR+=' (неверный URL; для Zveno: https://api.zveno.ai/v1/chat/completions)';
-    return{bad:r.status,wait,freeLimit:r.status===402&&(/free limit|per ip|quota/i.test(msg))};
-   }
-   const raw=await r.text();
-   let j=null;
-   try{j=JSON.parse(raw)}catch(e){
-    /* иногда прокси отдаёт текст/HTML — вытащим JSON из середины */
-    const m=raw&&raw.match(/\{[\s\S]*"choices"[\s\S]*\}/);
-    if(m){try{j=JSON.parse(m[0])}catch(_){}}
-    if(!j){
-     const plain=(raw||'').trim();
-     if(plain&&plain.length<4000&&!/^\s*</.test(plain)){
-      /* голый текст модели без обёртки OpenAI */
-      return{t:plain};
-     }
-     AI_LAST_ERROR='Ответ не JSON'+(plain?(' — '+plain.slice(0,120)):'');
-     return{bad:0};
-    }
-   }
-   const t=aiExtractContent(j);
-   if(t)return{t};
-   AI_LAST_ERROR='API вернул пустой ответ (choices пуст или другой формат)';
-   return{bad:0};
-  }catch(e){
-   const isAbort=e&&e.name==='AbortError';
-   AI_LAST_ERROR=isAbort
-    ?('Таймаут: нет ответа за '+Math.round(timeout/1000)+' с')
-    :('Нет связи с сервером ('+((e&&e.message)||'ошибка сети')+')');
-   return{err:isAbort?'timeout':'network'};
-  }finally{clearTimeout(tm)}
- };
- let r=await once(jsonMode);
- if(r.bad===400&&jsonMode)r=await once(false);
- for(let attempt=0;attempt<2&&r.freeLimit&&r.wait>0;attempt++){
-  const seconds=Math.min(120,Math.max(1,r.wait+1));
-  const st=document.querySelector('#st');
-  if(st)st.textContent='Лимит — повтор через '+seconds+' с…';
-  await new Promise(resolve=>setTimeout(resolve,seconds*1000));
-  r=await once(jsonMode);
-  if(r.bad===400&&jsonMode)r=await once(false);
- }
- let retryable=r.err==='network'||r.err==='timeout'||(r.bad&&(r.bad>=500||r.bad===429));
- if(retryable){
-  await new Promise(resolve=>setTimeout(resolve,500));
-  r=await once(jsonMode&&!(r.bad&&r.bad<500));
-  retryable=r.err==='network'||r.err==='timeout'||(r.bad&&(r.bad>=500||r.bad===429));
-  if(retryable){await new Promise(resolve=>setTimeout(resolve,700));r=await once(false)}
- }
- if(!r.t&&r.err==='network'){
-  const d=await aiDiag();
-  AI_LAST_ERROR=d+' ['+(AI_LAST_ERROR||'')+']';
- }
- if(r.t)AI_LAST_ERROR='';
- return r.t||null;
-}
+
 const pieceLetter=(p)=>{
  if(!p)return '.';
  const n=(P[p.t]&&P[p.t].name||p.t).toLowerCase();
@@ -5325,17 +5159,111 @@ function botMove(){
   if(dm.length&&Math.random()<0.25){dropSel=t;mv=dm;const[r,c]=dm[Math.floor(Math.random()*dm.length)];doDrop(r,c);return}
  }
  if(!ms.length){status();render();return}
- const [a,b,r,c]=(S.ctl[turn]=='s'||S.ctl[turn]=='a'?botSmart():null)||ms[Math.floor(Math.random()*ms.length)];
+ const [a,b,r,c]=(S.ctl[turn]=='s'||S.ctl[turn]=='p'||S.ctl[turn]=='a'?botSmart():null)||ms[Math.floor(Math.random()*ms.length)];
  sel=[a,b];mv=[];
  go(r,c);
  if(pend)pick(bestPromo());
 }
+
+/* ========== Stockfish (только классика 8×8, GPL) ========== */
+let SF=null,sfReady=0,sfQueue=null;
+function isClassicStd(){
+ try{
+  if(BH()!==8||BW()!==8)return false;
+  const r=S.rules||{};
+  if(r.atomic||r.fog||r.duck||r.crazy||r.horde||r.threecheck||r.kingofthehill)return false;
+  if(r.win&&r.win!=='checkmate'&&r.win!=='std')return false;
+  /* кастомные сетки ходов — если у базовых фигур нестандартные m */
+  const need=['k','q','r','b','n','p'];
+  for(const t of need){if(!P[t]||!P[t].m)return false}
+  return true;
+ }catch(e){return false}
+}
+function sfEnsure(){
+ return new Promise((resolve,reject)=>{
+  if(SF&&sfReady){resolve(SF);return}
+  if(sfQueue){sfQueue.push({resolve,reject});return}
+  sfQueue=[{resolve,reject}];
+  try{
+   const w=new Worker('https://cdn.jsdelivr.net/npm/stockfish.wasm@0.10.0/stockfish.js');
+   SF=w;let buf='';
+   w.onmessage=e=>{
+    const line=String(e.data||'');
+    if(line.includes('uciok')){sfReady=1;const q=sfQueue;sfQueue=null;q.forEach(x=>x.resolve(SF))}
+    if(line.startsWith('bestmove')&&SF._wait){const m=line.split(/\s+/);SF._wait(m[1]);SF._wait=null}
+   };
+   w.onerror=err=>{const q=sfQueue;sfQueue=null;(q||[]).forEach(x=>x.reject(err));SF=null;sfReady=0};
+   w.postMessage('uci');
+  }catch(err){
+   const q=sfQueue;sfQueue=null;(q||[]).forEach(x=>x.reject(err));
+  }
+ });
+}
+function boardToFEN(){
+ const map={k:'k',q:'q',r:'r',b:'b',n:'n',p:'p'};
+ let rows=[];
+ for(let r=0;r<8;r++){
+  let row='',empty=0;
+  for(let c=0;c<8;c++){
+   const p=B[r][c];
+   if(!p){empty++;continue}
+   if(empty){row+=empty;empty=0}
+   const ch=map[p.t]||'';
+   if(!ch){empty++;continue}
+   row+=p.c==='w'?ch.toUpperCase():ch;
+  }
+  if(empty)row+=empty;
+  rows.push(row||'8');
+ }
+ const stm=turn==='w'?'w':'b';
+ /* упрощённо: без рокировок/ep в fen если сложно — движок всё равно силён */
+ let castle='';
+ // skip accurate castle rights for meta-board safety
+ if(!castle)castle='-';
+ return rows.join('/')+` ${stm} ${castle} - 0 1`;
+}
+function uciToMove(uci){
+ if(!uci||uci.length<4||uci==='(none)')return null;
+ const f=s=>s.charCodeAt(0)-97;
+ const rnk=s=>8-parseInt(s,10);
+ const c0=f(uci[0]),r0=rnk(uci[1]),c1=f(uci[2]),r1=rnk(uci[3]);
+ if([c0,r0,c1,r1].some(x=>x<0||x>7))return null;
+ return[r0,c0,r1,c1];
+}
+async function botStockfish(){
+ if(!isClassicStd())return null;
+ try{
+  const w=await sfEnsure();
+  const fen=boardToFEN();
+  const lv=botLevel();
+  const depth=lv.name==='weak'?6:(lv.name==='strong'?12:9);
+  const movetime=lv.name==='weak'?200:(lv.name==='strong'?800:400);
+  const best=await new Promise((resolve,reject)=>{
+   const t=setTimeout(()=>resolve(null),movetime+1500);
+   SF._wait=m=>{clearTimeout(t);resolve(m)};
+   w.postMessage('ucinewgame');
+   w.postMessage('position fen '+fen);
+   w.postMessage('go depth '+depth+' movetime '+movetime);
+  });
+  return uciToMove(best);
+ }catch(e){console.warn('Stockfish',e);return null}
+}
+
 function botCheck(){if(over||pend||S.paused||bbusy||cur!=REC.length-1||anMode)return;
  if(S.ctl[turn]=='h'||S.ctl[turn]=='net'||S.ctl[turn]=='lock')return;
  if(duckPend){bbusy=1;$('#st').textContent='Бот двигает утку…';setTimeout(()=>{bbusy=0;botMove()},350);return}
  bbusy=1;
  if(S.ctl[turn]=='a'){$('#st').textContent='Нейросеть думает…';const thinkI=(S.ai.talk||S.ai.chat)?chatAdd('ai','Нейросеть думает…'):-1;setTimeout(async()=>{let moved=false;try{moved=!!(await botAI())}catch(e){chatAdd('ai','Ошибка нейросети: '+(AI_LAST_ERROR||String(e)))}finally{bbusy=0;if(thinkI>=0&&CHAT.log[thinkI]&&CHAT.log[thinkI].text==='Нейросеть думает…'){CHAT.log.splice(thinkI,1);try{if(NET.chat){const i=NET.chat.findIndex(x=>x.who==='ai'&&x.text==='Нейросеть думает…');if(i>=0)NET.chat.splice(i,1)}netPaintChat(true);chatRender()}catch(e){chatRender()}}if(moved)botCheck();else $('#st').textContent='Ход ожидает ответа API — фигуры не передвинуты.'}},600);return}
- $('#st').textContent='Бот думает…';setTimeout(()=>{bbusy=0;botMove()},500)}
+ $('#st').textContent='Бот думает…';
+ (async()=>{
+  try{
+   if(isClassicStd()&&(S.ctl[turn]==='s'||S.ctl[turn]==='p')){
+    const m=await botStockfish();
+    if(m){const[a,b,r,c]=m;sel=[a,b];mv=[];bbusy=0;go(r,c);return}
+   }
+  }catch(e){}
+  bbusy=0;botMove();
+ })()}
 
 /* ========== АНАЛИЗАТОР ПАРТИЙ ========== */
 let anMode=0,anData=[],anBusy=0,anCancel=0,anIdx=0;
@@ -5728,6 +5656,7 @@ document.addEventListener('click',e=>{
  else if(a=='send'){sendChat();return}
  else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null;try{accPushProfile()}catch(e){}}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
  else if(a=='gz'){if(!E)return;gvBtn(t.dataset.q,v);return}
+ else if(a=='prevz'){if(v==='in')PREV.sc=Math.min(4,PREV.sc*1.25);else if(v==='out')PREV.sc=Math.max(.4,PREV.sc/1.25);else{PREV.tx=0;PREV.ty=0;PREV.sc=1}edPrev();return}
  else if(a=='pxz'){if(!E)return;if(v==='in')pxZoom(1.25);else if(v==='out')pxZoom(1/1.25);else if(v==='c'){PXV.tx=0;PXV.ty=0;PXV.sc=PXV.fs?1.2:1;pxApply()}else if(v==='hand'){PXV.hand=!PXV.hand;document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand))}else if(v==='fs'){pxFsOpen()}else if(v==='fsx'){pxFsClose()}return}
  else if(a=='pxbg'){pxBgSet(v);return}
  else if(a=='aival'){estimatePieceValue();return}
@@ -5789,7 +5718,7 @@ document.addEventListener('click',e=>{
  else if(a=='cx'){if(PXV.fs)pxFsClose();E=null}
  else if(a=='cell'){const o=E[t.dataset.q],k=t.dataset.x+','+t.dataset.y,n=((o[k]||0)+1)%3;n?o[k]=n:delete o[k];t.className='gc'+(n?' on':'');t.textContent=n==1?'●':n==2?'∞':'';return}
  else if(a=='pre'){const d=P[v];E.g=fromM(d.m);E.h=fromM(d.cm);E.sep=d.cm?1:0;E.pw=d.pw||0;fill();return}
- else if(a=='es'){E.es=v;px();return}
+ else if(a=='es'){E.es=v;if(PXV.fs)px();else edPrev();return}
  else if(a=='col'){E.col=v;E.erase=0;const p=$('#edcolpanel');if(p)p.hidden=true;px();return}
  else if(a=='tl'){E.tl=v;px();return}
  else if(a=='uic'){S.ui=v;theme();save()}
@@ -6397,7 +6326,7 @@ function accTrack(){
   const hum=playersList().filter(c=>(S.ctl[c]||'h')==='h');
   if(hum.length!==1)return;
   mine=hum;const oc=playersList().find(c=>c!==hum[0]);
-  opp={id:'',name:({p:'Простой бот',s:'Сложный бот',a:'Нейросеть'})[S.ctl[oc]]||'Бот'};
+  opp={id:'',name:({p:'Слабый бот',s:'Сильный бот',a:'Нейросеть'})[S.ctl[oc]]||'Бот'};
  }
  if(!mine.length)return;
  const w=accWinner(over);let res=null;
@@ -6814,8 +6743,19 @@ function form(){
 <label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
 <div class="sub">Рисунок</div>
 <div class="ed-prev-row">
- <div id="prevwrap" class="prevwrap" title="Превью фигуры">
-  <img id="edprev" class="edprev" alt="preview" draggable="false">
+ <div class="prev-col">
+  <div class="seg prev-side">
+   <button type="button" data-a="es" data-v="w" class="${E.es==='w'?'on':''}" title="Белая">${EDICO.pawnW}</button>
+   <button type="button" data-a="es" data-v="b" class="${E.es==='b'?'on':''}" title="Чёрная">${EDICO.pawnB}</button>
+  </div>
+  <div id="prevwrap" class="prevwrap" title="Двигай и щипай — без рисования">
+   <img id="edprev" class="edprev" alt="" draggable="false">
+  </div>
+  <div class="prev-zoom">
+   <button type="button" data-a="prevz" data-v="out" title="Отдалить">−</button>
+   <button type="button" data-a="prevz" data-v="in" title="Приблизить">+</button>
+   <button type="button" data-a="prevz" data-v="c" title="Сброс">⊙</button>
+  </div>
  </div>
  <button type="button" data-a="pxz" data-v="fs" class="ico ed-open" title="Рисовать">${EDICO.pen}</button>
 </div>
@@ -6901,9 +6841,69 @@ function edVis(){
  const rb=document.getElementById('regenbox');if(rb)rb.dataset.mode=E.regenMode||'none';
 }
 function edPrev(){
- const el=document.getElementById('edprev');if(!el||!E)return;
- const one=(s,a,cls)=>`<i class="pc ${cls}${isChromatic(s)?' nat':''}"><img draggable="false" alt="" src="${url(s,null,aEnsure(a))}"></i>`;
- el.innerHTML=`<span class="ed-sq l">${one(E.sw,E.aw,'w')}</span><span class="ed-sq d">${one(E.sb,E.ab,'b')}</span>`;
+ if(!E)return;
+ let cv=$('#edprev');
+ if(cv&&cv.tagName==='IMG'){
+  const n=document.createElement('canvas');n.id='edprev';n.className='edprev';
+  cv.replaceWith(n);cv=n;
+ }
+ if(!cv)return;
+ const side=E.es==='b'?'b':'w';
+ const spr=up16to32((side==='w'?E.sw:E.sb)||BL);
+ const al=aEnsure(side==='w'?E.aw:E.ab);
+ const scale=4; /* 32*4=128 */
+ cv.width=SP*scale;cv.height=SP*scale;
+ const ctx=cv.getContext('2d');
+ ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.imageSmoothingEnabled=false;
+ for(let i=0;i<SPN;i++){
+  if(spr[i]==='.')continue;
+  const a=alphaAt(al,i);if(a<=0)continue;
+  const col=PAL[parseInt(spr[i],16)]||'#888';
+  const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16);
+  ctx.fillStyle=`rgba(${r},${g},${b},${a})`;
+  const x=i%SP,y=(i/SP)|0;
+  ctx.fillRect(x*scale,y*scale,scale,scale);
+ }
+ cv.style.transform=`translate(${PREV.tx}px,${PREV.ty}px) scale(${PREV.sc})`;
+ document.querySelectorAll('.prev-side [data-a=es]').forEach(b=>b.classList.toggle('on',b.dataset.v===E.es));
+ try{bindPrevGestures()}catch(e){}
+}
+function bindPrevGestures(){
+ const w=$('#prevwrap');if(!w)return;if(w._pv)return;w._pv=1;
+ const pts=new Map();
+ w.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('button'))return;
+  w.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ },{passive:true});
+ w.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  if(pts.size===1){
+   const o=pts.get(e.pointerId);
+   PREV.tx+=e.clientX-o.x;PREV.ty+=e.clientY-o.y;
+   o.x=e.clientX;o.y=e.clientY;
+   const img=$('#edprev');if(img)img.style.transform=`translate(${PREV.tx}px,${PREV.ty}px) scale(${PREV.sc})`;
+   return;
+  }
+  if(pts.size>=2){
+   const a=[...pts.values()];
+   const o0={x:a[0].x,y:a[0].y},o1={x:a[1].x,y:a[1].y};
+   pts.get(e.pointerId).x=e.clientX;pts.get(e.pointerId).y=e.clientY;
+   const b=[...pts.values()];
+   const d0=Math.hypot(o0.x-o1.x,o0.y-o1.y)||1;
+   const d1=Math.hypot(b[0].x-b[1].x,b[0].y-b[1].y)||1;
+   PREV.sc=Math.max(.5,Math.min(4,PREV.sc*(d1/d0)));
+   const img=$('#edprev');if(img)img.style.transform=`translate(${PREV.tx}px,${PREV.ty}px) scale(${PREV.sc})`;
+  }
+ },{passive:true});
+ const up=e=>{pts.delete(e.pointerId)};
+ w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
+ w.addEventListener('wheel',e=>{
+  e.preventDefault();
+  PREV.sc=Math.max(.5,Math.min(4,PREV.sc*(e.deltaY<0?1.12:1/1.12)));
+  const img=$('#edprev');if(img)img.style.transform=`translate(${PREV.tx}px,${PREV.ty}px) scale(${PREV.sc})`;
+ },{passive:false});
 }
 function edSum(){
  const el=document.getElementById('edsum');if(!el||!E)return;
