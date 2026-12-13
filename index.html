@@ -292,6 +292,35 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 /* полноэкранный редактор спрайта */
 
 
+
+.ed-prev-row{display:flex;align-items:center;gap:14px;margin:10px 0 14px}
+.prevwrap{width:120px;height:120px;border-radius:16px;border:1px solid var(--line);background:#0a0e18;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.edprev{width:96px;height:96px;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+button.ed-open{width:52px;height:52px;min-width:52px;border-radius:14px}
+button.ed-open svg{width:28px;height:28px}
+button.ico{min-width:46px;height:46px;padding:8px}
+button.ico svg{width:24px;height:24px}
+button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!important;border-radius:12px;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.ed-colpanel{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center}
+.ed-colpanel[hidden]{display:none!important}
+.ed-cp{font-weight:800;padding:10px 12px}
+.ed-sy-label{font-size:13px;font-weight:800;opacity:.9;margin:0 4px 0 8px}
+.ed-sy-group{display:inline-flex;align-items:center;gap:6px}
+#pxfs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#070b14;
+ padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px;box-sizing:border-box}
+.pxfs-top{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.pxfs-top-left,.pxfs-top-mid{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pxfs-top-mid{flex:1}
+.pxfs-done{margin-left:auto;background:linear-gradient(135deg,var(--acc),var(--acc2))!important;border-color:transparent!important;color:#fff!important}
+#pxfs #pxfswrap.pxwrap{flex:1 1 auto;width:100%!important;max-width:none!important;min-height:0;margin:0!important;aspect-ratio:auto!important;max-height:none!important;height:auto!important;background:#0a0e18!important;border-radius:16px}
+.pxfs-bottom{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pxfs-zoom{display:flex;gap:6px}
+.pxfs-zoom button{min-width:44px;height:44px;border-radius:12px;font-size:18px;font-weight:800}
+.pxfs-sliders{display:flex;flex-wrap:wrap;gap:12px;width:100%;max-width:420px;justify-content:center}
+.pxfs-sl{display:flex;align-items:center;gap:8px;flex:1;min-width:160px;font-size:12px;font-weight:700;opacity:.9}
+.pxfs-sl input[type=range]{flex:1;accent-color:var(--acc)}
+.pxfs-sl b{min-width:2.4em;text-align:right}
+#pxfs .ed-tools{justify-content:center}
 .ed-tools,.ed-side{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .ed-tools .ed-sp{flex:0 0 8px;width:8px}
 button.ico{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:8px;border-radius:12px}
@@ -311,10 +340,7 @@ button.ico.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-c
 #pxfs .pxfs-bg{flex-shrink:0}
 #pxfs .pxbg-row{margin:0}
 #pxwrap.pxwrap,#pxfswrap.pxwrap{background-color:#0a0e18!important}
-#pxfs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(6,10,20,.97);
- backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
- padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
- box-sizing:border-box;gap:8px}
+
 #pxfs .pxfs-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
 #pxfs .pxfs-bar button{min-width:42px;padding:10px 12px;font-size:18px;font-weight:800;border-radius:12px}
 #pxfs .pxfs-bar .sp{flex:1;min-width:8px}
@@ -2581,7 +2607,7 @@ function editPosition(id){
 
 /* редактор фигур */
 const fromM=m=>{const g={};(m||[]).forEach(([x,y,n])=>g[x+','+y]=n==1?1:2);return g},toM=g=>Object.entries(g).map(([k,v])=>[...k.split(',').map(Number),v==1?1:0]);
-const edit=id=>{Ehist=[];Eredo=[];GRV=mkGRV();const d=id?P[id]:{},e=d.ev||{},rg=d.regen||{};E={id:id||'c'+Date.now().toString(36),name:d.name||'',sw:up16to32(d.sw||BL),sb:up16to32(d.sb||BL),aw:aEnsure(d.aw||FULLA),ab:aEnsure(d.ab||FULLA),tr:0,es:'w',col:'0',erase:0,sy:0,g:fromM(d.m),h:fromM(d.cm),tl:'pen',f:(id&&C[id]&&C[id].f)||(S.pf!='std'?S.pf:'mine'),sep:d.cm?1:0,val:d.val===undefined?1:d.val,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regenMode:rg.mode||'none',regenCaps:rg.caps||0,regenMoves:rg.moves||0,regenPts:rg.pts||0,grR:3,when:e.when||'',do:e.do||'to',to:e.to||'q',
+const edit=id=>{Ehist=[];Eredo=[];GRV=mkGRV();const d=id?P[id]:{},e=d.ev||{},rg=d.regen||{};E={id:id||'c'+Date.now().toString(36),name:d.name||'',sw:up16to32(d.sw||BL),sb:up16to32(d.sb||BL),aw:aEnsure(d.aw||FULLA),ab:aEnsure(d.ab||FULLA),tr:0,es:'w',col:'0',erase:0,brush:1,sy:0,g:fromM(d.m),h:fromM(d.cm),tl:'pen',f:(id&&C[id]&&C[id].f)||(S.pf!='std'?S.pf:'mine'),sep:d.cm?1:0,val:d.val===undefined?1:d.val,jump:d.jump||0,jumpOwn:d.jumpOwn||0,pw:d.pw||0,royal:d.royal||0,ability:d.ability||'none',fixed:d.fixed||0,immortal:d.immortal||0,lives:d.lives||0,rookish:d.rookish||0,sitEat:d.sitEat||0,regenMode:rg.mode||'none',regenCaps:rg.caps||0,regenMoves:rg.moves||0,regenPts:rg.pts||0,grR:3,when:e.when||'',do:e.do||'to',to:e.to||'q',
 deployOn:(d.deploy&&d.deploy.on)||0,deployWhen:(d.deploy&&d.deploy.when)||'after',deployR:(d.deploy&&d.deploy.r)!=null?d.deploy.r:1,
 deployMin:(d.deploy&&d.deploy.min)!=null?d.deploy.min:1,deployMax:(d.deploy&&d.deploy.max)!=null?d.deploy.max:1,
 deployTypes:(d.deploy&&d.deploy.types)||'p',deployCells:(d.deploy&&d.deploy.cells)||'',
@@ -2674,17 +2700,15 @@ const ERA='<svg viewBox="0 0 24 24" width="18" height="18" aria-label="ласт�
 const hSnap=()=>({sw:E.sw,sb:E.sb,aw:E.aw,ab:E.ab,es:E.es});
 let Eredo=[];
 const EDICO={
- pen:'<svg viewBox="0 0 100 100" width="20" height="20"><g transform="translate(50 50) rotate(-45) translate(-45 -15)" fill="currentColor"><rect x="25" y="9" width="60" height="12"/><polygon points="25,9 25,21 5,15"/><polygon points="12,12.5 12,17.5 5,15"/></g></svg>',
- fill:'<svg viewBox="0 0 100 100" width="20" height="20"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><path d="M-17-14L-26-14Q-30-14-30-8L-30 17L-26 17L-26-10Q-26-11-17-11Z"/><rect x="-13" y="-18" width="35" height="38"/></g></svg>',
- pick:'<svg viewBox="0 0 100 100" width="20" height="20"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><rect x="19" y="-9" width="18" height="18" rx="9"/><rect x="8" y="-8" width="8" height="16"/><rect x="-26" y="-6" width="31" height="12"/><polygon points="-38,-3 -38,3 -26,6 -26,-6"/></g></svg>',
- erase:'<svg viewBox="0 0 100 100" width="20" height="20"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><rect x="-19" y="-7" width="12" height="14" rx="2"/><rect x="-4" y="-8" width="25" height="16" rx="2"/></g></svg>',
- undo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v6h6"/><path d="M21 12A9 9 0 006.5 6.5L3 10"/></svg>',
- redo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v6h-6"/><path d="M3 12a9 9 0 0114.5-5.5L21 10"/></svg>',
- syH:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg>',
- syV:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg>',
- cp:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 012-2h10"/></svg>',
- pawnW:'<svg viewBox="0 0 100 100" width="22" height="22"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#f8fafc"/><rect x="-10" y="-7" width="20" height="4" rx="2" fill="#f8fafc"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#f8fafc"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#f8fafc"/></g></svg>',
- pawnB:'<svg viewBox="0 0 100 100" width="22" height="22"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#0f172a" stroke="#64748b" stroke-width="2"/><rect x="-10" y="-7" width="20" height="4" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#0f172a" stroke="#64748b" stroke-width="1"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/></g></svg>'
+ pen:'<svg viewBox="0 0 100 100" width="24" height="24"><g transform="translate(50 50) rotate(-45) translate(-45 -15)" fill="currentColor"><rect x="25" y="9" width="60" height="12"/><polygon points="25,9 25,21 5,15"/><polygon points="12,12.5 12,17.5 5,15"/></g></svg>',
+ fill:'<svg viewBox="0 0 100 100" width="24" height="24"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><path d="M-17-14L-26-14Q-30-14-30-8L-30 17L-26 17L-26-10Q-26-11-17-11Z"/><rect x="-13" y="-18" width="35" height="38"/></g></svg>',
+ pick:'<svg viewBox="0 0 100 100" width="24" height="24"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><rect x="19" y="-9" width="18" height="18" rx="9"/><rect x="8" y="-8" width="8" height="16"/><rect x="-26" y="-6" width="31" height="12"/><polygon points="-38,-3 -38,3 -26,6 -26,-6"/></g></svg>',
+ erase:'<svg viewBox="0 0 100 100" width="24" height="24"><g transform="translate(50 50) rotate(-45)" fill="currentColor"><rect x="-19" y="-7" width="12" height="14" rx="2"/><rect x="-4" y="-8" width="25" height="16" rx="2"/></g></svg>',
+ undo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-1"/></svg>',
+ redo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h1"/></svg>',
+ check:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+ pawnW:'<svg viewBox="0 0 100 100" width="26" height="26"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#f8fafc"/><rect x="-10" y="-7" width="26" height="4" rx="2" fill="#f8fafc"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#f8fafc"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#f8fafc"/></g></svg>',
+ pawnB:'<svg viewBox="0 0 100 100" width="26" height="26"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#0f172a" stroke="#64748b" stroke-width="2"/><rect x="-10" y="-7" width="26" height="4" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#0f172a" stroke="#64748b" stroke-width="1"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/></g></svg>'
 };
 function paintCol(){return (E&&E.erase)?'.':(E&&E.col!=null?E.col:'.')}
 function edToolBar(){
@@ -2695,21 +2719,30 @@ function edToolBar(){
   '<button type="button" data-a="tl" data-v="fill" class="ico'+on('fill')+'" title="Заливка">'+EDICO.fill+'</button>'+
   '<button type="button" data-a="tl" data-v="pick" class="ico'+on('pick')+'" title="Пипетка">'+EDICO.pick+'</button>'+
   '<button type="button" data-a="erase" class="ico'+(E.erase?' on':'')+'" title="Ластик">'+EDICO.erase+'</button>'+
-  '<span class="ed-sp"></span>'+
-  '<button type="button" data-a="eundo" class="ico" title="Отменить">'+EDICO.undo+'</button>'+
-  '<button type="button" data-a="eredo" class="ico" title="Повторить">'+EDICO.redo+'</button>'+
+  '<button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:'+(E.erase?'transparent':(PAL[parseInt(E.col,16)]||'#888'))+'"></button>'+
   '</div>';
 }
 function edSideBar(){
  if(!E)return '';
  return '<div class="ed-side">'+
+  '<button type="button" data-a="eundo" class="ico" title="Отменить">'+EDICO.undo+'</button>'+
+  '<button type="button" data-a="eredo" class="ico" title="Повторить">'+EDICO.redo+'</button>'+
   '<button type="button" data-a="es" data-v="w" class="ico side'+(E.es==='w'?' on':'')+'" title="Белая">'+EDICO.pawnW+'</button>'+
   '<button type="button" data-a="es" data-v="b" class="ico side'+(E.es==='b'?' on':'')+'" title="Чёрная">'+EDICO.pawnB+'</button>'+
-  '<button type="button" data-a="cp" class="ico" title="Копия на другую сторону">'+EDICO.cp+'</button>'+
-  '<button type="button" data-a="sy" data-v="1" class="ico'+(E.sy&1?' on':'')+'" title="Симметрия ↔">'+EDICO.syH+'</button>'+
-  '<button type="button" data-a="sy" data-v="2" class="ico'+(E.sy&2?' on':'')+'" title="Симметрия ↕">'+EDICO.syV+'</button>'+
+  '<button type="button" data-a="cp" class="sm ed-cp">Копия для другой стороны</button>'+
+  '<span class="ed-sy-label">Симметрия</span>'+
+  '<button type="button" data-a="sy" data-v="1" class="ico'+(E.sy&1?' on':'')+'" title="Горизонтальная">↔</button>'+
+  '<button type="button" data-a="sy" data-v="2" class="ico'+(E.sy&2?' on':'')+'" title="Вертикальная">↕</button>'+
+  '<button type="button" data-a="clx" class="sm danger">Очистить сторону</button>'+
   '</div>';
 }
+function edColPanel(){
+ if(!E)return '';
+ return '<div class="ed-colpanel" id="edcolpanel" hidden>'+[...'0123456789abcdef'].map(c=>
+  '<b class="sw'+(E.col==c&&!E.erase?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+PAL[parseInt(c,16)]+'"></b>'
+ ).join('')+'</div>';
+}
+
 /* E.tr = прозрачность кисти 0..100 (проценты); alpha кисти = 1 - tr/100 */
 const brushAlpha=()=>Math.max(0,Math.min(1,1-(Math.max(0,Math.min(100,+E.tr||0))/100)));
 const trPct=()=>Math.max(0,Math.min(100,Math.round(+E.tr||0)));
@@ -2867,55 +2900,74 @@ function bindPxGestures(){
 }
 function pxFsClose(){
  if(!PXV.fs)return;
- const fs=$('#pxfs'),home=$('#pxwrap'),el=$('#px');
- if(home&&el)home.appendChild(el);
+ const fs=$('#pxfs');
  if(fs)fs.remove();
- PXV.fs=0;PXV.tx=0;PXV.ty=0;PXV.sc=1;
+ PXV.fs=0;PXV.tx=0;PXV.ty=0;PXV.sc=1;PXV.hand=0;
  document.body.style.overflow='';
- const homeW=$('#pxwrap');if(homeW)homeW._pv=0;
- px();
+ try{edPrev()}catch(e){}
 }
 function pxFsOpen(){
  if(!E||PXV.fs)return;
- const home=$('#pxwrap'),el=$('#px');if(!home||!el)return;
- PXV.fs=1;PXV.tx=0;PXV.ty=0;PXV.sc=1;
- let fs=$('#pxfs');
- if(fs)fs.remove();
+ PXV.fs=1;PXV.tx=0;PXV.ty=0;PXV.sc=1;PXV.hand=0;
+ let fs=$('#pxfs');if(fs)fs.remove();
+ /* холст создаём внутри FS */
  fs=document.createElement('div');fs.id='pxfs';
- fs.innerHTML=`<div class="pxfs-bar">
-  <button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button>
-  <button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button>
-  <button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button>
-  <button type="button" data-a="pxz" data-v="hand" title="Сдвиг" class="pxhand${PXV.hand?' on':''}">✋</button>
-  <span class="sp"></span>
-  <button type="button" data-a="pxz" data-v="fsx" class="prim" title="Закрыть">✕ Готово</button>
+ const brush=Math.max(1,Math.min(5,+(E.brush||1)));
+ fs.innerHTML=`<div class="pxfs-top">
+  <div class="pxfs-top-left">
+   <button type="button" data-a="eundo" class="ico" title="Отменить">${EDICO.undo}</button>
+   <button type="button" data-a="eredo" class="ico" title="Повторить">${EDICO.redo}</button>
+   <button type="button" data-a="es" data-v="w" class="ico side${E.es==='w'?' on':''}" title="Белая">${EDICO.pawnW}</button>
+   <button type="button" data-a="es" data-v="b" class="ico side${E.es==='b'?' on':''}" title="Чёрная">${EDICO.pawnB}</button>
+  </div>
+  <div class="pxfs-top-mid">
+   <button type="button" data-a="cp" class="sm ed-cp">Копия для другой стороны</button>
+   <div class="ed-sy-group"><span class="ed-sy-label">Симметрия</span>
+    <button type="button" data-a="sy" data-v="1" class="ico${E.sy&1?' on':''}" title="Горизонталь">↔</button>
+    <button type="button" data-a="sy" data-v="2" class="ico${E.sy&2?' on':''}" title="Вертикаль">↕</button>
+   </div>
+   <button type="button" data-a="clx" class="sm danger">Очистить сторону</button>
+  </div>
+  <button type="button" data-a="pxz" data-v="fsx" class="ico pxfs-done" title="Готово">${EDICO.check}</button>
  </div>
- ${edToolBar()}
- ${edSideBar()}
- <div class="pxfs-pal" id="pxfspal"></div>
- <div class="pxfs-bg">${pxBgBar()}</div>
- <div id="pxfswrap" class="pxwrap"></div>`;
+ <div id="pxfswrap" class="pxwrap"><div id="px" class="px"></div></div>
+ <div class="pxfs-bottom">
+  <div class="pxfs-zoom">
+   <button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button>
+   <button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button>
+   <button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button>
+   <button type="button" data-a="pxz" data-v="hand" title="Сдвиг" class="pxhand">✋</button>
+  </div>
+  <div class="ed-tools">
+   <button type="button" data-a="tl" data-v="pen" class="ico${E.tl==='pen'?' on':''}" title="Кисть">${EDICO.pen}</button>
+   <button type="button" data-a="tl" data-v="fill" class="ico${E.tl==='fill'?' on':''}" title="Заливка">${EDICO.fill}</button>
+   <button type="button" data-a="tl" data-v="pick" class="ico${E.tl==='pick'?' on':''}" title="Пипетка">${EDICO.pick}</button>
+   <button type="button" data-a="erase" class="ico${E.erase?' on':''}" title="Ластик">${EDICO.erase}</button>
+   <button type="button" class="ico col-swatch" data-a="colpick" title="Цвет" style="background:${E.erase?'#333':(PAL[parseInt(E.col,16)]||'#888')}"></button>
+  </div>
+  ${edColPanel()}
+  <div class="pxfs-sliders">
+   <label class="pxfs-sl"><span>Прозр.</span><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" value="${Math.max(0,Math.min(100,+E.tr||0))}"><b id="trv">${Math.max(0,Math.min(100,+E.tr||0))}%</b></label>
+   <label class="pxfs-sl"><span>Толщина</span><input type="range" min="1" max="5" step="1" id="brush" data-k="brush" value="${brush}"><b id="brushv">${brush}</b></label>
+  </div>
+ </div>`;
  document.body.appendChild(fs);
  document.body.style.overflow='hidden';
  const wrap=$('#pxfswrap');
- wrap.appendChild(el);
- const pal=$('#pxfspal');
- if(pal)pal.innerHTML=[...'0123456789abcdef'].map(c=>`<b class="sw${E.col==c?' s':''}" data-a="col" data-v="${c}" style="background:${c=='.'?'transparent':PAL[parseInt(c,16)]}">${c=='.'?(typeof ERA!=='undefined'?ERA:''):''}</b>`).join('');
  wrap._pv=0;
  px();
  requestAnimationFrame(()=>{
   PXV.tx=0;PXV.ty=0;
-  /* вписать сетку в доступную область */
   const wr=wrap.clientWidth,hr=wrap.clientHeight;
-  if(wr&&hr){
-   const fit=Math.min(wr,hr)/(SP*14);
-   PXV.sc=Math.max(.5,Math.min(2.5,fit));
-  }
-  pxApply();
+  if(wr&&hr){const fit=Math.min(wr,hr)/(SP*14);PXV.sc=Math.max(.45,Math.min(2.8,fit))}
+  pxApply();pxApplyBg();
  });
 }
 function px(){
- const el=$('#px'),w=$('#pxwrap');if(!el)return;
+ if(!E)return;
+ try{edPrev()}catch(e){}
+ const el=$('#px');if(!el)return;
+ const w=pxWrap();
  if(E.sw&&E.sw.length===256)E.sw=up16to32(E.sw);
  if(E.sb&&E.sb.length===256)E.sb=up16to32(E.sb);
  E.aw=aEnsure(E.aw);E.ab=aEnsure(E.ab);
@@ -2935,6 +2987,7 @@ function px(){
  document.querySelectorAll('[data-a=sy]').forEach(b=>b.classList.toggle('on',!!(E.sy&+b.dataset.v)));
  document.querySelectorAll('[data-a=tl]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.tl));
  document.querySelectorAll('[data-a=erase]').forEach(b=>b.classList.toggle('on',!!E.erase));
+ document.querySelectorAll('.col-swatch').forEach(b=>{b.style.background=E.erase?'#333':(PAL[parseInt(E.col,16)]||'#888')});
  document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand));
  const tv=$('#trv');if(tv)tv.textContent=trPct()+'%';
  const sl=$('#trs');if(sl&&document.activeElement!==sl)sl.value=trPct();
@@ -5737,7 +5790,7 @@ document.addEventListener('click',e=>{
  else if(a=='cell'){const o=E[t.dataset.q],k=t.dataset.x+','+t.dataset.y,n=((o[k]||0)+1)%3;n?o[k]=n:delete o[k];t.className='gc'+(n?' on':'');t.textContent=n==1?'●':n==2?'∞':'';return}
  else if(a=='pre'){const d=P[v];E.g=fromM(d.m);E.h=fromM(d.cm);E.sep=d.cm?1:0;E.pw=d.pw||0;fill();return}
  else if(a=='es'){E.es=v;px();return}
- else if(a=='col'){E.col=v;E.erase=0;px();return}
+ else if(a=='col'){E.col=v;E.erase=0;const p=$('#edcolpanel');if(p)p.hidden=true;px();return}
  else if(a=='tl'){E.tl=v;px();return}
  else if(a=='uic'){S.ui=v;theme();save()}
  else if(a=='uir'){S.ui=null;theme();save()}
@@ -5746,6 +5799,7 @@ document.addEventListener('click',e=>{
 else if(a=='eundo'){if(Ehist.length){Eredo.push(hSnap());const s=Ehist.pop();E.sw=s.sw;E.sb=s.sb;E.aw=s.aw||FULLA;E.ab=s.ab||FULLA;E.es=s.es;px()}return}
  else if(a=='eredo'){if(Eredo.length){const cur={sw:E.sw,sb:E.sb,aw:E.aw,ab:E.ab,es:E.es};const s=Eredo.pop();Ehist.push(cur);E.sw=s.sw;E.sb=s.sb;E.aw=s.aw||FULLA;E.ab=s.ab||FULLA;E.es=s.es;px()}return}
  else if(a=='erase'){E.erase=E.erase?0:1;if(E.erase&&E.tl==='pick')E.tl='pen';px();return}
+ else if(a=='colpick'){const p=$('#edcolpanel');if(p){p.hidden=!p.hidden}return}
 else if(a=='spex'){const ta=$('#spcode');if(ta){const code='W:'+E.sw+'\nB:'+E.sb+(aOut(E.aw)?'\nAW:'+E.aw:'')+(aOut(E.ab)?'\nAB:'+E.ab:'');ta.value=code;try{navigator.clipboard.writeText(code)}catch(e){}}return}
 else if(a=='spin'){Ehist.push(hSnap());const ta=$('#spcode');if(!ta)return;let raw=ta.value.trim();
 if((raw.length===256||raw.length===SPN)&&/^[0-9a-f.]+$/i.test(raw)){E[E.es=='w'?'sw':'sb']=up16to32(raw.toLowerCase());E[E.es=='w'?'aw':'ab']=FULLA;px();msg('Спрайт загружен (одна сторона)');return}
@@ -5869,7 +5923,22 @@ const setPx=(k,i,ch)=>{
  const el=$('#px')&&$('#px').children[i];
  if(el)el.style.background=pxBg(ch,al);
 };
-const pxAt=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',lim=SP-1,X=i%SP,Y=i/SP|0,pts=[[X,Y]];if(E.sy&1)pts.push([lim-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,lim-b]));pts.forEach(([a,b])=>setPx(k,b*SP+a,paintCol()))};
+const pxAt=(x,y)=>{
+ const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;
+ const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',lim=SP-1,X=i%SP,Y=i/SP|0;
+ const br=Math.max(1,Math.min(5,+(E.brush||1)));
+ const half=br>>1;
+ const base=[];
+ for(let dy=0;dy<br;dy++)for(let dx=0;dx<br;dx++){
+  const xx=X-half+dx,yy=Y-half+dy;
+  if(xx>=0&&yy>=0&&xx<=lim&&yy<=lim)base.push([xx,yy]);
+ }
+ const pts=new Set(base.map(p=>p[0]+','+p[1]));
+ if(E.sy&1)base.forEach(([a,b])=>pts.add((lim-a)+','+b));
+ if(E.sy&2)[...pts].forEach(key=>{const[a,b]=key.split(',').map(Number);pts.add(a+','+(lim-b))});
+ const ch=paintCol();
+ pts.forEach(key=>{const[a,b]=key.split(',').map(Number);setPx(k,b*SP+a,ch)});
+};
 $('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(netInGame()){toast({icon:'🔒',title:'Редактор позиции закрыт во время сетевой партии',ttl:3000});return}if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
 $('#bd').addEventListener('contextmenu',e=>e.preventDefault());
 /* отложенная кисть: не красим в pointerdown — иначе второй палец оставляет «точку» */
@@ -6685,7 +6754,7 @@ const uiSwatches=()=>{
 U.set=()=>`${accProfileCard()}
 <section class="card" style="--hue:#a78bfa">${cardH('🔊','Звук')}${tglB('snd',S.snd,'Звуки игры',S.snd?'Включены':'Выключены')}<div class="sub">Какой звук на что</div>${soundGrid()}</section>
 <section class="card" style="--hue:#fbbf24">${cardH('✨','Графика')}${tglB('rtx',S.rtx,'RTX: свет и тени','Свет сверху, отражённые тени фигур и мягкие блики')}</section>
-<section class="card" style="--hue:#f472b6">${cardH('🎨','Цвета')}<div class="sub">Доска</div>${boardSwatches()}<div class="sub">Интерфейс</div>${uiSwatches()}</section>
+<section class="card" style="--hue:#f472b6">${cardH('🎨','Цвета')}<div class="sub">Доска</div>${boardSwatches()}<div class="sub">Интерфейс</div>${uiSwatches()}<div class="sub">Фон редактора фигуры</div>${pxBgBar()}</section>
 <section class="card" style="--hue:#38bdf8">${cardH('🖼','Аватарки')}${avatarBody()}</section>
 <section class="card" style="--hue:#38bdf8">${cardH('📡','Сервер связи')}<p class="hint">Профиль, друзья и приглашения работают через этот адрес. Задай адрес своего сервера (Cloudflare Worker mc-signal). Пусто — публичный сервер PeerJS.</p><label class="fld wide"><span>Адрес сервера</span><input id="sigin" type="text" value="${esc(sigGet())}" placeholder="mc-signal.ваш-ник.workers.dev" autocapitalize="off" autocomplete="off"></label><div class="row"><button type="button" data-a="sigcheck" class="prim">Проверить</button><button type="button" data-a="sigclear">Сбросить</button></div><p id="sigstat" class="hint"></p></section>
 <section class="card" style="--hue:#a78bfa">${cardH('🤖','Нейросеть')}${aiSettings()}</section>`;
@@ -6744,19 +6813,13 @@ function form(){
 <section class="ed-sec" data-s="look" style="--hue:#f472b6">
 <label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
 <div class="sub">Рисунок</div>
-${edToolBar()}
-${edSideBar()}
-<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
-${pxBgBar()}
-<div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
-<div id="pl" class="row" style="gap:6px"></div>
-<div class="row"><button data-a="sy" data-v="1" class="sm">Симметрия</button><button data-a="sy" data-v="2" class="sm">Симметрия</button><button data-a="eundo" class="sm" title="Отменить последнее действие">Отмена</button><button data-a="clx" class="sm danger">Очистить сторону</button></div>
-<div class="sub">Прозрачность кисти</div>
-<div class="row" style="align-items:center;flex-wrap:nowrap;margin:4px 0"><input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:60px;accent-color:var(--acc)"><b id="trv" style="min-width:3.5em;text-align:right">0%</b><button type="button" data-a="trmanual" class="sm" title="Ввести вручную">✎</button></div>
-<div id="trmanualwrap" hidden style="margin:4px 0 8px"><label style="display:flex;align-items:center;gap:8px;margin:0">Прозрачность, % <input type="number" id="trmanual" min="0" max="100" step="1" inputmode="numeric" style="width:90px"> <span class="hint">0–100</span></label></div>
-<p class="hint">0% — непрозрачно, 100% — полностью прозрачно. Полупрозрачные пиксели в режиме «RTX» дают цветную стеклянную тень.</p>
-<div class="row"><label class="btn sm" style="margin:0">Загрузить PNG<input type="file" accept="image/*" id="fl" hidden></label></div>
-<details class="fold" id="foldsp" ${foldOpen('foldsp')}><summary>Код спрайта</summary><div class="fold-b"><p class="hint">Обе стороны сразу (W: и B:). Можно отправить любой нейросети.</p><textarea id="spcode" rows="3" placeholder="Здесь появится / вставьте код спрайта"></textarea><div class="row"><button data-a="spex" class="sm">Экспорт</button><button data-a="spin" class="sm">Импорт</button></div></div></details>
+<div class="ed-prev-row">
+ <div id="prevwrap" class="prevwrap" title="Превью фигуры">
+  <img id="edprev" class="edprev" alt="preview" draggable="false">
+ </div>
+ <button type="button" data-a="pxz" data-v="fs" class="ico ed-open" title="Рисовать">${EDICO.pen}</button>
+</div>
+<details class="fold" id="foldsp" ${foldOpen('foldsp')}><summary>Код спрайта</summary><div class="fold-b"><textarea id="spcode" rows="3" placeholder="Код спрайта"></textarea><div class="row"><button data-a="spex" class="sm">Экспорт</button><button data-a="spin" class="sm">Импорт</button></div></div></details>
 </section>
 
 <section class="ed-sec" data-s="moves" style="--hue:#818cf8">
@@ -6892,7 +6955,8 @@ document.addEventListener('click',e=>{
  }
  if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
 },true);
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){pxBgSet(t.value);}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){pxBgSet(t.value);}if(t.id==='brush'||t.getAttribute('data-k')==='brush'){if(E){E.brush=+t.value||1;const b=$('#brushv');if(b)b.textContent=E.brush}}if(t.id==='trs'||t.getAttribute('data-k')==='tr'){if(E){E.tr=+t.value||0;const b=$('#trv');if(b)b.textContent=(+E.tr||0)+'%'}}});
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='brush'||t.getAttribute('data-k')==='brush'){if(E){E.brush=+t.value||1;const b=$('#brushv');if(b)b.textContent=E.brush}}if(t.id==='trs'||t.getAttribute('data-k')==='tr'){if(E){E.tr=+t.value||0;const b=$('#trv');if(b)b.textContent=(+E.tr||0)+'%'}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PXV&&PXV.fs){pxFsClose();return}if(SHEET)sheetClose()}});
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
