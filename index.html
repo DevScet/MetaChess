@@ -292,13 +292,15 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 /* полноэкранный редактор спрайта */
 
 .pxbg-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
-.pxbg-sw{width:28px;height:28px;border-radius:8px;border:2px solid rgba(148,163,255,.3);padding:0;cursor:pointer;box-sizing:border-box;background-clip:padding-box}
+.pxbg-sw{display:inline-block;width:28px;height:28px;border-radius:8px;border:2px solid rgba(148,163,255,.35);padding:0;cursor:pointer;box-sizing:border-box;flex-shrink:0;background-image:none!important;vertical-align:middle}
 .pxbg-sw.on{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
-.pxbg-custom{padding:0;min-width:28px;-webkit-appearance:none;appearance:none}
+.pxbg-custom{padding:0;min-width:28px;width:28px;height:28px;-webkit-appearance:none;appearance:none;border-radius:8px;overflow:hidden;background:transparent}
 .pxbg-custom::-webkit-color-swatch-wrapper{padding:0}
 .pxbg-custom::-webkit-color-swatch{border:none;border-radius:6px}
+.pxbg-custom::-moz-color-swatch{border:none;border-radius:6px}
 #pxfs .pxfs-bg{flex-shrink:0}
 #pxfs .pxbg-row{margin:0}
+#pxwrap.pxwrap,#pxfswrap.pxwrap{background-color:var(--pxbg,#1a1f2e)}
 #pxfs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(6,10,20,.97);
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
@@ -315,7 +317,7 @@ button,.btn{font:inherit;font-size:15px;padding:9px 13px;border-radius:10px;bord
 #pxfs #pxfswrap.pxwrap{flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;min-height:0;margin:0!important;border-radius:14px;border:1px solid rgba(148,163,255,.3);background:rgba(12,18,36,.8)}
 #pxfs .pxfs-hint{flex-shrink:0;font-size:12px;opacity:.7;text-align:center;padding:2px 0 4px}
 
-.px{display:grid!important;gap:0!important;touch-action:none;user-select:none;-webkit-user-select:none;background:#1a1f2e;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-sizing:border-box;position:absolute;left:0;top:0}
+.px{display:grid!important;gap:0!important;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-sizing:border-box;position:absolute;left:0;top:0;background-color:var(--pxbg,#1a1f2e)!important}
 .pxc{aspect-ratio:1/1!important;width:100%!important;height:100%!important;min-width:0;min-height:0;box-sizing:border-box;box-shadow:inset 0 0 0 .5px rgba(128,128,128,.35);cursor:crosshair}
 .sw{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:var(--card)}
 .sw.s{outline:3px solid var(--sel)}
@@ -2685,15 +2687,43 @@ function pxTool(i){
  region.forEach(j=>{const X=j%SP,Y=j/SP|0,pts=[[X,Y]];if(E.sy&1)pts.push([lim-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,lim-b]));pts.forEach(([a,b])=>all.add(b*SP+a))});
  all.forEach(j=>setPx(k,j,E.col));
 }
-const PXBG_PRESETS=[['Тёмный','#1a1f2e'],['Серый','#4b5568'],['Светлый','#d1d5db'],['Белый','#f3f4f6'],['Зелёный','#14532d'],['Синий','#1e3a5f']];
+const PXBG_PRESETS=[['Тёмный','#1a1f2e'],['Серый','#6b7280'],['Светлый','#d1d5db'],['Белый','#f8fafc'],['Зелёный','#166534'],['Синий','#1d4ed8']];
+function pxBgVal(){return (S.pxbg&&/^#[0-9a-fA-F]{6}$/.test(S.pxbg))?S.pxbg.toLowerCase():'#1a1f2e'}
+function pxApplyBg(){
+ const bg=pxBgVal(),g=pxCell?pxCell():10;
+ const el=$('#px'),w=typeof pxWrap==='function'?pxWrap():$('#pxwrap');
+ if(el){
+  el.style.setProperty('--pxbg',bg);
+  el.style.setProperty('background-color',bg,'important');
+  el.style.backgroundImage='linear-gradient(45deg,rgba(128,128,128,.22) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.22) 75%),linear-gradient(45deg,rgba(128,128,128,.22) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.22) 75%)';
+  el.style.backgroundSize='calc(2 * var(--gc,'+g+'px)) calc(2 * var(--gc,'+g+'px))';
+  el.style.backgroundPosition='0 0,var(--gc,'+g+'px) var(--gc,'+g+'px)';
+ }
+ if(w){w.style.setProperty('--pxbg',bg);w.style.backgroundColor=bg}
+}
 function pxBgCss(gc){
- const bg=S.pxbg||'#1a1f2e';
- const g=gc||10;
- return 'background-color:'+bg+';background-image:linear-gradient(45deg,rgba(128,128,128,.18) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.18) 75%),linear-gradient(45deg,rgba(128,128,128,.18) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.18) 75%);background-size:calc(2 * var(--gc,'+g+'px)) calc(2 * var(--gc,'+g+'px));background-position:0 0,var(--gc,'+g+'px) var(--gc,'+g+'px)';
+ const bg=pxBgVal(),g=gc||10;
+ return 'background-color:'+bg+';--pxbg:'+bg+';background-image:linear-gradient(45deg,rgba(128,128,128,.22) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.22) 75%),linear-gradient(45deg,rgba(128,128,128,.22) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.22) 75%);background-size:calc(2 * var(--gc,'+g+'px)) calc(2 * var(--gc,'+g+'px));background-position:0 0,var(--gc,'+g+'px) var(--gc,'+g+'px)';
 }
 function pxBgBar(){
- const cur=(S.pxbg||'#1a1f2e').toLowerCase();
- return '<div class="pxbg-row" title="Фон холста"><span class="hint" style="margin:0">Фон</span>'+PXBG_PRESETS.map(([n,c])=>'<button type="button" data-a="pxbg" data-v="'+c+'" class="pxbg-sw'+(cur===c?' on':'')+'" style="background:'+c+'" title="'+n+'"></button>').join('')+'<input type="color" data-a="pxbgc" class="pxbg-sw pxbg-custom" value="'+(S.pxbg||'#1a1f2e')+'" title="Свой цвет"></div>';
+ const cur=pxBgVal();
+ const preset=PXBG_PRESETS.some(([,c])=>c.toLowerCase()===cur);
+ return '<div class="pxbg-row"><span class="hint" style="margin:0">Фон</span>'+PXBG_PRESETS.map(([n,c])=>{
+  const on=c.toLowerCase()===cur?' on':'';
+  return '<span role="button" tabindex="0" data-a="pxbg" data-v="'+c+'" class="pxbg-sw'+on+'" style="background-color:'+c+' !important;background-image:none !important" title="'+n+'"></span>';
+ }).join('')+'<input type="color" data-a="pxbgc" class="pxbg-sw pxbg-custom'+(preset?'':' on')+'" value="'+cur+'" title="Свой цвет"></div>';
+}
+function pxBgSet(c){
+ if(!c)return;
+ c=String(c).trim();
+ if(c[0]!=='#')c='#'+c;
+ if(!/^#[0-9a-fA-F]{6}$/.test(c))return;
+ S.pxbg=c.toLowerCase();
+ try{save()}catch(e){}
+ pxApplyBg();
+ document.querySelectorAll('.pxbg-row').forEach(row=>{row.outerHTML=pxBgBar()});
+ /* если px() перерисует сетку — фон всё равно через --pxbg */
+ const el=$('#px');if(el)el.style.setProperty('--pxbg',S.pxbg);
 }
 const PXV={tx:0,ty:0,sc:1,hand:0,fs:0};
 /* счётчик пальцев над редактором спрайта — при ≥2 рисование отключается */
@@ -2852,6 +2882,7 @@ function px(){
  el.innerHTML=[...spr].map((c,i)=>'<b class="pxc" data-i="'+i+'" style="background:'+pxBg(c,alphaAt(alStr,i))+';width:var(--gc,'+gc+'px);height:var(--gc,'+gc+'px)"></b>').join('');
  bindPxGestures();
  pxApply();
+ pxApplyBg();
  const palHtml=[...'0123456789abcdef.'].map(c=>'<b class="sw'+(E.col==c?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+(c=='.'?'transparent':PAL[parseInt(c,16)])+'">'+(c=='.'?(typeof ERA!=='undefined'?ERA:''):'')+'</b>').join('');
  const pl=$('#pl');if(pl)pl.innerHTML=palHtml;
  const fsp=$('#pxfspal');if(fsp)fsp.innerHTML=palHtml;
@@ -5599,7 +5630,7 @@ document.addEventListener('click',e=>{
  else if(a=='avclear'){if(v==='me'){S.avMe=null;S.avMeEmoji=null;try{accPushProfile()}catch(e){}}else{S.avAI=null;S.avAIEmoji=null}save();render();return}
  else if(a=='gz'){if(!E)return;gvBtn(t.dataset.q,v);return}
  else if(a=='pxz'){if(!E)return;if(v==='in')pxZoom(1.25);else if(v==='out')pxZoom(1/1.25);else if(v==='c'){PXV.tx=0;PXV.ty=0;PXV.sc=PXV.fs?1.2:1;pxApply()}else if(v==='hand'){PXV.hand=!PXV.hand;document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand))}else if(v==='fs'){pxFsOpen()}else if(v==='fsx'){pxFsClose()}return}
- else if(a=='pxbg'){S.pxbg=v||'#1a1f2e';try{save()}catch(e){}px();if(PXV.fs){const bar=document.querySelector('#pxfs .pxfs-bg');if(bar)bar.innerHTML=pxBgBar()}return}
+ else if(a=='pxbg'){pxBgSet(v);return}
  else if(a=='aival'){estimatePieceValue();return}
  else if(a=='aitest'){aiTest();return}
  else if(a=='aipreset'){const q=$('#aipreset')?.value||'zveno';const p=AI_PRESETS[q]||AI_PRESETS.custom;S.ai.preset=q;S.ai.url=p.url;S.ai.model=p.model;save();render();return}
@@ -6812,7 +6843,7 @@ document.addEventListener('click',e=>{
  }
  if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
 },true);
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){S.pxbg=t.value||'#1a1f2e';try{save()}catch(x){}px();if(PXV.fs){const bar=document.querySelector('#pxfs .pxfs-bg');if(bar)bar.innerHTML=pxBgBar()}}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){pxBgSet(t.value);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PXV&&PXV.fs){pxFsClose();return}if(SHEET)sheetClose()}});
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
