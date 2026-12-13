@@ -321,6 +321,23 @@ button.col-swatch{width:46px;height:46px;min-width:46px;border:2px solid #fff!im
 
 
 #pxfs 
+
+.edsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:28px}
+.edsum .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(99,102,241,.15);border:1px solid var(--line);font-size:12px;font-weight:700}
+.ed-prev-block{display:flex;flex-direction:column;gap:10px;margin:8px 0 12px;width:100%}
+.prev-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prevwrap{width:100%!important;max-width:100%!important;aspect-ratio:1/1!important;height:auto!important;border-radius:16px;border:1px solid var(--line);background:#0a0e18;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;position:relative;box-sizing:border-box}
+.edprev{width:72%!important;height:72%!important;max-width:280px;max-height:280px;image-rendering:pixelated;transform-origin:center center}
+.dd{position:relative;flex:1;min-width:160px}
+.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;text-align:left;font-weight:700}
+.dd-caret{font-size:10px;opacity:.75}
+.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(12,18,36,.98);border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.dd-menu[hidden]{display:none!important}
+.dd-opt{width:100%;text-align:left;border-radius:8px;padding:10px 12px;background:transparent;border:none}
+.dd-opt.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.col-custom{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;opacity:.9}
+.col-custom input[type=color]{width:36px;height:36px;border:2px solid #fff;border-radius:10px;padding:0;background:transparent;cursor:pointer}
+button.col-swatch{background-image:none!important}
 .ctl-row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
 .ctl-row .ctl-lab{min-width:4.5em;font-weight:800}
 .ctl-row select{flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1020;color:var(--fg)}
@@ -2735,6 +2752,8 @@ const EDICO={
  pawnB:'<svg viewBox="0 0 100 100" width="26" height="26"><g transform="translate(50 50)"><circle cx="0" cy="-16" r="9" fill="#0f172a" stroke="#64748b" stroke-width="2"/><rect x="-10" y="-7" width="26" height="4" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/><path d="M-6-3C-12 9-15 14-16 19L16 19C15 14 12 9 6-3Z" fill="#0f172a" stroke="#64748b" stroke-width="1"/><rect x="-20" y="19" width="40" height="6" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/></g></svg>'
 };
 function paintCol(){return (E&&E.erase)?'.':(E&&E.col!=null?E.col:'.')}
+function colCss(){if(!E||E.erase)return'#333';const i=parseInt(String(E.col),16);return(Number.isFinite(i)&&PAL[i])?PAL[i]:'#888'}
+function nearestPal(hex){hex=String(hex||'#888').replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const r=parseInt(hex.slice(0,2),16)||0,g=parseInt(hex.slice(2,4),16)||0,b=parseInt(hex.slice(4,6),16)||0;let best=0,m=1e15;PAL.forEach((q,j)=>{const e=[1,3,5].reduce((s,o,n)=>s+( [r,g,b][n]-parseInt(q.slice(o,o+2),16))**2,0);if(e<m){m=e;best=j}});return best.toString(16)}
 function edToolBar(){
  if(!E)return '';
  const on=v=>E.tl===v?' on':'';
@@ -2762,9 +2781,10 @@ function edSideBar(){
 }
 function edColPanel(){
  if(!E)return '';
- return '<div class="ed-colpanel" id="edcolpanel" hidden>'+[...'0123456789abcdef'].map(c=>
-  '<b class="sw'+(E.col==c&&!E.erase?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+PAL[parseInt(c,16)]+'"></b>'
- ).join('')+'</div>';
+ return '<div class="ed-colpanel" id="edcolpanel" hidden>'+
+  [...'0123456789abcdef'].map(c=>'<b class="sw'+(E.col==c&&!E.erase?' s':'')+'" data-a="col" data-v="'+c+'" style="background:'+PAL[parseInt(c,16)]+'"></b>').join('')+
+  '<label class="col-custom" title="Свой цвет"><input type="color" id="colcustom" value="'+(colCss()==='#333'?'#888888':colCss())+'"/><span>Свой</span></label>'+
+  '</div>';
 }
 
 /* E.tr = прозрачность кисти 0..100 (проценты); alpha кисти = 1 - tr/100 */
@@ -2961,7 +2981,7 @@ function pxFsOpen(){
    <button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button>
    <button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button>
    <button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button>
-   <button type="button" data-a="pxz" data-v="hand" title="Сдвиг" class="pxhand">✋</button>
+   <button type="button" data-a="pxz" data-v="hand" title="Сдвиг" class="pxhand ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/><path d="M3 12h18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg></button>
   </div>
   <div class="ed-tools">
    <button type="button" data-a="tl" data-v="pen" class="ico${E.tl==='pen'?' on':''}" title="Кисть">${EDICO.pen}</button>
@@ -3013,7 +3033,7 @@ function px(){
  document.querySelectorAll('[data-a=sy]').forEach(b=>b.classList.toggle('on',!!(E.sy&+b.dataset.v)));
  document.querySelectorAll('[data-a=tl]').forEach(b=>b.classList.toggle('on',b.dataset.v==E.tl));
  document.querySelectorAll('[data-a=erase]').forEach(b=>b.classList.toggle('on',!!E.erase));
- document.querySelectorAll('.col-swatch').forEach(b=>{b.style.background=E.erase?'#333':(PAL[parseInt(E.col,16)]||'#888')});
+ document.querySelectorAll('.col-swatch').forEach(b=>{const c=colCss();b.style.setProperty('background',c,'important');b.style.setProperty('background-color',c,'important');b.style.setProperty('background-image','none','important');});
  document.querySelectorAll('.pxhand').forEach(b=>b.classList.toggle('on',!!PXV.hand));
  const tv=$('#trv');if(tv)tv.textContent=trPct()+'%';
  const sl=$('#trs');if(sl&&document.activeElement!==sl)sl.value=trPct();
@@ -3081,7 +3101,7 @@ const form_OLD=()=>`<label>Название<input type="text" data-k="name" maxl
 <p class="hint" style="margin:2px 0 8px">Точность 1%. 0% — непрозрачно, 100% — полностью прозрачно. Применяется к новым штрихам.</p>
 <p class="hint">Полупрозрачные пиксели в режиме «RTX: свет и тени» отбрасывают цветную стеклянную тень.</p>
 
-<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
+<div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/><path d="M3 12h18"/><path d="M8 7l4-4 4 4"/><path d="M8 17l4 4 4-4"/></svg></button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
 ${pxBgBar()}
 <div id="pxwrap" class="pxwrap"><div id="px" class="px"></div></div>
 <div id="pl" class="row" style="gap:6px"></div>
@@ -3195,10 +3215,14 @@ return `<button type="button" data-a="uicustom" class="bp bp-edit${custom?' on':
 ${avatarSettings()}${aiSettings()}`,
 play:()=>`<p class="hint">Управление сторонами (локально / боты / нейросеть). В сети места выбираются в блоке «Игра по сети» внизу.</p>
 <div class="row"><button data-a="flip" class="${S.flip?'on':''}">Перевернуть доску</button><button data-a="duo" class="${S.duo?'on':''}">Вдвоём: чёрные вверх ногами</button></div>
-${playersList().map(c=>`<div class="ctl-row"><span class="ctl-lab">${esc(colName(c))}</span>
-<select data-ctl="${c}">${['h','p','s','sf','a'].map(k=>`<option value="${k}" ${(S.ctl[c]||'h')==k?'selected':''}>${CN[k]}</option>`).join('')}</select>
-${(S.ctl[c]||'h')==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="ico sm-pen" title="Сложность Stockfish">✎</button><span class="hint ctl-sf">сила ${S.sfSkill??10}/20</span>`:''}
-</div>`).join('')}
+${playersList().map(c=>{
+ const cur=S.ctl[c]||'h';
+ const opts=['h','p','s','sf','a'].map(k=>`<button type="button" data-a="ctl" data-v="${c}:${k}" class="dd-opt${cur==k?' on':''}">${CN[k]}</button>`).join('');
+ return `<div class="ctl-row"><span class="ctl-lab">${esc(colName(c))}</span>
+ <div class="dd" data-dd="${c}"><button type="button" class="dd-btn" data-a="ddtog" data-v="${c}"><span>${CN[cur]}</span><span class="dd-caret">▼</span></button>
+ <div class="dd-menu" hidden>${opts}</div></div>
+ ${cur==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="sm">✎ ${S.sfSkill??10}/20</button>`:''}</div>`;
+}).join('')}
 <div class="row"><button data-a="new">Новая игра</button>
 <button data-a="savepos">Сохранить позицию в папку</button></div>
 
@@ -5893,6 +5917,7 @@ S.ai={...AI_DEF};save();render()}return}
  else if(a=='snd'){S.snd=S.snd?0:1;save()}
   else if(a=='rtx'){S.rtx=S.rtx?0:1;save()}
  else if(a=='ctl'){const[c,k]=v.split(':');S.ctl[c]=k;linkPlay=0;if(k!='h')S.paused=1;save();render();if(cur==REC.length-1)botCheck()}
+ else if(a=='ddtog'){document.querySelectorAll('.dd-menu').forEach(m=>{if(m.parentElement&&m.parentElement.getAttribute('data-dd')===v)m.hidden=!m.hidden;else m.hidden=true});return}
  else if(a=='sfset'){
   const cur=Math.max(0,Math.min(20,+(S.sfSkill!=null?S.sfSkill:10)));
   const t=prompt('Сложность Stockfish (0 — слабее, 20 — сильнее). Сейчас: '+cur, String(cur));
@@ -5934,7 +5959,7 @@ S.ai={...AI_DEF};save();render()}return}
  else if(a=='cx'){if(PXV.fs)pxFsClose();E=null}
  else if(a=='cell'){const o=E[t.dataset.q],k=t.dataset.x+','+t.dataset.y,n=((o[k]||0)+1)%3;n?o[k]=n:delete o[k];t.className='gc'+(n?' on':'');t.textContent=n==1?'●':n==2?'∞':'';return}
  else if(a=='pre'){const d=P[v];E.g=fromM(d.m);E.h=fromM(d.cm);E.sep=d.cm?1:0;E.pw=d.pw||0;fill();return}
- else if(a=='es'){E.es=v;if(PXV.fs)px();else edPrev();return}
+ else if(a=='es'){E.es=v;if(PXV&&PXV.fs)px();else{try{edPrev()}catch(e){}}try{edSum()}catch(e){}return}
  else if(a=='col'){E.col=v;E.erase=0;const p=$('#edcolpanel');if(p)p.hidden=true;px();return}
  else if(a=='tl'){E.tl=v;px();return}
  else if(a=='uic'){S.ui=v;theme();save()}
@@ -6907,7 +6932,16 @@ U.set=()=>`${accProfileCard()}
 /* --- Игра --- */
 U.play=()=>{
  const pl=playersList();
- const rows=pl.map(c=>`<div class="pl-row"><div class="pl-h"><span class="cdot c-${c}"></span><b>${esc(colName(c))}</b></div><div class="seg full sm">${['h','p','s','sf','a'].map(k=>`<button type="button" data-a="ctl" data-v="${c}:${k}" class="${(S.ctl[c]||'h')==k?'on':''}">${CN_SHORT[k]}</button>`).join('')}${(S.ctl[c]||'')==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="sm" title="Сложность SF">✎ ${S.sfSkill??10}/20</button>`:''}</div></div>`).join('');
+ const rows=pl.map(c=>{
+ const cur=S.ctl[c]||'h';
+ const opts=['h','p','s','sf','a'].map(k=>`<button type="button" role="option" data-a="ctl" data-v="${c}:${k}" class="dd-opt${cur==k?' on':''}">${CN[k]||CN_SHORT[k]}</button>`).join('');
+ const sfBtn=cur==='sf'?`<button type="button" data-a="sfset" data-v="${c}" class="sm dd-sf" title="Сложность Stockfish">✎ ${S.sfSkill??10}/20</button>`:'';
+ return `<div class="pl-row"><div class="pl-h"><span class="cdot c-${c}"></span><b>${esc(colName(c))}</b></div>
+ <div class="dd" data-dd="${c}">
+  <button type="button" class="dd-btn" data-a="ddtog" data-v="${c}"><span>${CN[cur]||cur}</span><span class="dd-caret">▼</span></button>
+  <div class="dd-menu" hidden>${opts}</div>
+ </div>${sfBtn}</div>`;
+}).join('');
  return `<section class="card" style="--hue:#818cf8">${cardH('♟','Партия')}
 <div class="sub">Кто играет</div>${rows}
 <div class="sub">Вид доски</div>
@@ -6952,28 +6986,28 @@ function form(){
  E.sec=E.sec||'look';
  const T=(id,ic,t)=>`<button type="button" data-a="edsec" data-v="${id}" class="${E.sec==id?'on':''}"><span>${ic}</span>${t}</button>`;
  return `<div class="ed" data-sec="${E.sec}">
-<div class="ed-head"><div class="ed-prev" id="edprev"></div><div class="ed-meta"><input type="text" class="ed-name" data-k="name" maxlength="20" placeholder="Название фигуры"><div id="edsum"></div></div></div>
+<div class="ed-head"><div class="ed-meta"><input type="text" class="ed-name" data-k="name" maxlength="20" placeholder="Название фигуры"><div id="edsum" class="edsum"></div></div></div>
 <div class="seg scroll ed-tabs">${T('look','🎨','Вид')}${T('moves','↗','Ходы')}${T('role','👑','Роль')}${T('lives','❤','Жизни')}${T('events','⚡','События')}${T('skills','✨','Умения')}</div>
 
 <section class="ed-sec" data-s="look" style="--hue:#f472b6">
 <label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
 <div class="sub">Рисунок</div>
-<div class="ed-prev-row">
- <div class="prev-col">
+<div class="ed-prev-block">
+ <div class="prev-toolbar">
   <div class="seg prev-side">
    <button type="button" data-a="es" data-v="w" class="${E.es==='w'?'on':''}" title="Белая">${EDICO.pawnW}</button>
    <button type="button" data-a="es" data-v="b" class="${E.es==='b'?'on':''}" title="Чёрная">${EDICO.pawnB}</button>
-  </div>
-  <div id="prevwrap" class="prevwrap" title="Двигай и щипай — без рисования">
-   <img id="edprev" class="edprev" alt="" draggable="false">
   </div>
   <div class="prev-zoom">
    <button type="button" data-a="prevz" data-v="out" title="Отдалить">−</button>
    <button type="button" data-a="prevz" data-v="in" title="Приблизить">+</button>
    <button type="button" data-a="prevz" data-v="c" title="Сброс">⊙</button>
   </div>
+  <button type="button" data-a="pxz" data-v="fs" class="ico ed-open" title="Рисовать">${EDICO.pen}</button>
  </div>
- <button type="button" data-a="pxz" data-v="fs" class="ico ed-open" title="Рисовать">${EDICO.pen}</button>
+ <div id="prevwrap" class="prevwrap" title="Просмотр: зум и сдвиг">
+  <canvas id="edprev" class="edprev" width="128" height="128"></canvas>
+ </div>
 </div>
 <details class="fold" id="foldsp" ${foldOpen('foldsp')}><summary>Код спрайта</summary><div class="fold-b"><textarea id="spcode" rows="3" placeholder="Код спрайта"></textarea><div class="row"><button data-a="spex" class="sm">Экспорт</button><button data-a="spin" class="sm">Импорт</button></div></div></details>
 </section>
@@ -7058,30 +7092,31 @@ function edVis(){
 }
 function edPrev(){
  if(!E)return;
- let cv=$('#edprev');
- if(cv&&cv.tagName==='IMG'){
-  const n=document.createElement('canvas');n.id='edprev';n.className='edprev';
+ let cv=document.getElementById('edprev');
+ if(!cv)return;
+ if(cv.tagName==='IMG'){
+  const n=document.createElement('canvas');
+  n.id='edprev';n.className='edprev';
   cv.replaceWith(n);cv=n;
  }
- if(!cv)return;
  const side=E.es==='b'?'b':'w';
  const spr=up16to32((side==='w'?E.sw:E.sb)||BL);
  const al=aEnsure(side==='w'?E.aw:E.ab);
- const scale=4; /* 32*4=128 */
- cv.width=SP*scale;cv.height=SP*scale;
+ const scale=Math.max(2, Math.floor(128/SP));
+ const px=SP*scale;
+ cv.width=px;cv.height=px;
  const ctx=cv.getContext('2d');
- ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.clearRect(0,0,px,px);
  ctx.imageSmoothingEnabled=false;
  for(let i=0;i<SPN;i++){
   if(spr[i]==='.')continue;
   const a=alphaAt(al,i);if(a<=0)continue;
-  const col=PAL[parseInt(spr[i],16)]||'#888';
-  const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16);
-  ctx.fillStyle=`rgba(${r},${g},${b},${a})`;
-  const x=i%SP,y=(i/SP)|0;
-  ctx.fillRect(x*scale,y*scale,scale,scale);
+  const hex=PAL[parseInt(spr[i],16)]||'#888';
+  const R=parseInt(hex.slice(1,3),16),G=parseInt(hex.slice(3,5),16),B=parseInt(hex.slice(5,7),16);
+  ctx.fillStyle='rgba('+R+','+G+','+B+','+a+')';
+  ctx.fillRect((i%SP)*scale,((i/SP)|0)*scale,scale,scale);
  }
- cv.style.transform=`translate(${PREV.tx}px,${PREV.ty}px) scale(${PREV.sc})`;
+ cv.style.transform='translate('+PREV.tx+'px,'+PREV.ty+'px) scale('+PREV.sc+')';
  document.querySelectorAll('.prev-side [data-a=es]').forEach(b=>b.classList.toggle('on',b.dataset.v===E.es));
  try{bindPrevGestures()}catch(e){}
 }
@@ -7172,7 +7207,7 @@ document.addEventListener('click',e=>{
  if(E&&el.closest('#ui .ed'))setTimeout(()=>{edSum();edVis()},0);
 },true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.getAttribute)return;if(t.getAttribute('data-a')==='pxbgc'){pxBgSet(t.value);}if(t.id==='brush'||t.getAttribute('data-k')==='brush'){if(E){E.brush=+t.value||1;const b=$('#brushv');if(b)b.textContent=E.brush}}if(t.id==='trs'||t.getAttribute('data-k')==='tr'){if(E){E.tr=+t.value||0;const b=$('#trv');if(b)b.textContent=(+E.tr||0)+'%'}}});
-document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='brush'||t.getAttribute('data-k')==='brush'){if(E){E.brush=+t.value||1;const b=$('#brushv');if(b)b.textContent=E.brush}}if(t.id==='trs'||t.getAttribute('data-k')==='tr'){if(E){E.tr=+t.value||0;const b=$('#trv');if(b)b.textContent=(+E.tr||0)+'%'}}});
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='colcustom'&&E){E.col=nearestPal(t.value);E.erase=0;const p=$('#edcolpanel');if(p)p.hidden=true;px();return}if(t.id==='brush'||t.getAttribute('data-k')==='brush'){if(E){E.brush=+t.value||1;const b=$('#brushv');if(b)b.textContent=E.brush}}if(t.id==='trs'||t.getAttribute('data-k')==='tr'){if(E){E.tr=+t.value||0;const b=$('#trv');if(b)b.textContent=(+E.tr||0)+'%'}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(PXV&&PXV.fs){pxFsClose();return}if(SHEET)sheetClose()}});
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(E&&e.target&&e.target.closest&&e.target.closest('#ui .ed')){edVis();edSum()}}));
 document.addEventListener('pointerup',()=>{if(E)edPrevSoon()});
