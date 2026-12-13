@@ -2697,13 +2697,13 @@ function pxBgBar(){
 }
 const PXV={tx:0,ty:0,sc:1,hand:0,fs:0};
 /* счётчик пальцев над редактором спрайта — при ≥2 рисование отключается */
-let _pxTouch=0;
+let _pxTouch=0,_pxPend=null;
 document.addEventListener('pointerdown',e=>{
  if(!E)return;
  const w=typeof pxWrap==='function'?pxWrap():$('#pxwrap');
  if(!w||!w.contains(e.target))return;
  _pxTouch++;
- if(_pxTouch>=2)pp=0;
+ if(_pxTouch>=2){pp=0;_pxPend=null}
 },{capture:true});
 document.addEventListener('pointerup',e=>{if(_pxTouch>0)_pxTouch--},{capture:true});
 document.addEventListener('pointercancel',e=>{if(_pxTouch>0)_pxTouch--},{capture:true});
@@ -2819,8 +2819,7 @@ function pxFsOpen(){
  </div>
  <div class="pxfs-pal" id="pxfspal"></div>
  <div class="pxfs-bg">${pxBgBar()}</div>
- <div id="pxfswrap" class="pxwrap"></div>
- <div class="pxfs-hint">Щипок / колесо — масштаб · ✋ или Shift — сдвиг · два пальца не рисуют</div>`;
+ <div id="pxfswrap" class="pxwrap"></div>`;
  document.body.appendChild(fs);
  document.body.style.overflow='hidden';
  const wrap=$('#pxfswrap');
@@ -2919,7 +2918,6 @@ async function estimatePieceValue(){
 
 
 const form_OLD=()=>`<label>Название<input type="text" data-k="name" maxlength="20" style="display:block;width:100%"></label>
-<p class="hint">Рисунок 32×32. Белая и чёрная фигура рисуются отдельно. Старые 16×16 апскейлятся.</p>
 <div class="row"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button><button data-a="cp">Копия для другой стороны</button><button data-a="clx">Очистить</button></div>
 <div class="row"><button data-a="sy" data-v="1">Симметрия ↔</button><button data-a="sy" data-v="2">Симметрия ↕</button></div>
 <div class="row" style="align-items:center;flex-wrap:nowrap"><label style="display:flex;align-items:center;gap:8px;flex:1;margin:0;min-width:0">Прозрачность кисти <input type="range" min="0" max="100" step="1" id="trs" data-k="tr" style="flex:1;min-width:60px;accent-color:var(--acc)"> <b id="trv" style="min-width:3.5em;text-align:right">0%</b><button type="button" data-a="trmanual" title="Ввести прозрачность вручную" style="padding:5px 9px;min-width:34px">✎</button></label></div>
@@ -4073,13 +4071,15 @@ const aiSettings=()=>{
 <label>Провайдер<select id="aipreset" style="display:block;width:100%">${opts}</select></label>
 <div class="row"><button data-a="aipreset" class="on">Применить шаблон</button><button data-a="aireset">Сбросить</button></div>
 <p class="hint">${esc(ph.hint||'')}</p>
-<label>Адрес API <small class="hint">(можно base URL — /chat/completions добавится сам)</small>
-<input type="url" data-ai="url" value="${esc(S.ai.url)}" placeholder="https://api.zveno.ai/v1" style="display:block;width:100%"></label>
-<label>Модель<input type="text" data-ai="model" value="${esc(S.ai.model)}" placeholder="deepseek/deepseek-v4.1-flash-1017" style="display:block;width:100%"></label>
-<label>API-ключ<input id="aikey" type="password" data-ai="key" value="${esc(S.ai.key)}" autocomplete="off" style="display:block;width:100%" placeholder="Bearer-ключ из кабинета провайдера"></label>
+<label class="fld wide"><span>Адрес API</span>
+<input type="text" data-ai="url" value="${esc(S.ai.url)}" placeholder="https://api.zveno.ai/v1" autocomplete="off" spellcheck="false"></label>
+<label class="fld wide"><span>Модель</span>
+<input type="text" data-ai="model" value="${esc(S.ai.model)}" placeholder="deepseek/…" autocomplete="off" spellcheck="false"></label>
+<label class="fld wide"><span>API-ключ</span>
+<input id="aikey" type="password" data-ai="key" value="${esc(S.ai.key)}" autocomplete="off"></label>
 <button data-a="aishowkey">Показать / скрыть ключ</button>
-<label>CORS-прокси <small class="hint">нужен, если с GitHub Pages/телефона API режет CORS</small>
-<input type="url" data-ai="proxy" value="${esc(S.ai.proxy||'')}" placeholder="https://metachess-proxy.scet.workers.dev/?url=" style="display:block;width:100%"></label>
+<label class="fld wide"><span>CORS-прокси</span>
+<input type="text" data-ai="proxy" value="${esc(S.ai.proxy||'')}" placeholder="https://…/?url=" autocomplete="off" spellcheck="false"></label>
 <div class="row"><button type="button" data-a="aiproxy" data-v="https://metachess-proxy.scet.workers.dev/?url=">Поставить прокси</button><button type="button" data-a="aiproxy" data-v="">Без прокси</button></div>
 <label>Таймаут<select data-ai="timeout" style="display:block;width:100%">
 <option value="20000" ${+S.ai.timeout==20000?'selected':''}>20 с</option>
@@ -5793,12 +5793,37 @@ const setPx=(k,i,ch)=>{
 const pxAt=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t||!t.classList.contains('pxc'))return;const i=+t.dataset.i,k=E.es=='w'?'sw':'sb',lim=SP-1,X=i%SP,Y=i/SP|0,pts=[[X,Y]];if(E.sy&1)pts.push([lim-X,Y]);if(E.sy&2)pts.push(...pts.map(([a,b])=>[a,lim-b]));pts.forEach(([a,b])=>setPx(k,b*SP+a,E.col))};
 $('#bd').addEventListener('pointerdown',e=>{if(tab!='setup')return;if(netInGame()){toast({icon:'🔒',title:'Редактор позиции закрыт во время сетевой партии',ttl:3000});return}if(tool==='portal'||tool==='crystal')return;pushSH();paint=1;lastSq='';lp=seg(null,e.clientX,e.clientY,one);e.preventDefault()});
 $('#bd').addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('pointerdown',e=>{if(E&&e.target.classList&&e.target.classList.contains('pxc')){
- if(PXV.hand||_pxTouch>1){pp=0;return}
+/* отложенная кисть: не красим в pointerdown — иначе второй палец оставляет «точку» */
+document.addEventListener('pointerdown',e=>{
+ if(!E||!e.target.classList||!e.target.classList.contains('pxc'))return;
+ if(PXV.hand||_pxTouch>1){pp=0;_pxPend=null;return}
  e.preventDefault();
- if(E.tl=='pen'){Ehist.push(hSnap());pp=1;lp2=seg(null,e.clientX,e.clientY,pxAt)}else{if(_pxTouch>1)return;pxTool(+e.target.dataset.i)}
-}});
-document.addEventListener('pointermove',e=>{if(paint)lp=seg(lp,e.clientX,e.clientY,one);if(pp){if(_pxTouch>1){pp=0;return}lp2=seg(lp2,e.clientX,e.clientY,pxAt)}});
+ if(E.tl=='pen'){
+  _pxPend={x:e.clientX,y:e.clientY,id:e.pointerId,t:Date.now()};
+  pp=0;lp2=null;
+  return;
+ }
+ if(_pxTouch>1)return;
+ pxTool(+e.target.dataset.i);
+});
+document.addEventListener('pointermove',e=>{
+ if(!_pxPend||e.pointerId!==_pxPend.id)return;
+ if(_pxTouch>1){_pxPend=null;pp=0;return}
+ if(Math.hypot(e.clientX-_pxPend.x,e.clientY-_pxPend.y)<5)return;
+ /* начали вести линию одним пальцем */
+ if(!pp){Ehist.push(hSnap());pp=1;lp2=seg(null,_pxPend.x,_pxPend.y,pxAt)}
+ _pxPend=null;
+ lp2=seg(lp2,e.clientX,e.clientY,pxAt);
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+ if(!_pxPend||e.pointerId!==_pxPend.id)return;
+ const pend=_pxPend;_pxPend=null;
+ if(_pxTouch>1||PXV.hand)return;
+ /* короткий тап одним пальцем — одна клетка */
+ if(E&&E.tl=='pen'){Ehist.push(hSnap());pxAt(pend.x,pend.y)}
+});
+document.addEventListener('pointercancel',e=>{if(_pxPend&&e.pointerId===_pxPend.id)_pxPend=null});
+document.addEventListener('pointermove',e=>{if(paint)lp=seg(lp,e.clientX,e.clientY,one);if(pp){if(_pxTouch>1){pp=0;_pxPend=null;return}lp2=seg(lp2,e.clientX,e.clientY,pxAt)}});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{pp=0;if(paint){paint=0;save()}}));
 
 /* загрузка сохранений: фигуры, доски, настройки — но партия всегда стартует с базовой 8×8 */
@@ -6638,7 +6663,7 @@ function form(){
 
 <section class="ed-sec" data-s="look" style="--hue:#f472b6">
 <label class="fld wide"><span>Папка</span><select data-k="f">${S.fl.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
-<div class="sub">Рисунок 32×32 · белая и чёрная сторона отдельно. Старые 16×16 подтягиваются автоматически (1 пиксель → 2×2)</div>
+<div class="sub">Рисунок</div>
 <div class="row between"><div class="seg"><button data-a="es" data-v="w">Белая</button><button data-a="es" data-v="b">Чёрная</button></div><button data-a="cp" class="sm">Копия на другую сторону</button></div>
 <div class="seg full"><button data-a="tl" data-v="pen">Кисть</button><button data-a="tl" data-v="fill">Заливка</button><button data-a="tl" data-v="pick">Пипетка</button></div>
 <div class="grtools pxtools" style="margin:6px 0 4px"><button type="button" data-a="pxz" data-v="out" title="Отдалить">−</button><button type="button" data-a="pxz" data-v="in" title="Приблизить">+</button><button type="button" data-a="pxz" data-v="c" title="В центр">⊙</button><button type="button" data-a="pxz" data-v="hand" title="Сдвинуть холст" class="pxhand">✋</button><button type="button" data-a="pxz" data-v="fs" title="На весь экран">⛶</button><span class="hint" style="margin:0 0 0 8px">32×32</span></div>
